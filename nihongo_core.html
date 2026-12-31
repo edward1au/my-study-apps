@@ -257,7 +257,8 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        /* 手機窄芒防重疊修正 */
+         /* iPhone PWA 頂部安全區（避開動態島）+ 手機窄芒防重疊修正 */
+    .header { padding-top: env(safe-area-inset-top, 0px); }
     .brand { overflow: hidden; }
     @media (max-width: 480px) {
       .brand-title { display: none; }
