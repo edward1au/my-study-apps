@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>湯旅日語 (YuTabi Japanese) Pro｜旅遊與溫泉旅館實戰日語</title>
+  <style>
+    /* =========================================================================
+       DESIGN SYSTEM: WARM ONSEN RYOKAN (ZERO EXTERNAL CDN REQUIRED)
+       ========================================================================= */
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --soft: #F2ECE2;
+      --text: #1F1E1C;
+      --muted: #6A625A;
+      --vermilion: #C84B31;
+      --vermilion-soft: #F9E7E3;
+      --hinoki: #D9B99B;
+      --wood: #8C6239;
+      --matcha: #4A7C59;
+      --matcha-soft: #E6F0E9;
+      --amber-bg: #FEF6E4;
+      --amber-text: #8A5300;
+      --border: rgba(140, 98, 57, 0.18);
+      --shadow: 0 2px 10px rgba(31, 30, 28, 0.05);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Hiragino Sans", "Segoe UI", sans-serif;
+      --font-jp: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Hiragino Kaku Gothic ProN", serif;
+    }
+
+    html.dark {
+      --bg: #171513;
+      --card: #221F1C;
+      --soft: #2E2A26;
+      --text: #F4EFE8;
+      --muted: #B4AAA0;
+      --vermilion: #E05A3F;
+      --vermilion-soft: rgba(224, 90, 63, 0.18);
+      --hinoki: #6E533A;
+      --wood: #D9B99B;
+      --matcha: #64A076;
+      --matcha-soft: rgba(100, 160, 118, 0.18);
+      --amber-bg: rgba(217, 155, 40, 0.15);
+      --amber-text: #F6D08A;
+      --border: rgba(255, 255, 255, 0.11);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+      transition: background 0.25s, color 0.25s;
+    }
+    @media (min-width: 768px) { body { padding-bottom: 3rem; } }
+
+    .font-jp { font-family: var(--font-jp); }
+    .hidden { display: none !important; }
+
+    /* 3-Stage Furigana / Romaji Rules */
+    ruby { ruby-align: center; }
+    rt {
+      font-family: var(--font-sans);
+      font-size: 0.56em;
+      font-weight: 500;
+      color: var(--wood);
+      user-select: none;
+    }
+    body.stage-ruby_only .romaji-line { display: none !important; }
+    body.stage-plain .romaji-line { display: none !important; }
+    body.stage-plain rt { display: none !important; }
+
+    /* Layout & Header */
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0 12px; height: 62px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: var(--vermilion); color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-size: 18px; box-shadow: 0 2px 6px rgba(200,75,49,0.3);
+    }
+    .brand-title { font-family: var(--font-jp); font-weight: 700; font-size: 16px; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--muted); display: none; }
+    @media (min-width: 1080px) { .brand-sub { display: block; } }
+
+    .desktop-nav {
+      display: none; background: var(--soft); padding: 4px; border-radius: 14px; gap: 3px;
+    }
+    @media (min-width: 768px) { .desktop-nav { display: flex; } }
+
+    .controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .main { max-width: 1120px; margin: 0 auto; padding: 18px 14px 24px; }
+    @media (min-width: 768px) { .main { padding: 24px 20px; } }
+
+    /* Buttons */
+    button {
+      font-family: inherit; cursor: pointer; border: none; background: none; color: inherit;
+      transition: transform 0.12s, opacity 0.15s, background 0.15s, border-color 0.15s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-xs { padding: 5px 8px; font-size: 11px; border-radius: 8px; }
+    .btn-primary { background: var(--vermilion); color: #fff; }
+    .btn-matcha { background: var(--matcha); color: #fff; }
+    .btn-dark { background: var(--text); color: var(--bg); }
+    .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-pill { border-radius: 999px; }
+
+    /* Cards & Utilities */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow);
+    }
+    @media (min-width: 640px) { .card { padding: 22px; } }
+    .soft-box {
+      background: var(--soft); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .scroll-x { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .scroll-x::-webkit-scrollbar { display: none; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--soft); color: var(--wood);
+    }
+    .badge-vermilion { background: var(--vermilion-soft); color: var(--vermilion); }
+    .badge-matcha { background: var(--matcha-soft); color: var(--matcha); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+
+    .text-muted { color: var(--muted); }
+    .text-vermilion { color: var(--vermilion); }
+    .text-matcha { color: var(--matcha); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13.5px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 21px; }
+    .fw-bold { font-weight: 700; }
+
+    /* Progress bar */
+    .progress-track { width: 100%; height: 10px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--vermilion), var(--matcha)); border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Wood Sign */
+    .wood-sign {
+      background: linear-gradient(135deg, #E3C396 0%, #CCA272 100%);
+      border: 2px solid #8C6239; color: #1F1E1C;
+      border-radius: 16px; padding: 14px 10px; text-align: center;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.22), 0 3px 8px rgba(0,0,0,0.1);
+    }
+    html.dark .wood-sign {
+      background: linear-gradient(135deg, #4B3725 0%, #38281A 100%);
+      color: #FAF7F2; border-color: #9A7248;
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: color-mix(in srgb, var(--bg) 95%, transparent);
+      backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: repeat(5, 1fr);
+    }
+    @media (min-width: 768px) { .mobile-nav { display: none; } }
+    .mnav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 6px 2px; font-size: 10px; font-weight: 600; color: var(--muted);
+    }
+    .mnav-btn.active { color: var(--vermilion); font-weight: 700; }
+    .mnav-icon { font-size: 18px; line-height: 1.1; }
+
+    /* Modals & Overlays */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 13, 11, 0.65); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; width: 100%; max-width: 560px; max-height: 92vh;
+      overflow-y: auto; padding: 20px; box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+    }
+
+    /* Point & Show Full-Screen Overlay */
+    .ps-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: var(--bg); overflow-y: auto;
+      padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    .ps-card-hero {
+      background: #FFFFFF; color: #111111; border: 3px solid var(--vermilion);
+      border-radius: 24px; padding: 26px 20px; text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    }
+    html.dark .ps-card-hero { background: #1F1D1B; color: #FAF7F2; }
+    .ps-jp-huge { font-family: var(--font-jp); font-size: clamp(26px, 6.5vw, 42px); font-weight: 700; line-height: 1.45; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      z-index: 80; opacity: 0; pointer-events: none; transition: all 0.25s;
+      background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Inputs */
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      background: var(--soft); color: var(--text); border: 1px solid var(--border);
+      font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--vermilion); }
+
+    /* Quiz option states */
+    .opt-btn {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 13px;
+      background: var(--soft); border: 1.5px solid var(--border); font-size: 14px; font-weight: 600;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--vermilion); }
+    .opt-btn.ok { background: var(--matcha-soft); border-color: var(--matcha); color: var(--matcha); }
+    .opt-btn.ng { background: var(--vermilion-soft); border-color: var(--vermilion); color: var(--vermilion); }
+
+    /* Pulse animation for recording */
+    @keyframes pulseRec { 0%,100% { box-shadow: 0 0 0 0 rgba(200,75,49,0.5); } 50% { box-shadow: 0 0 0 10px rgba(200,75,49,0); } }
+    .recording-pulse { animation: pulseRec 1.2s infinite; background: var(--vermilion) !important; color: #fff !important; }
+  </style>
+</head>
+<body class="stage-romaji_ruby">
+
+  <!-- Toast -->
+  <div id="toast" class="toast">✨ 已更新</div>
+
+  <!-- Top Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">♨️</div>
+        <div>
+          <div class="brand-title">湯旅日語 <span style="font-size:11px;color:var(--vermilion);font-family:var(--font-sans);">PRO</span></div>
+          <div class="brand-sub">旅遊・溫泉旅館 30 天實戰</div>
+        </div>
+      </div>
+
+      <!-- Desktop 5-Tab Nav -->
+      <nav class="desktop-nav">
+        <button data-tab="plan" class="dnav-btn btn btn-sm">今日計劃</button>
+        <button data-tab="grammar" class="dnav-btn btn btn-sm">每日語法</button>
+        <button data-tab="lab" class="dnav-btn btn btn-sm">實戰特訓</button>
+        <button data-tab="kana" class="dnav-btn btn btn-sm">五十音與短語</button>
+        <button data-tab="review" class="dnav-btn btn btn-sm">溫習與測驗</button>
+      </nav>
+
+      <!-- Global Controls -->
+      <div class="controls">
+        <button id="btn-stage" class="btn btn-xs btn-primary" title="切換三段標音">拼音+標音</button>
+        <button id="btn-speed" class="btn btn-xs btn-soft" title="全局語速">1.0x</button>
+        <button id="btn-ps-open" class="btn btn-xs btn-primary" title="旅途中 1 秒救急卡">🆘 救急卡</button>
+        <button id="btn-backup-open" class="btn btn-xs btn-soft" title="備份/還原 JSON">💾</button>
+        <button id="btn-theme" class="btn btn-xs btn-soft" title="切換深淺色">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- TAB 1: PLAN -->
+    <section id="tab-plan" class="tab-panel stack"></section>
+    <!-- TAB 2: GRAMMAR -->
+    <section id="tab-grammar" class="tab-panel stack hidden"></section>
+    <!-- TAB 3: PRACTICE LAB -->
+    <section id="tab-lab" class="tab-panel stack hidden"></section>
+    <!-- TAB 4: KANA & PHRASES -->
+    <section id="tab-kana" class="tab-panel stack hidden"></section>
+    <!-- TAB 5: REVIEW & QUIZ -->
+    <section id="tab-review" class="tab-panel stack hidden"></section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav">
+    <button data-tab="plan" class="mnav-btn"><span class="mnav-icon">📅</span><span>計劃</span></button>
+    <button data-tab="grammar" class="mnav-btn"><span class="mnav-icon">📖</span><span>語法</span></button>
+    <button data-tab="lab" class="mnav-btn"><span class="mnav-icon">🎯</span><span>特訓</span></button>
+    <button data-tab="kana" class="mnav-btn"><span class="mnav-icon font-jp">あ</span><span>五十音</span></button>
+    <button data-tab="review" class="mnav-btn"><span class="mnav-icon">🃏</span><span>溫習</span></button>
+  </nav>
+
+  <!-- ==================== MODAL 1: 🆘 1-SECOND POINT & SHOW EMERGENCY CARDS ==================== -->
+  <div id="ps-overlay" class="ps-overlay hidden">
+    <div style="max-width:760px;margin:0 auto;" class="stack">
+      <div class="between">
+        <div>
+          <span class="badge badge-vermilion">旅途中現場模式・Point & Show</span>
+          <h2 class="text-xl fw-bold" style="margin-top:4px;">🆘 1 秒救急卡（直接遞畀日本職員睇）</h2>
+        </div>
+        <button id="btn-ps-close" class="btn btn-dark btn-sm">✕ 關閉</button>
+      </div>
+      <div id="ps-cats" class="scroll-x"></div>
+      <div id="ps-body" class="stack"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: 🎤 SPEAKING RECOGNITION & SHADOWING RECORDER ==================== -->
+  <div id="speak-modal" class="modal-backdrop hidden">
+    <div class="modal-box stack">
+      <div class="between">
+        <div>
+          <span class="badge badge-vermilion">口說輸出訓練</span>
+          <h3 class="text-lg fw-bold" style="margin-top:3px;">🎤 語音辨識 ＋ ⏺️ 跟讀錄音對比</h3>
+        </div>
+        <button id="btn-speak-close" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <div id="speak-target-box" class="soft-box stack-sm"></div>
+      <!-- Speech Recognition Section -->
+      <div class="card stack-sm" style="padding:14px;">
+        <div class="between">
+          <div class="fw-bold text-sm">1. 🎤 語音辨識口說測試 (ja-JP)</div>
+          <button id="btn-stt-start" class="btn btn-primary btn-sm">🎤 按一下開始講日文</button>
+        </div>
+        <p id="stt-status" class="text-xs text-muted">按下按鈕後讀出上方日文，系統會即時比對發音並評分。</p>
+        <div id="stt-result" class="hidden soft-box stack-sm"></div>
+      </div>
+      <!-- Shadowing MediaRecorder Section -->
+      <div class="card stack-sm" style="padding:14px;">
+        <div class="between">
+          <div class="fw-bold text-sm">2. ⏺️ 跟讀錄音對比 (Shadowing)</div>
+          <button id="btn-rec-toggle" class="btn btn-dark btn-sm">⏺️ 開始錄音</button>
+        </div>
+        <p id="rec-status" class="text-xs text-muted">錄低自己把聲，即場同原生發音對比語調同停頓（任何支援麥克風嘅瀏覽器都用得）。</p>
+        <div id="rec-playback" class="hidden row">
+          <audio id="rec-audio-el" controls style="height:36px;flex:1;"></audio>
+          <button id="btn-rec-native" class="btn btn-soft btn-sm">🔊 聽原聲對比</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: 💾 JSON BACKUP & RESTORE ==================== -->
+  <div id="backup-modal" class="modal-backdrop hidden">
+    <div class="modal-box stack">
+      <div class="between">
+        <div>
+          <h3 class="text-lg fw-bold">💾 學習進度備份與還原 (JSON)</h3>
+          <p class="text-xs text-muted">保存 30 天打卡、SM-2 SRS 狀態、收藏短語及錯題本。</p>
+        </div>
+        <button id="btn-backup-close" class="btn btn-soft btn-sm">✕</button>
+      </div>
+      <div class="soft-box stack-sm">
+        <div class="text-xs fw-bold">1. 匯出目前進度</div>
+        <div class="row">
+          <button id="btn-json-copy" class="btn btn-primary btn-sm" style="flex:1;">📋 複製 JSON 備份碼</button>
+          <button id="btn-json-dl" class="btn btn-dark btn-sm" style="flex:1;">⬇️ 下載 .json 檔案</button>
+        </div>
+      </div>
+      <div class="soft-box stack-sm">
+        <div class="text-xs fw-bold text-matcha">2. 貼上 JSON 或上傳檔案還原</div>
+        <textarea id="json-input" rows="4" placeholder='貼上 JSON 備份碼...'></textarea>
+        <div class="row">
+          <label class="btn btn-outline btn-sm" style="flex:1;cursor:pointer;">
+            📂 選擇 .json 檔案
+            <input id="json-file" type="file" accept=".json,application/json" class="hidden">
+          </label>
+          <button id="btn-json-import" class="btn btn-matcha btn-sm" style="flex:1;">🔄 驗證並還原</button>
+        </div>
+        <p id="json-err" class="text-xs text-vermilion fw-bold hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM DATA (ALL ITEMS ENFORCE display + romaji + PURE KANA ttsText)
+    // =========================================================================
+    const WEEK_META = [
+      { week:1, title:'第 1 週：核心句型與存在表達', sub:'Day 1–7・建立基本禮貌句、指示詞與時間' },
+      { week:2, title:'第 2 週：動詞、助詞與溫泉禮儀', sub:'Day 8–14・ます形、て形、許可與禁止' },
+      { week:3, title:'第 3 週：形容詞、比較與禮貌請求', sub:'Day 15–22・表達好食／水溫太熱／原因與客氣請求' },
+      { week:4, title:'第 4 週：交通轉乘、標準敬語與退房', sub:'Day 23–30・問路、可能形、經驗、打算與旅館敬語' }
+    ];
+
+    const GRAMMAR_LESSONS = [
+      { day:1, week:1, title:'基本肯定句：は / です', pattern:'N1 は N2 です',
+        explain:'日文最基礎嘅「A 係 B」禮貌句型。「は」係主題助詞（寫作 ha 但讀 wa）；「です」放句尾代表禮貌肯定。',
+        pitfall:'「は」做助詞一定讀 wa；對旅館職員講嘢務必用「です」結尾。',
+        examples:[
+          { display:'<ruby>私<rt>わたし</rt></ruby>は<ruby>香港人<rt>ほんこんじん</rt></ruby>です。', ttsText:'わたしは ほんこんじんです。', romaji:'Watashi wa Honkon-jin desu.', zh:'我係香港人。' },
+          { display:'ここは<ruby>露天風呂<rt>ろてんぶろ</rt></ruby>です。', ttsText:'ここは ろてんぶろです。', romaji:'Koko wa rotenburo desu.', zh:'呢度係露天風呂。' }
+        ],
+        quiz:{ q:'想禮貌講「我係遊客（旅行者）」，邊句啱？', opts:['私は旅行者です。','私です旅行者は。','私を旅行者です。'], ans:0, exp:'主題助詞用「は」，禮貌結尾「です」放句尾。' }
+      },
+      { day:2, week:1, title:'否定與疑問：じゃありません / か', pattern:'N1 は N2 じゃありません / ～ですか',
+        explain:'講「唔係」將 です 轉為 じゃありません；問句只需句尾加「か」，語序完全唔使變。',
+        pitfall:'加咗「か」已經係疑問句，語氣自然微揚即可。',
+        examples:[
+          { display:'これは<ruby>私<rt>わたし</rt></ruby>の<ruby>荷物<rt>にもつ</rt></ruby>じゃありません。', ttsText:'これは わたしの にもつじゃありません。', romaji:'Kore wa watashi no nimotsu ja arimasen.', zh:'呢件唔係我嘅行李。' },
+          { display:'ここは<ruby>禁煙<rt>きんえん</rt></ruby>ですか。', ttsText:'ここは きんえんですか。', romaji:'Koko wa kin-en desu ka.', zh:'請問呢度係禁煙嗎？' }
+        ],
+        quiz:{ q:'問旅館職員「晚餐係六點嗎？」，句尾要加邊個字？', opts:['か','の','を'], ans:0, exp:'「～ですか」係最萬用嘅禮貌問句。' }
+      },
+      { day:3, week:1, title:'指示代名詞：これ・それ・あれ', pattern:'これ（呢個）／ それ（近對方）／ あれ（遠處）',
+        explain:'指住餐牌點餐、問手信價錢必學！近自己用 これ，近店員用 それ，兩邊都遠用 あれ。',
+        pitfall:'廣東話只有「呢個／嗰個」，日文會分清楚近對方（それ）同雙方都遠（あれ）。',
+        examples:[
+          { display:'これはいくらですか。', ttsText:'これは いくらですか。', romaji:'Kore wa ikura desu ka.', zh:'呢個幾多錢？' },
+          { display:'それは<ruby>抹茶<rt>まっちゃ</rt></ruby>ですか。', ttsText:'それは まっちゃですか。', romaji:'Sore wa matcha desu ka.', zh:'（你手上）嗰個係抹茶嗎？' }
+        ],
+        quiz:{ q:'問店員手上攞住嗰件浴衣幾多錢，應該用？', opts:['それ','これ','あれ'], ans:0, exp:'物件喺對方身邊時用「それ」。' }
+      },
+      { day:4, week:1, title:'助詞：の（所屬／修飾）', pattern:'N1 の N2',
+        explain:'「の」就等於廣東話嘅「嘅」，連接兩個名詞表示所屬或性質。',
+        pitfall:'修飾語放前面，例如「房間嘅鎖匙」係 部屋の鍵，同廣東話順序一樣！',
+        examples:[
+          { display:'<ruby>部屋<rt>へや</rt></ruby>の<ruby>鍵<rt>かぎ</rt></ruby>です。', ttsText:'へやの かぎです。', romaji:'Heya no kagi desu.', zh:'（呢條係）房間嘅鎖匙。' },
+          { display:'<ruby>温泉<rt>おんせん</rt></ruby>の<ruby>予約<rt>よやく</rt></ruby>です。', ttsText:'おんせんの よやくです。', romaji:'Onsen no yoyaku desu.', zh:'溫泉嘅預約。' }
+        ],
+        quiz:{ q:'「旅館嘅早餐」正確日文係？', opts:['旅館の朝食','旅館は朝食','旅館を朝食'], ans:0, exp:'兩個名詞之間表示「嘅」用「の」。' }
+      },
+      { day:5, week:1, title:'指示地點：ここ・そこ・あそこ', pattern:'ここ（呢度）／ そこ（嗰度）／ あそこ（遠處）',
+        explain:'問路同喺溫泉旅館搵大浴場、餐廳必用。配搭「どこ（邊度）」就可以問任何地點。',
+        pitfall:'更禮貌講法係 こちら・そちら・あちら・どちら，旅館仲居成日用嚟指路。',
+        examples:[
+          { display:'<ruby>大浴場<rt>だいよくじょう</rt></ruby>はどこですか。', ttsText:'だいよくじょうは どこですか。', romaji:'Daiyokujō wa doko desu ka.', zh:'請問大浴場喺邊度？' },
+          { display:'あそこがフロントです。', ttsText:'あそこが ふろんとです。', romaji:'Asoko ga furonto desu.', zh:'遠處嗰邊係接待處。' }
+        ],
+        quiz:{ q:'想問「洗手間喺邊度？」，「邊度」係？', opts:['どこ','だれ','いつ'], ans:0, exp:'「どこ」係邊度，更禮貌講法係「どちら」。' }
+      },
+      { day:6, week:1, title:'存在動詞：あります・います', pattern:'場所 に 物 があります ／ 人 がいます',
+        explain:'無生命物件與設施（Wi-Fi、露天風呂、接駁車）用 あります；人或動物用 います。',
+        pitfall:'廣東話一律講「有」，日文要分清楚物件（あります）定人／動物（います）。',
+        examples:[
+          { display:'<ruby>部屋<rt>へや</rt></ruby>にWi-Fiがありますか。', ttsText:'へやに わいふぁいが ありますか。', romaji:'Heya ni Waifai ga arimasu ka.', zh:'房間入面有 Wi-Fi 嗎？' },
+          { display:'ロビーにスタッフがいます。', ttsText:'ろびーに すたっふが います。', romaji:'Robī ni sutaffu ga imasu.', zh:'大堂有職員。' }
+        ],
+        quiz:{ q:'想問「旅館有接駁巴士嗎？」，要用邊個動詞？', opts:['あります','います','です'], ans:0, exp:'巴士係無生命物件，用「あります」。' }
+      },
+      { day:7, week:1, title:'數字與時間基本句', pattern:'〜時〜分 です / 何時ですか',
+        explain:'確認旅館晚餐、早餐、接駁巴士時間必學。「半」係 はん，問幾點係 何時 (なんじ)。',
+        pitfall:'4點讀 よじ、7點讀 しちじ、9點讀 くじ，唔係普通數字讀音！',
+        examples:[
+          { display:'<ruby>夕食<rt>ゆうしょく</rt></ruby>は<ruby>六時半<rt>ろくじはん</rt></ruby>です。', ttsText:'ゆうしょくは ろくじはんです。', romaji:'Yūshoku wa roku-ji han desu.', zh:'晚餐係六點半。' },
+          { display:'<ruby>送迎<rt>そうげい</rt></ruby>バスは<ruby>何時<rt>なんじ</rt></ruby>ですか。', ttsText:'そうげいばすは なんじですか。', romaji:'Sōgei basu wa nan-ji desu ka.', zh:'接駁巴士係幾點？' }
+        ],
+        quiz:{ q:'「七點半」嘅正確日文讀音係？', opts:['しちじはん','ななじまる','はちじはん'], ans:0, exp:'7點係 しちじ，加 はん 即係半。' }
+      },
+      { day:8, week:2, title:'動詞 ます形（現在・否定）', pattern:'〜ます（會／做）／ 〜ません（唔會／唔做）',
+        explain:'旅遊溝通先學最安全禮貌嘅「ます形」，同時表達現在同未來動作。',
+        pitfall:'日文無獨立未來式，「行きます」可以指「去」或者「聽日會去」。',
+        examples:[
+          { display:'<ruby>明日<rt>あした</rt></ruby>、<ruby>箱根<rt>はこね</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。', ttsText:'あした、はこねに いきます。', romaji:'Ashita, Hakone ni ikimasu.', zh:'聽日會去箱根。' },
+          { display:'<ruby>私<rt>わたし</rt></ruby>はお<ruby>酒<rt>さけ</rt></ruby>を<ruby>飲<rt>の</rt></ruby>みません。', ttsText:'わたしは おさけを のみません。', romaji:'Watashi wa osake o nomimasen.', zh:'我唔飲酒嘅。' }
+        ],
+        quiz:{ q:'「我唔食（食べます）」嘅禮貌否定係？', opts:['食べません','食べます','食べじゃない'], ans:0, exp:'動詞ます形否定係將 ます 換成 ません。' }
+      },
+      { day:9, week:2, title:'四大常用助詞：を・に・で・へ', pattern:'對象 を ／ 時間・目的地 に ／ 地點・工具 で ／ 方向 へ',
+        explain:'呢四個助詞串起大部分旅遊句：食咩用 を、幾點或去邊用 に、喺邊度食或搭咩車用 で。',
+        pitfall:'動作發生地點用「で」（部屋で食べます），存在地點先用「に」（部屋にあります）。',
+        examples:[
+          { display:'<ruby>新幹線<rt>しんかんせん</rt></ruby>で<ruby>京都<rt>きょうと</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。', ttsText:'しんかんせんで きょうとに いきます。', romaji:'Shinkansen de Kyōto ni ikimasu.', zh:'搭新幹線去京都。' },
+          { display:'<ruby>部屋<rt>へや</rt></ruby>で<ruby>夕食<rt>ゆうしょく</rt></ruby>を<ruby>食<rt>た</rt></ruby>べます。', ttsText:'へやで ゆうしょくを たべます。', romaji:'Heya de yūshoku o tabemasu.', zh:'喺房入面食晚餐。' }
+        ],
+        quiz:{ q:'「搭巴士去車站」入面，「巴士」後面應該配邊個助詞？', opts:['で','を','の'], ans:0, exp:'表示交通工具用助詞「で」。' }
+      },
+      { day:10, week:2, title:'表達願望：〜たいです', pattern:'動詞ます語幹 + たいです',
+        explain:'表達「我想做某樣嘢」，拎走動詞嘅 ます，換成 たいです 就搞掂！',
+        pitfall:'對職員講記得保留句尾嘅「です」（〜たいです），先至夠禮貌。',
+        examples:[
+          { display:'<ruby>露天風呂<rt>ろてんぶろ</rt></ruby>に<ruby>入<rt>はい</rt></ruby>りたいです。', ttsText:'ろてんぶろに はいりたいです。', romaji:'Rotenburo ni hairitai desu.', zh:'我想浸露天風呂。' },
+          { display:'お<ruby>寿司<rt>すし</rt></ruby>を<ruby>食<rt>た</rt></ruby>べたいです。', ttsText:'おすしを たべたいです。', romaji:'Osushi o tabetai desu.', zh:'我想食壽司。' }
+        ],
+        quiz:{ q:'想講「我想飲（飲みます）抹茶」，正確寫法係？', opts:['抹茶を飲みたいです。','抹茶を飲みますたい。','抹茶を飲んでです。'], ans:0, exp:'去掉 ます 加 たいです：飲みたいです。' }
+      },
+      { day:11, week:2, title:'て形入門：串聯兩個動作', pattern:'動作1（て形）、動作2。',
+        explain:'用 て形 連接先後兩個動作：「浸完溫泉，跟住食晚餐」。',
+        pitfall:'將第一個動詞轉 て形 就自動帶有「之後／跟住」嘅順序意思。',
+        examples:[
+          { display:'<ruby>温泉<rt>おんせん</rt></ruby>に<ruby>入<rt>はい</rt></ruby>って、<ruby>夕食<rt>ゆうしょく</rt></ruby>を<ruby>食<rt>た</rt></ruby>べます。', ttsText:'おんせんに はいって、ゆうしょくを たべます。', romaji:'Onsen ni haitte, yūshoku o tabemasu.', zh:'浸完溫泉，跟住食晚餐。' },
+          { display:'<ruby>荷物<rt>にもつ</rt></ruby>を<ruby>預<rt>あず</rt></ruby>けて、<ruby>出<rt>で</rt></ruby>かけます。', ttsText:'にもつを あずけて、でかけます。', romaji:'Nimotsu o azukete, dekakemasu.', zh:'寄低行李之後出去行。' }
+        ],
+        quiz:{ q:'「チェックインして、部屋で休みます」意思係？', opts:['辦理入住後，喺房間休息。','退房前喺大堂休息。','唔入住直接食飯。'], ans:0, exp:'「して」係 する 嘅て形，表示先做前者再做後者。' }
+      },
+      { day:12, week:2, title:'禮貌請求：〜てください', pattern:'動詞て形 + ください',
+        explain:'請店員或職員幫手做某個動作（講慢啲、寫低、換尺碼）必用句型。',
+        pitfall:'對高級旅館仲居可以用更客氣嘅「〜ていただけますか」（Day 22）。',
+        examples:[
+          { display:'もう<ruby>少<rt>すこ</rt></ruby>しゆっくり<ruby>話<rt>はな</rt></ruby>してください。', ttsText:'もうすこし ゆっくり はなしてください。', romaji:'Mō sukoshi yukkuri hanashite kudasai.', zh:'唔該講慢少少。' },
+          { display:'ここに<ruby>名前<rt>なまえ</rt></ruby>を<ruby>書<rt>か</rt></ruby>いてください。', ttsText:'ここに なまえを かいてください。', romaji:'Koko ni namae o kaite kudasai.', zh:'請喺呢度寫低姓名。' }
+        ],
+        quiz:{ q:'想請職員「講慢少少」，句尾應該用？', opts:['〜てください','〜てはいけません','〜ませんでした'], ans:0, exp:'請求對方做某個動作用「動詞て形＋ください」。' }
+      },
+      { day:13, week:2, title:'溫泉禮儀：許可 〜てもいいですか', pattern:'動詞て形 + もいいですか',
+        explain:'問清楚「可唔可以影相？」「可唔可以著住浴衣食飯？」展現對日本文化嘅尊重。',
+        pitfall:'回應「可以」時，職員通常會講「はい、大丈夫ですよ（冇問題呀）」。',
+        examples:[
+          { display:'ここで<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>撮<rt>と</rt></ruby>ってもいいですか。', ttsText:'ここで しゃしんを とっても いいですか。', romaji:'Koko de shashin o totte mo ii desu ka.', zh:'請問呢度可以影相嗎？' },
+          { display:'<ruby>浴衣<rt>ゆかた</rt></ruby>のまま<ruby>夕食<rt>ゆうしょく</rt></ruby>を<ruby>食<rt>た</rt></ruby>べてもいいですか。', ttsText:'ゆかたのまま ゆうしょくを たべても いいですか。', romaji:'Yukata no mama yūshoku o tabete mo ii desu ka.', zh:'可以著住浴衣食晚餐嗎？' }
+        ],
+        quiz:{ q:'想問「可唔可以寄放行李？」，句尾要用？', opts:['〜てもいいですか','〜てはいけません','〜すぎます'], ans:0, exp:'請求許可一律用「〜てもいいですか」。' }
+      },
+      { day:14, week:2, title:'溫泉禮儀：禁止 〜てはいけません', pattern:'動詞て形 + はいけません',
+        explain:'睇明溫泉浴場同神社嘅告示牌！「唔准放毛巾入池」「唔准影相」都係用呢個句型。',
+        pitfall:'語氣較強，多數見於規矩告示，平時唔會隨便對職員用。',
+        examples:[
+          { display:'タオルを<ruby>湯船<rt>ゆぶね</rt></ruby>に<ruby>入<rt>い</rt></ruby>れてはいけません。', ttsText:'たおるを ゆぶねに いれては いけません。', romaji:'Taoru o yubune ni irete wa ikemasen.', zh:'毛巾唔准放落溫泉池水入面。' },
+          { display:'ここでタバコを<ruby>吸<rt>す</rt></ruby>ってはいけません。', ttsText:'ここで たばこを すっては いけません。', romaji:'Koko de tabako o sutte wa ikemasen.', zh:'呢度唔准食煙。' }
+        ],
+        quiz:{ q:'「浴場で走ってはいけません」係咩意思？', opts:['唔准喺浴場入面跑','可以喺浴場入面跑','請喺浴場入面慢慢行'], ans:0, exp:'「〜てはいけません」代表禁止／唔准。' }
+      },
+      { day:15, week:3, title:'い形容詞（禮貌現在與否定）', pattern:'い形 + です ／ 去 い 加 くないです',
+        explain:'形容食物好味（おいしい）、溫泉好熱（あつい）、價錢貴（たかい）。否定只要刪去 い 加 くないです。',
+        pitfall:'「いい（好）」係例外，否定係 よくないです，唔係 いくないです！',
+        examples:[
+          { display:'この<ruby>懐石料理<rt>かいせきりょうり</rt></ruby>は<ruby>美味<rt>おい</rt></ruby>しいです。', ttsText:'この かいせきりょうりは おいしいです。', romaji:'Kono kaiseki ryōri wa oishii desu.', zh:'呢份懷石料理好好食。' },
+          { display:'お<ruby>湯<rt>ゆ</rt></ruby>は<ruby>少<rt>すこ</rt></ruby>し<ruby>熱<rt>あつ</rt></ruby>いです。', ttsText:'おゆは すこし あついです。', romaji:'Oyu wa sukoshi atsui desu.', zh:'溫泉水有少少熱（禮貌反映）。' }
+        ],
+        quiz:{ q:'「唔貴（高い）」嘅正確禮貌否定係？', opts:['高くないです','高いじゃないです','高くないでした'], ans:0, exp:'い形容詞否定係去 い 加 くないです。' }
+      },
+      { day:16, week:3, title:'な形容詞（安靜、方便、有名）', pattern:'な形 + です ／ な形 + な + 名詞',
+        explain:'例如 静か（安靜）、便利（方便）、有名（有名）。修飾名詞時中間要加個「な」。',
+        pitfall:'「きれい（靚／乾淨）」同「有名（ゆうめい）」雖然有 い 音，但其實係 な形容詞！',
+        examples:[
+          { display:'この<ruby>旅館<rt>りょかん</rt></ruby>はとても<ruby>静<rt>しず</rt></ruby>かです。', ttsText:'この りょかんは とても しずかです。', romaji:'Kono ryokan wa totemo shizuka desu.', zh:'呢間旅館非常安靜。' },
+          { display:'ここは<ruby>有名<rt>ゆうめい</rt></ruby>な<ruby>温泉地<rt>おんせんち</rt></ruby>です。', ttsText:'ここは ゆうめいな おんせんちです。', romaji:'Koko wa yūmei na onsen-chi desu.', zh:'呢度係好有名嘅溫泉鄉。' }
+        ],
+        quiz:{ q:'「安靜嘅房間（静か＋部屋）」中間要加咩字？', opts:['な','の','を'], ans:0, exp:'な形容詞修飾名詞時中間加「な」：静かな部屋。' }
+      },
+      { day:17, week:3, title:'過去式總整理（でした・ました・かったです）', pattern:'名詞 でした ／ 動詞 ました ／ い形 かったです',
+        explain:'同女將分享「尋日浸咗溫泉」「好好食」「好開心」必學三種禮貌過去式。',
+        pitfall:'い形容詞過去式唔係 おいしいでした，而係去 い 加 かったです（美味しかったです）！',
+        examples:[
+          { display:'<ruby>昨日<rt>きのう</rt></ruby>の<ruby>温泉<rt>おんせん</rt></ruby>は<ruby>気持<rt>きも</rt></ruby>ちよかったです。', ttsText:'きのうの おんせんは きもちよかったです。', romaji:'Kinō no onsen wa kimochi yokatta desu.', zh:'尋日個溫泉浸得好舒服。' },
+          { display:'とても<ruby>楽<rt>たの</rt></ruby>しかったです。', ttsText:'とても たのしかったです。', romaji:'Totemo tanoshikatta desu.', zh:'非常之開心。' }
+        ],
+        quiz:{ q:'「（頭先嗰餐）好好食！」正確過去式係？', opts:['美味しかったです','美味しいでした','美味しいました'], ans:0, exp:'い形容詞過去式係去 い 加 かったです。' }
+      },
+      { day:18, week:3, title:'程度過高：〜すぎます（太熱／太貴）', pattern:'い形去い / 動詞ます語幹 + すぎます',
+        explain:'表達「溫泉水太熱」「食得太飽」超好用！對職員講務必用禮貌體「〜すぎます」。',
+        pitfall:'千祈唔好對旅館職員講普通體「熱すぎる」，記得講「熱すぎます」或「少し熱いです」！',
+        examples:[
+          { display:'このお<ruby>湯<rt>ゆ</rt></ruby>は<ruby>熱<rt>あつ</rt></ruby>すぎます。', ttsText:'この おゆは あつすぎます。', romaji:'Kono oyu wa atsusugimasu.', zh:'呢池水太熱喇。' },
+          { display:'<ruby>美味<rt>おい</rt></ruby>しくて<ruby>食<rt>た</rt></ruby>べすぎました。', ttsText:'おいしくて たべすぎました。', romaji:'Oishikute tabesugimashita.', zh:'太好食，食得太飽喇。' }
+        ],
+        quiz:{ q:'想禮貌講「呢件手信太貴（高い）」，應該點講？', opts:['高すぎます','高いすぎます','高すぎる'], ans:0, exp:'對店員講要用禮貌體：去 い 加 すぎます。' }
+      },
+      { day:19, week:3, title:'表達原因：〜から（因為……）', pattern:'原因句 + から、結果句。',
+        explain:'解釋「因為我對蝦蟹過敏，所以唔食得」「因為落雪，所以想浸露天風呂」。',
+        pitfall:'日文嘅「から」放喺原因句子嘅「後面」，同廣東話「因為」放句首啱啱相反。',
+        examples:[
+          { display:'アレルギーがありますから、エビは<ruby>食<rt>た</rt></ruby>べられません。', ttsText:'あれるぎーが ありますから、えびは たべられません。', romaji:'Arerugī ga arimasu kara, ebi wa taberaremasen.', zh:'因為我過敏，所以唔食得蝦。' },
+          { display:'<ruby>寒<rt>さむ</rt></ruby>いですから、<ruby>温泉<rt>おんせん</rt></ruby>に<ruby>入<rt>はい</rt></ruby>りたいです。', ttsText:'さむいですから、おんせんに はいりたいです。', romaji:'Samui desu kara, onsen ni hairitai desu.', zh:'因為好凍，所以想浸溫泉。' }
+        ],
+        quiz:{ q:'「因為太貴，所以唔買」當中，表示「因為」嘅 から 應該放邊？', opts:['原因句「高すぎます」後面','成句最開頭','結果句最尾'], ans:0, exp:'「から」緊貼喺原因句後面。' }
+      },
+      { day:20, week:3, title:'比較句：A より B のほうが〜', pattern:'A より B のほうが + 形容詞です',
+        explain:'比較兩間旅館、兩款房型、或者新幹線同巴士邊個快啲／方便啲。',
+        pitfall:'記住「より」前面係被比較嘅對象，「のほうが」前面先係勝出嗰個！',
+        examples:[
+          { display:'バスより<ruby>新幹線<rt>しんかんせん</rt></ruby>のほうが<ruby>速<rt>はや</rt></ruby>いです。', ttsText:'ばすより しんかんせんのほうが はやいです。', romaji:'Basu yori Shinkansen no hō ga hayai desu.', zh:'比起巴士，新幹線快啲。' },
+          { display:'<ruby>和室<rt>わしつ</rt></ruby>より<ruby>露天風呂付<rt>ろてんぶろつ</rt></ruby>き<ruby>客室<rt>きゃくしつ</rt></ruby>のほうが<ruby>好<rt>す</rt></ruby>きです。', ttsText:'わしつより ろてんぶろつき きゃくしつのほうが すきです。', romaji:'Washitsu yori rotenburo-tsuki kyakushitsu no hō ga suki desu.', zh:'比起普通和室，我鍾意連露天風呂嘅客房多啲。' }
+        ],
+        quiz:{ q:'「比起拉麵，我鍾意壽司多啲」邊句啱？', opts:['ラーメンより寿司のほうが好きです。','寿司よりラーメンのほうが好きです。','ラーメンのほうが寿司より好きです。'], ans:0, exp:'「のほうが」前面放較鍾意嗰樣（寿司）。' }
+      },
+      { day:21, week:3, title:'點餐與請求：〜をお願いします / 〜をください', pattern:'名詞 + をお願いします ／ 名詞 + をください',
+        explain:'買飛、點餐、要毛巾、要求 Check-in 嘅萬用句。要求服務用 お願いします 最自然。',
+        pitfall:'點餐時兩句都啱用，加埋數量詞（一つ、二つ）就更準確。',
+        examples:[
+          { display:'お<ruby>会計<rt>かいけい</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。', ttsText:'おかいけいを おねがいします。', romaji:'Okaikei o onegai shimasu.', zh:'唔該埋單。' },
+          { display:'<ruby>生<rt>なま</rt></ruby>ビールを<ruby>二<rt>ふた</rt></ruby>つください。', ttsText:'なまびーるを ふたつ ください。', romaji:'Nama bīru o futatsu kudasai.', zh:'唔該要兩杯生啤。' }
+        ],
+        quiz:{ q:'喺旅館櫃檯想「麻煩幫我辦理入住」，用邊句最自然？', opts:['チェックインをお願いします。','チェックインがいます。','チェックインでした。'], ans:0, exp:'請求服務用「名詞＋をお願いします」。' }
+      },
+      { day:22, week:3, title:'禮貌請求升級版：〜ていただけますか', pattern:'動詞て形 + いただけますか',
+        explain:'比「〜てください」更客氣優雅！喺高級溫泉旅館請仲居幫手鋪床、叫的士或暫存行李時用，極加分。',
+        pitfall:'只要記熟「布団を敷いていただけますか（可以幫我鋪床嗎）」就超實用。',
+        examples:[
+          { display:'<ruby>荷物<rt>にもつ</rt></ruby>を<ruby>預<rt>あず</rt></ruby>けていただけますか。', ttsText:'にもつを あずけて いただけますか。', romaji:'Nimotsu o azukete itadakemasu ka.', zh:'請問可唔可以麻煩幫我暫存行李？' },
+          { display:'<ruby>布団<rt>ふとん</rt></ruby>を<ruby>敷<rt>し</rt></ruby>いていただけますか。', ttsText:'ふとんを しいて いただけますか。', romaji:'Futon o shiite itadakemasu ka.', zh:'請問可唔可以麻煩幫我鋪床？' }
+        ],
+        quiz:{ q:'喺高級溫泉旅館想禮貌請職員「幫我叫部的士」，邊個句尾最客氣？', opts:['〜ていただけますか','〜てはいけません','〜すぎます'], ans:0, exp:'「〜ていただけますか」係非常禮貌嘅請求句。' }
+      },
+      { day:23, week:4, title:'交通與問路：〜までどのくらいかかりますか', pattern:'地點 まで どのくらい かかりますか',
+        explain:'問去車站、溫泉街或機場「需要幾耐時間」或者「車費幾多錢」，自由行必背！',
+        pitfall:'「かかります」可以同時問時間（幾耐）同金錢（幾錢），視乎語境。',
+        examples:[
+          { display:'ここから<ruby>駅<rt>えき</rt></ruby>までどのくらいかかりますか。', ttsText:'ここから えきまで どのくらい かかりますか。', romaji:'Koko kara eki made dono kurai kakarimasu ka.', zh:'由呢度去車站大約要幾耐？' },
+          { display:'<ruby>歩<rt>ある</rt></ruby>いて<ruby>十分<rt>じゅっぷん</rt></ruby>くらいかかります。', ttsText:'あるいて じゅっぷんくらい かかります。', romaji:'Aruite juppun kurai kakarimasu.', zh:'行路大概要十分鐘左右。' }
+        ],
+        quiz:{ q:'問職員「去機場要幾耐？」，應該用邊個詞組？', opts:['どのくらいかかりますか','いくらですか','何番線ですか'], ans:0, exp:'「どのくらいかかりますか」用來問所需時間。' }
+      },
+      { day:24, week:4, title:'轉乘表達：〜で乗り換えます', pattern:'車站名 で 路線 に 乗り換えます',
+        explain:'喺日本搭 JR、私鐵、新幹線去溫泉鄉經常要轉車，學識「乗り換えます（轉乘）」就唔會搭錯。',
+        pitfall:'喺某個車站轉車，車站名後面用「で」（小田原で乗り換えます）。',
+        examples:[
+          { display:'<ruby>小田原駅<rt>おだわらえき</rt></ruby>で<ruby>箱根登山鉄道<rt>はこねとざんてつどう</rt></ruby>に<ruby>乗<rt>の</rt></ruby>り<ruby>換<rt>か</rt></ruby>えます。', ttsText:'おだわらえきで はこねとざんてつどうに のりかえます。', romaji:'Odawara-eki de Hakone Tozan Tetsudō ni norikaemasu.', zh:'喺小田原站轉乘箱根登山鐵道。' },
+          { display:'どこで<ruby>乗<rt>の</rt></ruby>り<ruby>換<rt>か</rt></ruby>えますか。', ttsText:'どこで のりかえますか。', romaji:'Doko de norikaemasu ka.', zh:'請問要喺邊個站轉車？' }
+        ],
+        quiz:{ q:'「喺東京站轉車」入面，「東京站」後面要用邊個助詞？', opts:['で','を','から'], ans:0, exp:'轉車動作發生喺車站，所以用「で」。' }
+      },
+      { day:25, week:4, title:'可能表現：〜使えますか / できますか', pattern:'名詞 は 使えますか ／ 動詞辞書形 + ことができますか',
+        explain:'問「用唔用到信用卡？」「可唔可以退稅？」「有冇得唱錢？」，旅遊最常用可能形「使えますか」。',
+        pitfall:'問「可唔可以用信用卡」直接講 クレジットカードは使えますか 就最地道！',
+        examples:[
+          { display:'クレジットカードは<ruby>使<rt>つか</rt></ruby>えますか。', ttsText:'くれじっとかーどは つかえますか。', romaji:'Kurejitto kādo wa tsukaemasu ka.', zh:'請問用唔用到信用卡？' },
+          { display:'ここで<ruby>両替<rt>りょうがえ</rt></ruby>することができますか。', ttsText:'ここで りょうがえする ことが できますか。', romaji:'Koko de ryōgae suru koto ga dekimasu ka.', zh:'請問呢度有冇得唱錢（兌換）？' }
+        ],
+        quiz:{ q:'「使えますか」係咩意思？', opts:['用唔用到／可以用嗎？','買唔買到？','去唔去到？'], ans:0, exp:'「使える」係 使う（使用）嘅可能形。' }
+      },
+      { day:26, week:4, title:'表達經驗：〜たことがあります', pattern:'動詞た形 + ことがあります',
+        explain:'同日本人傾偈時講「我去過北海道」「我浸過銀山溫泉」，瞬間拉近距離！',
+        pitfall:'前面係動詞過去式（た形），否定「未試過」就係 たことがありません。',
+        examples:[
+          { display:'<ruby>北海道<rt>ほっかいどう</rt></ruby>に<ruby>行<rt>い</rt></ruby>ったことがあります。', ttsText:'ほっかいどうに いったことが あります。', romaji:'Hokkaidō ni itta koto ga arimasu.', zh:'我去過北海道。' },
+          { display:'まだ<ruby>露天風呂<rt>ろてんぶろ</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ったことがありません。', ttsText:'まだ ろてんぶろに はいったことが ありません。', romaji:'Mada rotenburo ni haitta koto ga arimasen.', zh:'我仲未浸過露天風呂。' }
+        ],
+        quiz:{ q:'想講「我食過（食べた）河豚」，正確句尾係？', opts:['たことがあります','たいです','てください'], ans:0, exp:'表達曾經有過嘅經驗用「たことがあります」。' }
+      },
+      { day:27, week:4, title:'表達打算：〜つもりです', pattern:'動詞辞書形 + つもりです',
+        explain:'向旅館職員或朋友交代行程計劃：「我打算聽朝去浸朝早溫泉」「我打算喺度買手信」。',
+        pitfall:'「つもり」表示自己內心嘅打算，語氣自然親切。',
+        examples:[
+          { display:'<ruby>明日<rt>あした</rt></ruby>の<ruby>朝<rt>あさ</rt></ruby>、<ruby>温泉<rt>おんせん</rt></ruby>に<ruby>入<rt>はい</rt></ruby>るつもりです。', ttsText:'あしたの あさ、おんせんに はいる つもりです。', romaji:'Ashita no asa, onsen ni hairu tsumori desu.', zh:'我打算聽朝去浸溫泉。' },
+          { display:'<ruby>駅<rt>えき</rt></ruby>でお<ruby>土産<rt>みやげ</rt></ruby>を<ruby>買<rt>か</rt></ruby>うつもりです。', ttsText:'えきで おみやげを かう つもりです。', romaji:'Eki de omiyage o kau tsumori desu.', zh:'我打算喺車站買手信。' }
+        ],
+        quiz:{ q:'「京都に行くつもりです」係咩意思？', opts:['我打算去京都。','我去過京都。','我唔想去京都。'], ans:0, exp:'「〜つもりです」表示計劃／打算。' }
+      },
+      { day:28, week:4, title:'表達建議：〜たほうがいいです', pattern:'動詞た形 + ほうがいいです',
+        explain:'聽得明店員或攻略畀你嘅貼士：「早啲預約會好啲」「買指定席會好啲」。',
+        pitfall:'雖然用「た形（過去式）」，但意思係針對將來嘅建議「最好做某件事」。',
+        examples:[
+          { display:'<ruby>早<rt>はや</rt></ruby>めに<ruby>予約<rt>よやく</rt></ruby>したほうがいいです。', ttsText:'はやめに よやくしたほうが いいです。', romaji:'Hayame ni yoyaku shita hō ga ii desu.', zh:'早啲預約會好啲。' },
+          { display:'<ruby>指定席<rt>していせき</rt></ruby>を<ruby>買<rt>か</rt></ruby>ったほうがいいですか。', ttsText:'していせきを かったほうが いいですか。', romaji:'Shitei-seki o katta hō ga ii desu ka.', zh:'係咪買指定席會好啲？' }
+        ],
+        quiz:{ q:'問站員「係咪早啲去月台會好啲？」，句尾用？', opts:['〜たほうがいいですか','〜たことがありますか','〜すぎますか'], ans:0, exp:'徵詢建議用「〜たほうがいいですか」。' }
+      },
+      { day:29, week:4, title:'旅館標準敬語入門（聽得明就贏！）', pattern:'お名前をお伺いしてもよろしいでしょうか ／ かしこまりました',
+        explain:'高級旅館仲居同店員每日都會講標準敬語，聽得明關鍵動詞就唔會慌！',
+        pitfall:'實境有時會聽到「お名前を頂戴できますでしょうか」，但規範上「頂戴」用於收受實物，高級旅館標準講法係「お伺いしてもよろしいでしょうか」。',
+        examples:[
+          { display:'お<ruby>名前<rt>なまえ</rt></ruby>をお<ruby>伺<rt>うかが</rt></ruby>いしてもよろしいでしょうか。', ttsText:'おなまえを おうかがいしても よろしいでしょうか。', romaji:'Onamae o oukagai shite mo yoroshii deshō ka.', zh:'（標準敬語）請問您貴姓大名？' },
+          { display:'かしこまりました。<ruby>少々<rt>しょうしょう</rt></ruby>お<ruby>待<rt>ま</rt></ruby>ちください。', ttsText:'かしこまりました。しょうしょう おまちください。', romaji:'Kashikomarimashita. Shōshō omachi kudasai.', zh:'（標準敬語）明白／遵命，請稍等片刻。' }
+        ],
+        quiz:{ q:'店員講「かしこまりました」，即係咩意思？', opts:['明白／好嘅（收到你嘅要求）','已經賣晒','請去嗰邊排隊'], ans:0, exp:'「かしこまりました」係「わかりました」嘅極禮貌講法。' }
+      },
+      { day:30, week:4, title:'旅館退房與道謝總結（30 天畢業！）', pattern:'大変お世話になりました ／ また来ます',
+        explain:'退房離開溫泉旅館時講一句「お世話になりました（多謝你哋呢幾日嘅照顧）」，女將同職員一定會超開心！',
+        pitfall:'「ごちそうさまでした（多謝款待）」留返食完飯講；離開旅館道謝就講「お世話になりました」。',
+        examples:[
+          { display:'<ruby>二日間<rt>ふつかかん</rt></ruby>、<ruby>大変<rt>たいへん</rt></ruby>お<ruby>世話<rt>せわ</rt></ruby>になりました。', ttsText:'ふつかかん、たいへん おせわに なりました。', romaji:'Futsukakan, taihen osewa ni narimashita.', zh:'呢兩日非常多謝你哋嘅悉心照顧。' },
+          { display:'また<ruby>必<rt>かなら</rt></ruby>ず<ruby>来<rt>き</rt></ruby>ます！ありがとうございました。', ttsText:'また かならず きます！ありがとうございました。', romaji:'Mata kanarazu kimasu! Arigatō gozaimashita.', zh:'我一定會再嚟！非常感謝。' }
+        ],
+        quiz:{ q:'喺溫泉旅館 Check-out 離開時，向職員表達「多謝呢幾日嘅照顧」，應該講？', opts:['お世話になりました','ごちそうさまでした','お待たせしました'], ans:0, exp:'「お世話になりました」係住宿、受人照顧後最地道嘅道謝。' }
+      }
+    ];
+
+    // =========================================================================
+    // 2. PRACTICE LAB DATA (6 Roleplays, 10 Multi-Order Builders, Counters, 20+ Signs, 10 Minimal Pairs)
+    // =========================================================================
+    const ROLEPLAY_SCENARIOS = [
+      {
+        id:'rp1', title:'🏮 旅館 Check-in（標準敬語）', desc:'高級溫泉旅館仲居核對預約與護照。',
+        turns:[
+          {
+            display:'いらっしゃいませ。ご<ruby>予約<rt>よやく</rt></ruby>のお<ruby>名前<rt>なまえ</rt></ruby>をお<ruby>伺<rt>うかが</rt></ruby>いしてもよろしいでしょうか。',
+            ttsText:'いらっしゃいませ。ごよやくの おなまえを おうかがいしても よろしいでしょうか。',
+            romaji:'Irasshaimase. Goyoyaku no onamae o oukagai shite mo yoroshii deshō ka.',
+            keigoMap:'「お名前をお伺いしてもよろしいでしょうか」＝ 名前を聞いてもいいですか（請問預約人貴姓大名？）',
+            auditNote:'💡 文化備註：實境有時亦會聽到「お名前を頂戴できますでしょうか」，但規範上「頂戴」用於收受實物，高級旅館標準敬語為「お伺いしてもよろしいでしょうか」。',
+            choices:[
+              { display:'<ruby>陳<rt>ちん</rt></ruby>で<ruby>予約<rt>よやく</rt></ruby>しています。', ttsText:'ちんで よやくしています。', romaji:'Chin de yoyaku shite imasu.', zh:'我用陳（先生／小姐）個名預約咗。', ok:true },
+              { display:'お<ruby>会計<rt>かいけい</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。', ttsText:'おかいけいを おねがいします。', romaji:'Okaikei o onegai shimasu.', zh:'唔該埋單。', ok:false },
+              { display:'<ruby>露天風呂<rt>ろてんぶろ</rt></ruby>はどこですか。', ttsText:'ろてんぶろは どこですか。', romaji:'Rotenburo wa doko desu ka.', zh:'露天風呂喺邊度？', ok:false }
+            ]
+          },
+          {
+            display:'<ruby>陳様<rt>ちんさま</rt></ruby>ですね。<ruby>恐<rt>おそ</rt></ruby>れ<ruby>入<rt>い</rt></ruby>りますが、パスポートを<ruby>拝見<rt>はいけん</rt></ruby>してもよろしいでしょうか。',
+            ttsText:'ちんさまですね。おそれいりますが、ぱすぽーとを はいけんしても よろしいでしょうか。',
+            romaji:'Chin-sama desu ne. Osoreirimasu ga, pasupōto o haiken shite mo yoroshii deshō ka.',
+            keigoMap:'「恐れ入りますが〜拝見してもよろしいでしょうか」＝ すみませんが、見てもいいですか（唔好意思，可唔可以睇下護照？）',
+            choices:[
+              { display:'はい、どうぞ。よろしくお<ruby>願<rt>ねが</rt></ruby>いします。', ttsText:'はい、どうぞ。よろしく おねがいします。', romaji:'Hai, dōzo. Yoroshiku onegai shimasu.', zh:'好呀，唔該晒（遞上護照）。', ok:true },
+              { display:'いいえ、<ruby>食<rt>た</rt></ruby>べません。', ttsText:'いいえ、たべません。', romaji:'Iie, tabemasen.', zh:'唔係，我唔食。', ok:false }
+            ]
+          }
+        ]
+      },
+      {
+        id:'rp2', title:'🍱 懷石料理：過敏與加點清酒', desc:'仲居確認飲食禁忌同餐前飲品。',
+        turns:[
+          {
+            display:'お<ruby>召<rt>め</rt></ruby>し<ruby>上<rt>あ</rt></ruby>がりになれない<ruby>食材<rt>しょくざい</rt></ruby>やアレルギーはございますか。',
+            ttsText:'おめしあがりに なれない しょくざいや あれるぎーは ございますか。',
+            romaji:'Omeshiagari ni narenai shokuzai ya arerugī wa gozaimasu ka.',
+            keigoMap:'「お召し上がりになれない〜ございますか」＝ 食べられない物がありますか（有冇唔食得嘅食材或過敏？）',
+            choices:[
+              { display:'<ruby>甲殻類<rt>こうかくるい</rt></ruby>のアレルギーがあります。', ttsText:'こうかくるいの あれるぎーが あります。', romaji:'Kōkakurui no arerugī ga arimasu.', zh:'我對甲殼類（蝦蟹）過敏。', ok:true },
+              { display:'<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>撮<rt>と</rt></ruby>ってもいいですか。', ttsText:'しゃしんを とっても いいですか。', romaji:'Shashin o totte mo ii desu ka.', zh:'可以影相嗎？', ok:false }
+            ]
+          },
+          {
+            display:'かしこまりました。お<ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>はいかがなさいますか。',
+            ttsText:'かしこまりました。おのみものは いかがなさいますか。',
+            romaji:'Kashikomarimashita. Onomimono wa ikaga nasaimasu ka.',
+            keigoMap:'「お飲み物はいかがなさいますか」＝ 飲み物は何にしますか（請問想點咩飲品？）',
+            choices:[
+              { display:'<ruby>梅酒<rt>うめしゅ</rt></ruby>のソーダ<ruby>割<rt>わ</rt></ruby>りをお<ruby>願<rt>ねが</rt></ruby>いします。', ttsText:'うめしゅの そーだわりを おねがいします。', romaji:'Umeshu no sōdawari o onegai shimasu.', zh:'唔該要一杯梅酒梳打。', ok:true },
+              { display:'<ruby>満室<rt>まんしつ</rt></ruby>ですか。', ttsText:'まんしつですか。', romaji:'Manshitsu desu ka.', zh:'客滿嗎？', ok:false }
+            ]
+          }
+        ]
+      },
+      {
+        id:'rp3', title:'♨️ 貸切風呂與男女湯交替制', desc:'查詢貸切風呂預約、毛巾及入れ替え制。',
+        turns:[
+          {
+            display:'<ruby>大浴場<rt>だいよくじょう</rt></ruby>は<ruby>男女<rt>だんじょ</rt></ruby><ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>え<ruby>制<rt>せい</rt></ruby>でございます。<ruby>貸切風呂<rt>かしきりぶろ</rt></ruby>のご<ruby>予約<rt>よやく</rt></ruby>はいかがですか。',
+            ttsText:'だいよくじょうは だんじょ いれかえせいで ございます。かしきりぶろの ごよやくは いかがですか。',
+            romaji:'Daiyokujō wa danjo irekae-sei de gozaimasu. Kashikiri-buro no goyoyaku wa ikaga desu ka.',
+            keigoMap:'「男女入れ替え制でございます」＝ 男女の湯が時間で変わります（男女湯會按時段交替）。',
+            choices:[
+              { display:'はい、<ruby>八時<rt>はちじ</rt></ruby>から<ruby>予約<rt>よやく</rt></ruby>したいです。', ttsText:'はい、はちじから よやくしたいです。', romaji:'Hai, hachi-ji kara yoyaku shitai desu.', zh:'想呀，我想預約八點開始。', ok:true },
+              { display:'<ruby>何番線<rt>なんばんせん</rt></ruby>ですか。', ttsText:'なんばんせんですか。', romaji:'Nan-ban-sen desu ka.', zh:'幾號月台？', ok:false }
+            ]
+          }
+        ]
+      },
+      {
+        id:'rp4', title:'🛏️ 鋪床與房內服務（布団・枕頭）', desc:'請仲居安排鋪床時間及加枕頭。',
+        turns:[
+          {
+            display:'ご<ruby>夕食<rt>ゆうしょく</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>にお<ruby>布団<rt>ふとん</rt></ruby>をお<ruby>敷<rt>し</rt></ruby>きしてもよろしいでしょうか。',
+            ttsText:'ごゆうしょくの あいだに おふとんを おしきしても よろしいでしょうか。',
+            romaji:'Goyūshoku no aida ni ofuton o oshiki shite mo yoroshii deshō ka.',
+            keigoMap:'「お布団をお敷きしてもよろしいでしょうか」＝ 布団を敷いてもいいですか（請問食晚餐期間入房幫你鋪床可以嗎？）',
+            choices:[
+              { display:'はい、お<ruby>願<rt>ねが</rt></ruby>いします。<ruby>枕<rt>まくら</rt></ruby>をもう<ruby>一<rt>ひと</rt></ruby>ついただけますか。', ttsText:'はい、おねがいします。まくらを もうひとつ いただけますか。', romaji:'Hai, onegai shimasu. Makura o mō hitotsu itadakemasu ka.', zh:'好呀，唔該晒。請問可唔可以多畀一個枕頭？', ok:true },
+              { display:'お<ruby>湯<rt>ゆ</rt></ruby>が<ruby>熱<rt>あつ</rt></ruby>すぎます。', ttsText:'おゆが あつすぎます。', romaji:'Oyu ga atsusugimasu.', zh:'溫泉水太熱。', ok:false }
+            ]
+          }
+        ]
+      },
+      {
+        id:'rp5', title:'🚄 新幹線指定席與宅急便寄行李', desc:'退房時寄行李去下一間酒店同搭接駁車。',
+        turns:[
+          {
+            display:'お<ruby>荷物<rt>にもつ</rt></ruby>のお<ruby>預<rt>あず</rt></ruby>かりや<ruby>宅急便<rt>たっきゅうびん</rt></ruby>のご<ruby>利用<rt>りよう</rt></ruby>はございますか。',
+            ttsText:'おにもつの おあずかりや たっきゅうびんの ごりようは ございますか。',
+            romaji:'Onimotsu no oazukari ya takkyūbin no goriyō wa gozaimasu ka.',
+            keigoMap:'「お預かりや宅急便のご利用はございますか」＝ 荷物を預けたり送ったりしますか（需要暫存行李或者宅急便寄送嗎？）',
+            choices:[
+              { display:'<ruby>東京<rt>とうきょう</rt></ruby>のホテルまで<ruby>宅急便<rt>たっきゅうびん</rt></ruby>で<ruby>送<rt>おく</rt></ruby>りたいです。', ttsText:'とうきょうの ほてるまで たっきゅうびんで おくりたいです。', romaji:'Tōkyō no hoteru made takkyūbin de okuritai desu.', zh:'我想用宅急便寄去東京嘅酒店。', ok:true },
+              { display:'<ruby>禁煙<rt>きんえん</rt></ruby>ですか。', ttsText:'きんえんですか。', romaji:'Kin-en desu ka.', zh:'係禁煙嗎？', ok:false }
+            ]
+          }
+        ]
+      },
+      {
+        id:'rp6', title:'⚠️ 實境辨識：常見非標準接客語', desc:'認識日本商場或部分旅館常聽到嘅接客口語。',
+        turns:[
+          {
+            display:'お<ruby>名前<rt>なまえ</rt></ruby>を<ruby>頂戴<rt>ちょうだい</rt></ruby>できますでしょうか。',
+            ttsText:'おなまえを ちょうだい できますでしょうか。',
+            romaji:'Onamae o chōdai dekimasu deshō ka.',
+            keigoMap:'「お名前を頂戴できますでしょうか」＝ 名前を教えていただけますか（請問您貴姓？）',
+            auditNote:'⚠️ 規範備註：此句喺日本實境常聽到，但「頂戴する」原指收受實物，非最標準敬語；聽得明即可，唔使模仿。',
+            choices:[
+              { display:'<ruby>陳<rt>ちん</rt></ruby>と<ruby>申<rt>もう</rt></ruby>します。', ttsText:'ちんと もうします。', romaji:'Chin to mōshimasu.', zh:'我姓陳。', ok:true },
+              { display:'<ruby>指定席<rt>していせき</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。', ttsText:'していせきを おねがいします。', romaji:'Shitei-seki o onegai shimasu.', zh:'唔該要指定席。', ok:false }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const BUILDER_SENTENCES = [
+      { zh:'我想預約七點嘅晚餐。', tiles:['7時に','夕食を','予約','したいです'], acceptedAnswers:['7時に夕食を予約したいです','夕食を7時に予約したいです'], display:'<ruby>7時<rt>しちじ</rt></ruby>に<ruby>夕食<rt>ゆうしょく</rt></ruby>を<ruby>予約<rt>よやく</rt></ruby>したいです。', ttsText:'しちじに ゆうしょくを よやくしたいです。', romaji:'Shichi-ji ni yūshoku o yoyaku shitai desu.', naturalNote:'兩種語序都完全啱！將時間「7時に」放前面係最自然嘅標準語序。' },
+      { zh:'我搭新幹線去京都。', tiles:['新幹線で','京都に','行きます'], acceptedAnswers:['新幹線で京都に行きます','京都に新幹線で行きます'], display:'<ruby>新幹線<rt>しんかんせん</rt></ruby>で<ruby>京都<rt>きょうと</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。', ttsText:'しんかんせんで きょうとに いきます。', romaji:'Shinkansen de Kyōto ni ikimasu.', naturalNote:'兩款都啱！「新幹線で京都に行きます」最順口。' },
+      { zh:'請問呢度可以影相嗎？', tiles:['ここで','写真を','撮っても','いいですか'], acceptedAnswers:['ここで写真を撮ってもいいですか','写真をここで撮ってもいいですか'], display:'ここで<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>撮<rt>と</rt></ruby>ってもいいですか。', ttsText:'ここで しゃしんを とっても いいですか。', romaji:'Koko de shashin o totte mo ii desu ka.', naturalNote:'兩款語序都正確，日常習慣將地點「ここで」放句首。' },
+      { zh:'毛巾唔准放落溫泉池。', tiles:['タオルを','湯船に','入れては','いけません'], acceptedAnswers:['タオルを湯船に入れてはいけません','湯船にタオルを入れてはいけません'], display:'タオルを<ruby>湯船<rt>ゆぶね</rt></ruby>に<ruby>入<rt>い</rt></ruby>れてはいけません。', ttsText:'たおるを ゆぶねに いれては いけません。', romaji:'Taoru o yubune ni irete wa ikemasen.', naturalNote:'兩款都啱，告示牌通常以物件「タオルを」開頭。' },
+      { zh:'麻煩幫我鋪床可以嗎？', tiles:['布団を','敷いて','いただけますか'], acceptedAnswers:['布団を敷いていただけますか'], display:'<ruby>布団<rt>ふとん</rt></ruby>を<ruby>敷<rt>し</rt></ruby>いていただけますか。', ttsText:'ふとんを しいて いただけますか。', romaji:'Futon o shiite itadakemasu ka.', naturalNote:'「〜ていただけますか」係高級旅館最優雅嘅請求句尾。' },
+      { zh:'呢池溫泉水有少少熱。', tiles:['お湯は','少し','熱いです'], acceptedAnswers:['お湯は少し熱いです','少しお湯は熱いです'], display:'お<ruby>湯<rt>ゆ</rt></ruby>は<ruby>少<rt>すこ</rt></ruby>し<ruby>熱<rt>あつ</rt></ruby>いです。', ttsText:'おゆは すこし あついです。', romaji:'Oyu wa sukoshi atsui desu.', naturalNote:'「お湯は少し熱いです」語氣溫和有禮。' },
+      { zh:'喺房入面食晚餐。', tiles:['部屋で','夕食を','食べます'], acceptedAnswers:['部屋で夕食を食べます','夕食を部屋で食べます'], display:'<ruby>部屋<rt>へや</rt></ruby>で<ruby>夕食<rt>ゆうしょく</rt></ruby>を<ruby>食<rt>た</rt></ruby>べます。', ttsText:'へやで ゆうしょくを たべます。', romaji:'Heya de yūshoku o tabemasu.', naturalNote:'兩款語序都啱，將地點「部屋で」放前面最自然。' },
+      { zh:'請問用唔用到信用卡？', tiles:['クレジットカードは','使えますか'], acceptedAnswers:['クレジットカードは使えますか'], display:'クレジットカードは<ruby>使<rt>つか</rt></ruby>えますか。', ttsText:'くれじっとかーどは つかえますか。', romaji:'Kurejitto kādo wa tsukaemasu ka.', naturalNote:'問支付方式最地道嘅標準句。' },
+      { zh:'由呢度去車站大約要幾耐？', tiles:['ここから','駅まで','どのくらい','かかりますか'], acceptedAnswers:['ここから駅までどのくらいかかりますか'], display:'ここから<ruby>駅<rt>えき</rt></ruby>までどのくらいかかりますか。', ttsText:'ここから えきまで どのくらい かかりますか。', romaji:'Koko kara eki made dono kurai kakarimasu ka.', naturalNote:'起點「から」→ 終點「まで」→「どのくらいかかりますか」。' },
+      { zh:'我想預約八點嘅貸切風呂。', tiles:['8時から','貸切風呂を','予約','したいです'], acceptedAnswers:['8時から貸切風呂を予約したいです','貸切風呂を8時から予約したいです'], display:'<ruby>8時<rt>はちじ</rt></ruby>から<ruby>貸切風呂<rt>かしきりぶろ</rt></ruby>を<ruby>予約<rt>よやく</rt></ruby>したいです。', ttsText:'はちじから かしきりぶろを よやくしたいです。', romaji:'Hachi-ji kara kashikiri-buro o yoyaku shitai desu.', naturalNote:'兩種語序都完全正確！' }
+    ];
+
+    const NUMBER_DRILLS = [
+      { type:'人數', display:'1人', label:'單人訂房／入座', ttsText:'ひとり', romaji:'hitori', opts:['ひとり','いちにん','ひとつ','いちまい'], ans:0, tip:'1人讀 ひとり，2人讀 ふたり，3人起用 さんにん。' },
+      { type:'人數', display:'2人', label:'雙人訂房／入座', ttsText:'ふたり', romaji:'futari', opts:['ふたり','ににん','ふたつ','にまい'], ans:0, tip:'2人一定要讀 ふたり，唔係 ににん！' },
+      { type:'泊數', display:'1泊2日', label:'溫泉旅館行程', ttsText:'いっぱくふつか', romaji:'ippaku futsuka', opts:['いっぱくふつか','いちはくににち','いっぱくみっか','にはくみっか'], ans:0, tip:'1泊(いっぱく) 有促音，2日係 ふつか。' },
+      { type:'泊數', display:'2泊3日', label:'深度溫泉行程', ttsText:'にはくみっか', romaji:'nihaku mikka', opts:['にはくみっか','にぱくさんにち','ふつはくみっか','にはくふつか'], ans:0, tip:'2泊讀 にはく，3日讀 みっか。' },
+      { type:'日期', display:'2日', label:'入住日期', ttsText:'ふつか', romaji:'futsuka', opts:['ふつか','ににち','みっか','よっか'], ans:0, tip:'每月 2 號讀 ふつか。' },
+      { type:'日期', display:'10日', label:'入住日期', ttsText:'とおか', romaji:'tōka', opts:['とおか','じゅうにち','ここのか','ようか'], ans:0, tip:'每月 10 號讀 とおか (tōka)。' },
+      { type:'金額', display:'¥1,850', label:'定食價錢牌', ttsText:'せんはっぴゃくごじゅうえん', romaji:'sen happyaku gojū en', opts:['せんはっぴゃくごじゅうえん','せんはちひゃくごじゅうえん','いちせんはっぴゃくえん','せんろっぴゃくごじゅうえん'], ans:0, tip:'800 發生音變讀 はっぴゃく (happyaku)。' },
+      { type:'時間', display:'17時30分', label:'懷石晚餐／發車時間', ttsText:'じゅうしちじさんじゅっぷん', romaji:'jūshichi-ji sanjuppun', opts:['じゅうしちじさんじゅっぷん','じゅうななじさんじゅうふん','じゅうはちじはん','しちじじゅうごふん'], ans:0, tip:'17點讀 じゅうしちじ，30分讀 さんじゅっぷん。' }
+    ];
+
+    const SIGNS_DATA = [
+      { display:'<ruby>貸切<rt>かしきり</rt></ruby>', ttsText:'かしきり', romaji:'kashikiri', zh:'私人包場（私人溫泉）', cat:'溫泉旅館' },
+      { display:'<ruby>露天<rt>ろてん</rt></ruby>', ttsText:'ろてん', romaji:'roten', zh:'露天（室外浴池）', cat:'溫泉旅館' },
+      { display:'<ruby>源泉掛<rt>げんせんか</rt></ruby>け<ruby>流<rt>なが</rt></ruby>し', ttsText:'げんせんかけながし', romaji:'gensen kakenagashi', zh:'100% 天然源泉直流', cat:'溫泉旅館' },
+      { display:'<ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>え<ruby>制<rt>せい</rt></ruby>', ttsText:'いれかえせい', romaji:'irekae-sei', zh:'男女湯時段交替制', cat:'溫泉旅館' },
+      { display:'<ruby>布団<rt>ふとん</rt></ruby>', ttsText:'ふとん', romaji:'futon', zh:'日式床鋪／被褥', cat:'溫泉旅館' },
+      { display:'<ruby>満室<rt>まんしつ</rt></ruby>', ttsText:'まんしつ', romaji:'manshitsu', zh:'客滿', cat:'溫泉旅館' },
+      { display:'<ruby>精算<rt>せいさん</rt></ruby>', ttsText:'せいさん', romaji:'seisan', zh:'結帳／補票機', cat:'交通・購物' },
+      { display:'<ruby>禁煙<rt>きんえん</rt></ruby>', ttsText:'きんえん', romaji:'kin-en', zh:'禁止吸煙', cat:'公共場所' },
+      { display:'<ruby>特急<rt>とっきゅう</rt></ruby>', ttsText:'とっきゅう', romaji:'tokkyū', zh:'特急列車', cat:'交通' },
+      { display:'<ruby>指定席<rt>していせき</rt></ruby>', ttsText:'していせき', romaji:'shitei-seki', zh:'劃位對號座', cat:'交通' },
+      { display:'<ruby>自由席<rt>じゆうせき</rt></ruby>', ttsText:'じゆうせき', romaji:'jiyū-seki', zh:'自由入座', cat:'交通' },
+      { display:'コインロッカー', ttsText:'こいんろっかー', romaji:'koin rokkā', zh:'投幣儲物櫃', cat:'交通' },
+      { display:'<ruby>両替<rt>りょうがえ</rt></ruby>', ttsText:'りょうがえ', romaji:'ryōgae', zh:'唱錢／兌換', cat:'購物' },
+      { display:'<ruby>無料<rt>むりょう</rt></ruby>', ttsText:'むりょう', romaji:'muryō', zh:'免費（唔係冇料！）', cat:'避坑必識' },
+      { display:'お<ruby>会計<rt>かいけい</rt></ruby>', ttsText:'おかいけい', romaji:'okaikei', zh:'埋單處', cat:'飲食' },
+      { display:'おまかせ', ttsText:'おまかせ', romaji:'omakase', zh:'廚師發辦', cat:'飲食' }
+    ];
+
+    const FALSE_FRIENDS = [
+      { display:'<ruby>手紙<rt>てがみ</rt></ruby>', ttsText:'てがみ', romaji:'tegami', wrong:'❌ 唔係廁紙！', right:'✅ 係「信件」', tip:'廁紙係 トイレットペーパー。' },
+      { display:'<ruby>湯<rt>ゆ</rt></ruby>', ttsText:'ゆ', romaji:'yu', wrong:'❌ 唔係飲嘅湯！', right:'✅ 係「熱水／溫泉」', tip:'見到「ゆ」字暖簾就係浸溫泉入口。' },
+      { display:'<ruby>勉強<rt>べんきょう</rt></ruby>', ttsText:'べんきょう', romaji:'benkyō', wrong:'❌ 唔係迫人／勉強！', right:'✅ 係「學習」', tip:'日本語を勉強しています＝我學緊日文。' },
+      { display:'<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>', ttsText:'だいじょうぶ', romaji:'daijōbu', wrong:'❌ 唔係男子漢！', right:'✅ 係「冇問題／唔使喇」', tip:'唔要膠袋可以答「大丈夫です」。' },
+      { display:'<ruby>無料<rt>むりょう</rt></ruby>', ttsText:'むりょう', romaji:'muryō', wrong:'❌ 唔係冇料到！', right:'✅ 係「免費」', tip:'貸切風呂無料＝免費私人風呂！' },
+      { display:'<ruby>急須<rt>きゅうす</rt></ruby>', ttsText:'きゅうす', romaji:'kyūsu', wrong:'❌ 唔係急住需要！', right:'✅ 係「茶壺」', tip:'旅館房間茶几上嘅日式綠茶壺。' }
+    ];
+
+    const MINIMAL_PAIRS = [
+      { type:'促音 っ', a:{ttsText:'きて', romaji:'kite', zh:'過嚟'}, b:{ttsText:'きって', romaji:'kitte', zh:'郵票'}, tip:'「きって」中間有個小「っ」，要停頓半拍先讀 て。' },
+      { type:'長短音', a:{ttsText:'おばさん', romaji:'obasan', zh:'阿姨'}, b:{ttsText:'おばあさん', romaji:'obāsan', zh:'婆婆／祖母'}, tip:'拉長個「あ」音會即刻老廿年！' },
+      { type:'拗音／拍數', a:{ttsText:'びよういん', romaji:'biyōin', zh:'美容院'}, b:{ttsText:'びょういん', romaji:'byōin', zh:'醫院'}, tip:'「びよういん」係 5 拍，「びょういん（醫院）」係 4 拍。' },
+      { type:'促音 っ', a:{ttsText:'さか', romaji:'saka', zh:'斜坡'}, b:{ttsText:'さっか', romaji:'sakka', zh:'作家'}, tip:'留意「さっか」中間嘅促音停頓。' },
+      { type:'促音 っ', a:{ttsText:'いち', romaji:'ichi', zh:'一／位置'}, b:{ttsText:'いっち', romaji:'itchi', zh:'一致'}, tip:'「いっち」喺 ち 前有明顯停頓。' },
+      { type:'促音 っ', a:{ttsText:'おと', romaji:'oto', zh:'聲音'}, b:{ttsText:'おっと', romaji:'otto', zh:'丈夫／老公'}, tip:'「おっと」有促音，唔好同「音（おと）」撈亂。' },
+      { type:'長短音', a:{ttsText:'ゆめ', romaji:'yume', zh:'夢想'}, b:{ttsText:'ゆうめい', romaji:'yūmei', zh:'有名'}, tip:'「ゆうめい」前後都有長音。' },
+      { type:'濁音', a:{ttsText:'かき', romaji:'kaki', zh:'生蠔／柿'}, b:{ttsText:'かぎ', romaji:'kagi', zh:'鎖匙'}, tip:'旅館房間鎖匙係濁音「かぎ (kagi)」。' },
+      { type:'長短音', a:{ttsText:'ここ', romaji:'koko', zh:'呢度'}, b:{ttsText:'こうこう', romaji:'kōkō', zh:'高中'}, tip:'留意長音拉長兩拍。' },
+      { type:'濁音', a:{ttsText:'あつい', romaji:'atsui', zh:'熱'}, b:{ttsText:'あずける', romaji:'azukeru', zh:'寄放（行李）'}, tip:'分清清音 つ 同濁音 ず。' }
+    ];
+
+    // =========================================================================
+    // 3. KANA (46 Hira + 46 Kata), EXPANDED PHRASEBOOK, 36 SM-2 SRS CARDS, QUIZ
+    // =========================================================================
+    const KANA_BASIC = [
+      {h:'あ',k:'ア',r:'a',c:'啊'},{h:'い',k:'イ',r:'i',c:'衣'},{h:'う',k:'ウ',r:'u',c:'烏'},{h:'え',k:'エ',r:'e',c:'欸'},{h:'お',k:'オ',r:'o',c:'澳'},
+      {h:'か',k:'カ',r:'ka',c:'卡'},{h:'き',k:'キ',r:'ki',c:'奇'},{h:'く',k:'ク',r:'ku',c:'庫'},{h:'け',k:'ケ',r:'ke',c:'K'},{h:'こ',k:'コ',r:'ko',c:'科'},
+      {h:'さ',k:'サ',r:'sa',c:'沙'},{h:'し',k:'シ',r:'shi',c:'詩'},{h:'す',k:'ス',r:'su',c:'蘇'},{h:'せ',k:'セ',r:'se',c:'些'},{h:'そ',k:'ソ',r:'so',c:'疏'},
+      {h:'た',k:'タ',r:'ta',c:'他'},{h:'ち',k:'チ',r:'chi',c:'知'},{h:'つ',k:'ツ',r:'tsu',c:'次'},{h:'て',k:'テ',r:'te',c:'鐵'},{h:'と',k:'ト',r:'to',c:'托'},
+      {h:'な',k:'ナ',r:'na',c:'拿'},{h:'に',k:'ニ',r:'ni',c:'妮'},{h:'ぬ',k:'ヌ',r:'nu',c:'奴'},{h:'ね',k:'ネ',r:'ne',c:'呢'},{h:'の',k:'ノ',r:'no',c:'諾'},
+      {h:'は',k:'ハ',r:'ha',c:'哈'},{h:'ひ',k:'ヒ',r:'hi',c:'希'},{h:'ふ',k:'フ',r:'fu',c:'夫'},{h:'へ',k:'ヘ',r:'he',c:'嘿'},{h:'ほ',k:'ホ',r:'ho',c:'荷'},
+      {h:'ま',k:'マ',r:'ma',c:'媽'},{h:'み',k:'ミ',r:'mi',c:'味'},{h:'む',k:'ム',r:'mu',c:'木'},{h:'め',k:'メ',r:'me',c:'咩'},{h:'も',k:'モ',r:'mo',c:'模'},
+      {h:'や',k:'ヤ',r:'ya',c:'也'},null,{h:'ゆ',k:'ユ',r:'yu',c:'優'},null,{h:'よ',k:'ヨ',r:'yo',c:'喲'},
+      {h:'ら',k:'ラ',r:'ra',c:'啦'},{h:'り',k:'リ',r:'ri',c:'里'},{h:'る',k:'ル',r:'ru',c:'路'},{h:'れ',k:'レ',r:'re',c:'咧'},{h:'ろ',k:'ロ',r:'ro',c:'囉'},
+      {h:'わ',k:'ワ',r:'wa',c:'哇'},null,null,null,{h:'を',k:'ヲ',r:'o',c:'澳'},
+      {h:'ん',k:'ン',r:'n',c:'嗯'}
+    ];
+
+    const PHRASES = [
+      // Ryokan Check-in & Facilities
+      {id:'r1',cat:'ryokan',catLabel:'🏮 旅館 Check-in',display:'チェックインをお<ruby>願<rt>ねが</rt></ruby>いします。',ttsText:'ちぇっくいんを おねがいします。',romaji:'Chekku-in o onegai shimasu.',zh:'唔該，我想辦理入住手續。',tip:'遞上護照同預約確認信時講。'},
+      {id:'r2',cat:'ryokan',catLabel:'🏮 旅館 Check-in',display:'<ruby>夕食<rt>ゆうしょく</rt></ruby>は<ruby>何時<rt>なんじ</rt></ruby>ですか。',ttsText:'ゆうしょくは なんじですか。',romaji:'Yūshoku wa nan-ji desu ka.',zh:'請問晚餐係幾點？',tip:'溫泉旅館通常揀 18:00 或 19:00。'},
+      {id:'r3',cat:'ryokan',catLabel:'🏮 旅館 Check-in',display:'<ruby>浴衣<rt>ゆかた</rt></ruby>のサイズを<ruby>変<rt>か</rt></ruby>えていただけますか。',ttsText:'ゆかたの さいずを かえて いただけますか。',romaji:'Yukata no saizu o kaete itadakemasu ka.',zh:'請問可唔可以幫我換浴衣尺碼？',tip:'L size 係 L(エル)サイズ，S size 係 S(エス)サイズ。'},
+      // Kaiseki & Allergies
+      {id:'k1',cat:'kaiseki',catLabel:'🍱 懷石料理',display:'<ruby>甲殻類<rt>こうかくるい</rt></ruby>のアレルギーがあります。',ttsText:'こうかくるいの あれるぎーが あります。',romaji:'Kōkakurui no arerugī ga arimasu.',zh:'我對甲殼類（蝦蟹）過敏。',tip:'入住前或坐低食懷石料理前即刻講。'},
+      {id:'k2',cat:'kaiseki',catLabel:'🍱 懷石料理',display:'<ruby>生魚<rt>なまざかな</rt></ruby>は<ruby>食<rt>た</rt></ruby>べられません。',ttsText:'なまざかなは たべられません。',romaji:'Namazakana wa taberaremasen.',zh:'我唔食得生魚（刺身）。',tip:'可請旅館改為熟食料理。'},
+      {id:'k3',cat:'kaiseki',catLabel:'🍱 懷石料理',display:'おすすめの<ruby>日本酒<rt>にほんしゅ</rt></ruby>はありますか。',ttsText:'おすすめの にほんしゅは ありますか。',romaji:'Osusume no nihonshu wa arimasu ka.',zh:'請問有冇推薦嘅日本清酒？',tip:'配懷石料理必問！'},
+      {id:'k4',cat:'kaiseki',catLabel:'🍱 懷石料理',display:'<ruby>梅酒<rt>うめしゅ</rt></ruby>のロックをお<ruby>願<rt>ねが</rt></ruby>いします。',ttsText:'うめしゅの ろっくを おねがいします。',romaji:'Umeshu no rokku o onegai shimasu.',zh:'唔該要一杯梅酒加冰。',tip:'加梳打係 ソーダ割り (sōdawari)。'},
+      // Kashikiri & Onsen
+      {id:'o1',cat:'onsen',catLabel:'♨️ 貸切與大浴場',display:'<ruby>貸切風呂<rt>かしきりぶろ</rt></ruby>の<ruby>予約<rt>よやく</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。',ttsText:'かしきりぶろの よやくを おねがいします。',romaji:'Kashikiri-buro no yoyaku o onegai shimasu.',zh:'唔該，我想預約私人風呂。',tip:'私人包場溫泉。'},
+      {id:'o2',cat:'onsen',catLabel:'♨️ 貸切與大浴場',display:'タトゥーがあっても<ruby>入<rt>はい</rt></ruby>れますか。',ttsText:'たとぅーが あっても はいれますか。',romaji:'Tatū ga atte mo hairemasu ka.',zh:'請問有紋身都可以入去浸嗎？',tip:'部分溫泉需貼遮蓋貼或改浸貸切風呂。'},
+      {id:'o3',cat:'onsen',catLabel:'♨️ 貸切與大浴場',display:'タオルは<ruby>浴場<rt>よくじょう</rt></ruby>にありますか。',ttsText:'たおるは よくじょうに ありますか。',romaji:'Taoru wa yokujō ni arimasu ka.',zh:'請問毛巾係咪擺喺浴場入面？',tip:'有啲旅館要由房間自備毛巾。'},
+      {id:'o4',cat:'onsen',catLabel:'♨️ 貸切與大浴場',display:'<ruby>男女<rt>だんじょ</rt></ruby><ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>えは<ruby>何時<rt>なんじ</rt></ruby>ですか。',ttsText:'だんじょ いれかえは なんじですか。',romaji:'Danjo irekae wa nan-ji desu ka.',zh:'請問男女湯係幾點交替？',tip:'好多溫泉旅館朝早同夜晚會互換男女湯。'},
+      // Futon & Room Service
+      {id:'f1',cat:'room',catLabel:'🛏️ 鋪床與房內服務',display:'<ruby>布団<rt>ふとん</rt></ruby>を<ruby>敷<rt>し</rt></ruby>いていただけますか。',ttsText:'ふとんを しいて いただけますか。',romaji:'Futon o shiite itadakemasu ka.',zh:'請問可唔可以麻煩幫我鋪床？',tip:'通常食完晚餐返房就會鋪好。'},
+      {id:'f2',cat:'room',catLabel:'🛏️ 鋪床與房內服務',display:'<ruby>枕<rt>まくら</rt></ruby>をもう<ruby>一<rt>ひと</rt></ruby>ついただけますか。',ttsText:'まくらを もうひとつ いただけますか。',romaji:'Makura o mō hitotsu itadakemasu ka.',zh:'請問可唔可以多畀一個枕頭？',tip:'加被係 毛布 (もうふ)。'},
+      {id:'f3',cat:'room',catLabel:'🛏️ 鋪床與房內服務',display:'<ruby>暖房<rt>だんぼう</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>し<ruby>強<rt>つよ</rt></ruby>くしていただけますか。',ttsText:'だんぼうを すこし つよくして いただけますか。',romaji:'Danbō o sukoshi tsuyoku shite itadakemasu ka.',zh:'請問可唔可以幫我調強少少暖氣？',tip:'冷氣係 冷房 (れいぼう)。'},
+      // Transit & Luggage
+      {id:'t1',cat:'transit',catLabel:'🚄 交通與行李',display:'<ruby>新幹線<rt>しんかんせん</rt></ruby>の<ruby>指定席<rt>していせき</rt></ruby>を<ruby>一枚<rt>いちまい</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします。',ttsText:'しんかんせんの していせきを いちまい おねがいします。',romaji:'Shinkansen no shitei-seki o ichi-mai onegai shimasu.',zh:'唔該，要一張新幹線指定席車飛。',tip:'自由席係 じゆうせき。'},
+      {id:'t2',cat:'transit',catLabel:'🚄 交通與行李',display:'コインロッカーはどこですか。',ttsText:'こいんろっかーは どこですか。',romaji:'Koin rokkā wa doko desu ka.',zh:'請問投幣儲物櫃喺邊度？',tip:'大型車站寄存行李必問。'},
+      {id:'t3',cat:'transit',catLabel:'🚄 交通與行李',display:'<ruby>荷<rt>に</rt></ruby><ruby>物<rt>もつ</rt></ruby>を<ruby>宅急便<rt>たっきゅうびん</rt></ruby>で<ruby>送<rt>おく</rt></ruby>りたいです。',ttsText:'にもつを たっきゅうびんで おくりたいです。',romaji:'Nimotsu o takkyūbin de okuritai desu.',zh:'我想用宅急便（黑貓）寄行李。',tip:'可以由溫泉旅館直接寄去下一間市區酒店。'},
+      {id:'t4',cat:'transit',catLabel:'🚄 交通與行李',display:'<ruby>送迎<rt>そうげい</rt></ruby>バスの<ruby>予約<rt>よやく</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。',ttsText:'そうげいばすの よやくを おねがいします。',romaji:'Sōgei basu no yoyaku o onegai shimasu.',zh:'唔該，我想預約接駁巴士。',tip:'往返車站與旅館嘅接送車。'}
+    ];
+
+    // 36 High-Frequency SM-2 SRS Flashcards
+    const SRS_CARDS = [
+      {id:'s1',display:'<ruby>温泉<rt>おんせん</rt></ruby>',ttsText:'おんせん',romaji:'onsen',zh:'溫泉',ex:'温泉に入りたいです。'},
+      {id:'s2',display:'<ruby>旅館<rt>りょかん</rt></ruby>',ttsText:'りょかん',romaji:'ryokan',zh:'日式溫泉旅館',ex:'この旅館はとても静かです。'},
+      {id:'s3',display:'<ruby>貸切風呂<rt>かしきりぶろ</rt></ruby>',ttsText:'かしきりぶろ',romaji:'kashikiri-buro',zh:'私人包場溫泉',ex:'貸切風呂の予約をお願いします。'},
+      {id:'s4',display:'<ruby>露天風呂<rt>ろてんぶろ</rt></ruby>',ttsText:'ろてんぶろ',romaji:'rotenburo',zh:'室外露天溫泉',ex:'露天風呂はどこですか。'},
+      {id:'s5',display:'<ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>え<ruby>制<rt>せい</rt></ruby>',ttsText:'いれかえせい',romaji:'irekae-sei',zh:'男女湯時段交替制',ex:'大浴場は入れ替え制です。'},
+      {id:'s6',display:'<ruby>浴衣<rt>ゆかた</rt></ruby>',ttsText:'ゆかた',romaji:'yukata',zh:'浴衣',ex:'浴衣のサイズを変えていただけますか。'},
+      {id:'s7',display:'<ruby>布団<rt>ふとん</rt></ruby>',ttsText:'ふとん',romaji:'futon',zh:'日式床鋪／被褥',ex:'布団を敷いていただけますか。'},
+      {id:'s8',display:'<ruby>枕<rt>まくら</rt></ruby>',ttsText:'まくら',romaji:'makura',zh:'枕頭',ex:'枕をもう一ついただけますか。'},
+      {id:'s9',display:'<ruby>暖房<rt>だんぼう</rt></ruby>',ttsText:'だんぼう',romaji:'danbō',zh:'暖氣',ex:'暖房を少し強くしていただけますか。'},
+      {id:'s10',display:'<ruby>夕食<rt>ゆうしょく</rt></ruby>',ttsText:'ゆうしょく',romaji:'yūshoku',zh:'晚餐',ex:'夕食は七時でお願いします。'},
+      {id:'s11',display:'<ruby>朝食<rt>ちょうしょく</rt></ruby>',ttsText:'ちょうしょく',romaji:'chōshoku',zh:'早餐',ex:'朝食は八時ですか。'},
+      {id:'s12',display:'<ruby>懐石料理<rt>かいせきりょうり</rt></ruby>',ttsText:'かいせきりょうり',romaji:'kaiseki ryōri',zh:'懷石料理',ex:'懐石料理は美味しかったです。'},
+      {id:'s13',display:'<ruby>甲殻類<rt>こうかくるい</rt></ruby>',ttsText:'こうかくるい',romaji:'kōkakurui',zh:'甲殼類（蝦蟹）',ex:'甲殻類のアレルギーがあります。'},
+      {id:'s14',display:'<ruby>生魚<rt>なまざかな</rt></ruby>',ttsText:'なまざかな',romaji:'namazakana',zh:'生魚（刺身）',ex:'生魚は食べられません。'},
+      {id:'s15',display:'<ruby>梅酒<rt>うめしゅ</rt></ruby>',ttsText:'うめしゅ',romaji:'umeshu',zh:'梅酒',ex:'梅酒のロックをお願いします。'},
+      {id:'s16',display:'<ruby>予約<rt>よやく</rt></ruby>',ttsText:'よやく',romaji:'yoyaku',zh:'預約',ex:'二名で予約しています。'},
+      {id:'s17',display:'<ruby>送迎<rt>そうげい</rt></ruby>バス',ttsText:'そうげいばす',romaji:'sōgei basu',zh:'旅館接駁巴士',ex:'送迎バスはありますか。'},
+      {id:'s18',display:'<ruby>宅急便<rt>たっきゅうびん</rt></ruby>',ttsText:'たっきゅうびん',romaji:'takkyūbin',zh:'宅急便（寄行李）',ex:'宅急便で送りたいです。'},
+      {id:'s19',display:'<ruby>荷物<rt>にもつ</rt></ruby>',ttsText:'にもつ',romaji:'nimotsu',zh:'行李',ex:'荷物を預けていただけますか。'},
+      {id:'s20',display:'コインロッカー',ttsText:'こいんろっかー',romaji:'koin rokkā',zh:'投幣儲物櫃',ex:'コインロッカーはどこですか。'},
+      {id:'s21',display:'<ruby>鍵<rt>かぎ</rt></ruby>',ttsText:'かぎ',romaji:'kagi',zh:'鎖匙（濁音）',ex:'部屋の鍵です。'},
+      {id:'s22',display:'お<ruby>会計<rt>かいけい</rt></ruby>',ttsText:'おかいけい',romaji:'okaikei',zh:'埋單／結帳',ex:'お会計をお願いします。'},
+      {id:'s23',display:'おすすめ',ttsText:'おすすめ',romaji:'osusume',zh:'推薦菜式',ex:'おすすめは何ですか。'},
+      {id:'s24',display:'アレルギー',ttsText:'あれるぎー',romaji:'arerugī',zh:'過敏',ex:'エビのアレルギーがあります。'},
+      {id:'s25',display:'<ruby>指定席<rt>していせき</rt></ruby>',ttsText:'していせき',romaji:'shitei-seki',zh:'劃位對號座',ex:'指定席を一枚お願いします。'},
+      {id:'s26',display:'<ruby>自由席<rt>じゆうせき</rt></ruby>',ttsText:'じゆうせき',romaji:'jiyū-seki',zh:'自由入座',ex:'自由席で行きます。'},
+      {id:'s27',display:'<ruby>乗<rt>の</rt></ruby>り<ruby>換<rt>か</rt></ruby>え',ttsText:'のりかえ',romaji:'norikae',zh:'轉乘／轉車',ex:'どこで乗り換えますか。'},
+      {id:'s28',display:'<ruby>何番線<rt>なんばんせん</rt></ruby>',ttsText:'なんばんせん',romaji:'nan-ban-sen',zh:'幾號月台',ex:'何番線から出ますか。'},
+      {id:'s29',display:'<ruby>免税<rt>めんぜい</rt></ruby>',ttsText:'めんぜい',romaji:'menzei',zh:'免稅／退稅',ex:'免税になりますか。'},
+      {id:'s30',display:'<ruby>両替<rt>りょうがえ</rt></ruby>',ttsText:'りょうがえ',romaji:'ryōgae',zh:'兌換／唱錢',ex:'ここで両替できますか。'},
+      {id:'s31',display:'<ruby>無料<rt>むりょう</rt></ruby>',ttsText:'むりょう',romaji:'muryō',zh:'免費',ex:'貸切風呂は無料です。'},
+      {id:'s32',display:'<ruby>満室<rt>まんしつ</rt></ruby>',ttsText:'まんしつ',romaji:'manshitsu',zh:'客滿',ex:'今日は満室です。'},
+      {id:'s33',display:'<ruby>禁煙<rt>きんえん</rt></ruby>',ttsText:'きんえん',romaji:'kin-en',zh:'禁煙',ex:'禁煙の部屋をお願いします。'},
+      {id:'s34',display:'かしこまりました',ttsText:'かしこまりました',romaji:'kashikomarimashita',zh:'（標準敬語）明白／收到',ex:'かしこまりました。少々お待ちください。'},
+      {id:'s35',display:'お<ruby>世話<rt>せわ</rt></ruby>になりました',ttsText:'おせわになりました',romaji:'osewa ni narimashita',zh:'多謝呢幾日嘅照顧',ex:'二日間、大変お世話になりました。'},
+      {id:'s36',display:'<ruby>源泉掛<rt>げんせんか</rt></ruby>け<ruby>流<rt>なが</rt></ruby>し',ttsText:'げんせんかけながし',romaji:'gensen kakenagashi',zh:'100% 天然源泉直流',ex:'ここは源泉掛け流しの温泉です。'}
+    ];
+
+    const QUIZ_BANK = [
+      {tag:'溫泉旅館',q:'想同旅館櫃檯預約「私人包場溫泉」，應該講邊句？',display:'',ttsText:'',opts:['貸切風呂の予約をお願いします','露天風呂はどこですか','お会計をお願いします','免税になりますか'],ans:0,exp:'「貸切風呂」係私人包場溫泉。'},
+      {tag:'標準敬語',q:'高級溫泉旅館仲居問你「お名前をお伺いしてもよろしいでしょうか」，即係問乜？',display:'お<ruby>名前<rt>なまえ</rt></ruby>をお<ruby>伺<rt>うかが</rt></ruby>いしてもよろしいでしょうか。',ttsText:'おなまえを おうかがいしても よろしいでしょうか。',opts:['請問您貴姓大名？','請問幾多位？','請問要唔要飲品？','請問幾點退房？'],ans:0,exp:'「お伺いする」係「聞く」嘅標準謙讓語。'},
+      {tag:'假朋友避坑',q:'日本溫泉旅館告示寫住「貸切風呂 無料」，「無料」即係？',display:'<ruby>無料<rt>むりょう</rt></ruby>',ttsText:'むりょう',opts:['免費','冇毛巾提供','唔開放','收費昂貴'],ans:0,exp:'日文「無料 (むりょう)」係免費！'},
+      {tag:'數字量詞',q:'「1泊2日」嘅正確日文讀音係？',display:'<ruby>1泊2日<rt>いっぱくふつか</rt></ruby>',ttsText:'いっぱくふつか',opts:['いっぱくふつか','いちはくににち','にはくみっか','いっぱくみっか'],ans:0,exp:'1泊讀 いっぱく，2日讀 ふつか。'},
+      {tag:'房內服務',q:'想請仲居幫手「鋪床」，應該講邊句？',display:'',ttsText:'',opts:['布団を敷いていただけますか','暖房を強くしてください','荷物を送りたいです','お湯が少し熱いです'],ans:0,exp:'「布団を敷く (ふとんをしく)」係鋪床。'},
+      {tag:'大浴場',q:'溫泉旅館寫住「男女入れ替え制」，意思係？',display:'<ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>え<ruby>制<rt>せい</rt></ruby>',ttsText:'いれかえせい',opts:['男女湯會按時段交替互換','只限預約人士','24小時唔開放','禁止紋身人士'],ans:0,exp:'好多溫泉旅館朝早同夜晚會互換男女湯池。'},
+      {tag:'飲食過敏',q:'「甲殻類のアレルギーがあります」即係對咩過敏？',display:'<ruby>甲殻類<rt>こうかくるい</rt></ruby>のアレルギーがあります。',ttsText:'こうかくるいの あれるぎーが あります。',opts:['花生','蝦蟹等甲殼類','蛋奶','小麥'],ans:1,exp:'甲殻類即係蝦、蟹等海鮮。'},
+      {tag:'退房道謝',q:'離開溫泉旅館時，向女將講邊句道謝最地道？',display:'',ttsText:'',opts:['大変お世話になりました','ごちそうさまでした','お待たせしました','いらっしゃいませ'],ans:0,exp:'「お世話になりました」表示多謝住宿期間嘅悉心照顧。'}
+    ];
+
+    // =========================================================================
+    // 4. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'yutabi_jp_pro_v4';
+    function getDefaultState() {
+      return {
+        version: 4,
+        dark: false,
+        activeTab: 'plan',
+        readingStage: 'romaji_ruby',
+        slowAudio: false,
+        dailyTarget: 10,
+        completedDays: [1],
+        activeGrammarDay: 1,
+        activeGrammarWeek: 1,
+        labSub: 'roleplay',
+        kanaSub: 'gojuon',
+        kanaMode: 'hira',
+        reviewSub: 'srs',
+        phraseCat: 'all',
+        favorites: ['r1', 'o1', 'k1'],
+        streak: 1,
+        lastStudyDate: new Date().toISOString().slice(0, 10),
+        // SM-2 state per card: { ease, interval, reps, dueDate, lapses }
+        srs: {},
+        mistakes: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {}
+      return getDefaultState();
+    }
+    let state = loadState();
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function touchStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastStudyDate !== today) {
+        const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        state.streak = (state.lastStudyDate === yest) ? (state.streak || 0) + 1 : 1;
+        state.lastStudyDate = today;
+      } else if (!state.streak) state.streak = 1;
+      saveState();
+    }
+
+    function addMistake(source, q, userAns, correctAns, exp) {
+      if (state.mistakes.some(m => m.q === q)) return;
+      state.mistakes.unshift({ id: 'm_' + Date.now() + Math.random().toString(36).slice(2,5), source, q, userAns, correctAns, exp });
+      saveState();
+    }
+
+    // =========================================================================
+    // 5. PURE-KANA TTS ENGINE + WEB AUDIO CHIME
+    // =========================================================================
+    let jaVoice = null, hkVoice = null;
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const jaList = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+      const prio = ['Kyoko', 'O-Ren', 'Hattori', 'Google 日本語', 'Nanami'];
+      jaVoice = null;
+      for (const p of prio) {
+        const f = jaList.find(v => v.name && v.name.includes(p));
+        if (f) { jaVoice = f; break; }
+      }
+      if (!jaVoice && jaList.length) jaVoice = jaList[0];
+      hkVoice = voices.find(v => v.lang && (v.lang.toLowerCase() === 'zh-hk' || v.lang.toLowerCase().includes('yue'))) || null;
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakJa(ttsText, overrideRate = null, onEnd = null) {
+      if (!ttsText) { if (onEnd) onEnd(); return; }
+      if (!('speechSynthesis' in window)) {
+        showToast('瀏覽器暫不支援語音朗讀', '⚠️');
+        if (onEnd) onEnd();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(ttsText);
+        u.lang = 'ja-JP';
+        u.rate = overrideRate !== null ? overrideRate : (state.slowAudio ? 0.7 : 1.0);
+        if (!jaVoice) loadVoices();
+        if (jaVoice) u.voice = jaVoice;
+        if (onEnd) { u.onend = onEnd; u.onerror = onEnd; }
+        window.speechSynthesis.speak(u);
+      } catch (e) { if (onEnd) onEnd(); }
+    }
+
+    function speakCantoneseOrChime(text, onEnd) {
+      if ('speechSynthesis' in window && hkVoice) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-HK'; u.voice = hkVoice; u.rate = 1.0;
+          u.onend = onEnd; u.onerror = onEnd;
+          window.speechSynthesis.speak(u);
+          return;
+        } catch (e) {}
+      }
+      playSoftChime();
+      setTimeout(onEnd, 900);
+    }
+
+    function playSoftChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 6. TOAST & GLOBAL HEADER CONTROLS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const t = document.getElementById('toast');
+      t.textContent = `${icon} ${msg}`;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    const STAGES = ['romaji_ruby', 'ruby_only', 'plain'];
+    const STAGE_LABELS = { romaji_ruby:'拼音+標音', ruby_only:'僅標音', plain:'原文' };
+    function applyGlobalUI() {
+      document.documentElement.classList.toggle('dark', !!state.dark);
+      document.body.className = 'stage-' + (state.readingStage || 'romaji_ruby');
+      const stBtn = document.getElementById('btn-stage');
+      stBtn.textContent = STAGE_LABELS[state.readingStage] || '拼音+標音';
+      stBtn.className = `btn btn-xs ${state.readingStage === 'plain' ? 'btn-dark' : state.readingStage === 'ruby_only' ? 'btn-matcha' : 'btn-primary'}`;
+      const spBtn = document.getElementById('btn-speed');
+      spBtn.textContent = state.slowAudio ? '0.7x' : '1.0x';
+      spBtn.className = `btn btn-xs ${state.slowAudio ? 'btn-matcha' : 'btn-soft'}`;
+      document.getElementById('btn-theme').textContent = state.dark ? '☀️' : '🌙';
+    }
+
+    document.getElementById('btn-stage').addEventListener('click', () => {
+      state.readingStage = STAGES[(STAGES.indexOf(state.readingStage) + 1) % STAGES.length];
+      saveState(); applyGlobalUI(); showToast(`已切換「${STAGE_LABELS[state.readingStage]}」`, '🔤');
+    });
+    document.getElementById('btn-speed').addEventListener('click', () => {
+      state.slowAudio = !state.slowAudio; saveState(); applyGlobalUI();
+      showToast(state.slowAudio ? '全局 0.7x 慢速發音' : '全局 1.0x 原速發音', '🔊');
+    });
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      state.dark = !state.dark; saveState(); applyGlobalUI();
+    });
+
+    function switchTab(tabId) {
+      stopAudioLoop();
+      state.activeTab = tabId; saveState();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
+      document.querySelectorAll('.dnav-btn').forEach(b => {
+        const a = b.dataset.tab === tabId;
+        b.style.background = a ? 'var(--card)' : 'transparent';
+        b.style.color = a ? 'var(--vermilion)' : 'var(--muted)';
+        b.style.boxShadow = a ? 'var(--shadow)' : 'none';
+      });
+      document.querySelectorAll('.mnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // =========================================================================
+    // 7. NEW FEATURE: 🆘 1-SECOND POINT & SHOW EMERGENCY CARDS
+    // =========================================================================
+    let psCat = 'allergy';
+    let psSelectedAllergens = ['甲殻類（えび・かに）'];
+    let psBathTime = '20:00';
+    let psDelayMins = '15';
+
+    const ALLERGENS = [
+      { id:'甲殻類（えび・かに）', label:'🦐 甲殼類 (蝦・蟹)', kana:'えび・かに' },
+      { id:'牛肉', label:'🥩 牛肉', kana:'ぎゅうにく' },
+      { id:'生魚・刺身', label:'🐟 生魚・刺身', kana:'なまざかな・さしみ' },
+      { id:'ナッツ類', label:'🥜 堅果類', kana:'なっつるい' },
+      { id:'小麦（グルテン）', label:'🌾 麩質／小麥', kana:'こむぎ' }
+    ];
+
+    function renderPointAndShow() {
+      const cats = [
+        { id:'allergy', label:'🦐 飲食過敏／忌口' },
+        { id:'bath', label:'♨️ 貸切風呂預約' },
+        { id:'bus', label:'🚌 接駁車／延遲抵達' },
+        { id:'luggage', label:'📦 宅急便／寄存行李' },
+        { id:'room', label:'🛏️ 鋪床與房內服務' }
+      ];
+      document.getElementById('ps-cats').innerHTML = cats.map(c =>
+        `<button data-psc="${c.id}" class="ps-cat-btn btn btn-sm btn-pill ${psCat===c.id?'btn-primary':'btn-soft'}" style="white-space:nowrap;">${c.label}</button>`
+      ).join('');
+      document.querySelectorAll('.ps-cat-btn').forEach(b => b.addEventListener('click', () => { psCat = b.dataset.psc; renderPointAndShow(); }));
+
+      const body = document.getElementById('ps-body');
+      if (psCat === 'allergy') {
+        const picked = ALLERGENS.filter(a => psSelectedAllergens.includes(a.id));
+        const jpItems = picked.length ? picked.map(a => a.id).join('、') : '甲殻類（えび・かに）';
+        const kanaItems = picked.length ? picked.map(a => a.kana).join('、') : 'えび、かに';
+        const tts = `${kanaItems}の あれるぎーが あります。ぬいて いただけますか。`;
+        body.innerHTML = `
+          <div class="card stack-sm">
+            <div class="text-xs fw-bold text-muted">點選過敏／忌口食材（即時更新下方大字卡）：</div>
+            <div class="row">
+              ${ALLERGENS.map(a => `<button data-alg="${a.id}" class="alg-chip btn btn-sm btn-pill ${psSelectedAllergens.includes(a.id)?'btn-primary':'btn-soft'}">${a.label}</button>`).join('')}
+            </div>
+          </div>
+          <div class="ps-card-hero stack-sm">
+            <div class="ps-jp-huge">${jpItems}のアレルギーがあります。<br>抜いていただけますか？</div>
+            <div class="text-sm text-muted">我對 ${jpItems} 過敏，請問可唔可以走咗呢啲食材？</div>
+            <div style="margin-top:8px;"><button id="ps-speak-1" class="btn btn-primary">🔊 播放日語語音給職員聽</button></div>
+          </div>`;
+        body.querySelectorAll('.alg-chip').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.alg;
+          if (psSelectedAllergens.includes(id)) psSelectedAllergens = psSelectedAllergens.filter(x => x !== id);
+          else psSelectedAllergens.push(id);
+          renderPointAndShow();
+        }));
+        document.getElementById('ps-speak-1').addEventListener('click', () => speakJa(tts, 0.95));
+      } else if (psCat === 'bath') {
+        const times = [
+          { t:'17:00', jp:'17時', k:'じゅうしちじ' }, { t:'18:00', jp:'18時', k:'じゅうはちじ' },
+          { t:'19:00', jp:'19時', k:'じゅうくじ' }, { t:'20:00', jp:'20時', k:'にじゅうじ' },
+          { t:'21:00', jp:'21時', k:'にじゅういちじ' }, { t:'22:00', jp:'22時', k:'にじゅうにじ' }
+        ];
+        const cur = times.find(x => x.t === psBathTime) || times[3];
+        body.innerHTML = `
+          <div class="card stack-sm">
+            <div class="text-xs fw-bold text-muted">揀選想預約嘅時段：</div>
+            <div class="row">${times.map(x => `<button data-bt="${x.t}" class="bt-chip btn btn-sm btn-pill ${psBathTime===x.t?'btn-primary':'btn-soft'}">${x.t}</button>`).join('')}</div>
+          </div>
+          <div class="ps-card-hero stack-sm">
+            <div class="ps-jp-huge">貸切風呂を${cur.jp}から<br>予約したいです。</div>
+            <div class="text-sm text-muted">我想預約 ${cur.t} 開始嘅私人包場溫泉（貸切風呂）。</div>
+            <div style="margin-top:8px;"><button id="ps-speak-bath" class="btn btn-primary">🔊 播放日語語音</button></div>
+          </div>`;
+        body.querySelectorAll('.bt-chip').forEach(b => b.addEventListener('click', () => { psBathTime = b.dataset.bt; renderPointAndShow(); }));
+        document.getElementById('ps-speak-bath').addEventListener('click', () => speakJa(`かしきりぶろを ${cur.k}から よやくしたいです。`, 0.95));
+      } else if (psCat === 'bus') {
+        const minsMap = { '10':'じゅっぷん', '15':'じゅうごふん', '20':'にじゅっぷん', '30':'さんじゅっぷん' };
+        body.innerHTML = `
+          <div class="ps-card-hero stack-sm">
+            <div class="ps-jp-huge">送迎バスを予約したいです。</div>
+            <div class="text-sm text-muted">我想預約旅館接駁巴士。</div>
+            <div><button id="ps-bus-1" class="btn btn-primary btn-sm">🔊 播放</button></div>
+          </div>
+          <div class="card stack-sm">
+            <div class="text-xs fw-bold text-muted">預計遲到分鐘：</div>
+            <div class="row">${['10','15','20','30'].map(m => `<button data-dm="${m}" class="dm-chip btn btn-sm btn-pill ${psDelayMins===m?'btn-primary':'btn-soft'}">${m} 分鐘</button>`).join('')}</div>
+          </div>
+          <div class="ps-card-hero stack-sm">
+            <div class="ps-jp-huge">すみません、到着が<br>${psDelayMins}分ほど遅れます。</div>
+            <div class="text-sm text-muted">唔好意思，我大約會遲 ${psDelayMins} 分鐘抵達。</div>
+            <div><button id="ps-bus-2" class="btn btn-primary btn-sm">🔊 播放</button></div>
+          </div>`;
+        body.querySelectorAll('.dm-chip').forEach(b => b.addEventListener('click', () => { psDelayMins = b.dataset.dm; renderPointAndShow(); }));
+        document.getElementById('ps-bus-1').addEventListener('click', () => speakJa('そうげいばすを よやくしたいです。', 0.95));
+        document.getElementById('ps-bus-2').addEventListener('click', () => speakJa(`すみません、とうちゃくが ${minsMap[psDelayMins]||'すこし'}ほど おくれます。`, 0.95));
+      } else if (psCat === 'luggage') {
+        body.innerHTML = `
+          <div class="ps-card-hero stack-sm">
+            <div class="ps-jp-huge">荷物を次のホテルへ<br>宅急便で送りたいです。</div>
+            <div class="text-sm text-muted">我想用宅急便將行李寄去下一間酒店。</div>
+            <div><button id="ps-lug-1" class="btn btn-primary btn-sm">🔊 播放</button></div>
+          </div>
+          <div class="ps-card-hero stack-sm">
+            <div class="ps-jp-huge">チェックアウト後に<br>荷物を預かっていただけますか？</div>
+            <div class="text-sm text-muted">請問退房後可唔可以幫我暫存行李？</div>
+            <div><button id="ps-lug-2" class="btn btn-primary btn-sm">🔊 播放</button></div>
+          </div>`;
+        document.getElementById('ps-lug-1').addEventListener('click', () => speakJa('にもつを つぎの ほてるへ たっきゅうびんで おくりたいです。', 0.95));
+        document.getElementById('ps-lug-2').addEventListener('click', () => speakJa('ちぇっくあうとごに にもつを あずかって いただけますか。', 0.95));
+      } else {
+        const cards = [
+          { jp:'布団を敷いていただけますか？', zh:'請問可唔可以幫我鋪床？', tts:'ふとんを しいて いただけますか。' },
+          { jp:'枕をもう一ついただけますか？', zh:'請問可唔可以多畀一個枕頭？', tts:'まくらを もうひとつ いただけますか。' },
+          { jp:'暖房を少し強くしていただけますか？', zh:'請問可唔可以將暖氣調強少少？', tts:'だんぼうを すこし つよくして いただけますか。' }
+        ];
+        body.innerHTML = cards.map((c, i) => `
+          <div class="ps-card-hero stack-sm">
+            <div class="ps-jp-huge">${c.jp}</div>
+            <div class="text-sm text-muted">${c.zh}</div>
+            <div><button data-pr="${i}" class="ps-room-play btn btn-primary btn-sm">🔊 播放</button></div>
+          </div>`).join('');
+        body.querySelectorAll('.ps-room-play').forEach(b => b.addEventListener('click', () => speakJa(cards[Number(b.dataset.pr)].tts, 0.95)));
+      }
+    }
+
+    document.getElementById('btn-ps-open').addEventListener('click', () => {
+      renderPointAndShow();
+      document.getElementById('ps-overlay').classList.remove('hidden');
+    });
+    document.getElementById('btn-ps-close').addEventListener('click', () => document.getElementById('ps-overlay').classList.add('hidden'));
+
+    // =========================================================================
+    // 8. NEW FEATURE: 🎤 SPEAKING RECOGNITION & ⏺️ SHADOWING RECORDER
+    // =========================================================================
+    let speakTarget = null;
+    let mediaRecorder = null, recChunks = [], recStream = null, recUrl = null;
+
+    function openSpeakModal(item) {
+      speakTarget = item;
+      document.getElementById('speak-target-box').innerHTML = `
+        <div class="between">
+          <div>
+            <div class="font-jp text-lg fw-bold">${item.display}</div>
+            <div class="romaji-line text-xs text-vermilion">${item.romaji || ''}</div>
+            <div class="text-sm" style="margin-top:4px;">${item.zh}</div>
+          </div>
+          <button id="speak-native-btn" class="btn btn-primary btn-sm">🔊 聽原聲</button>
+        </div>`;
+      document.getElementById('speak-native-btn').addEventListener('click', () => speakJa(item.ttsText));
+      document.getElementById('stt-result').classList.add('hidden');
+      document.getElementById('stt-status').textContent = '按下按鈕後讀出上方日文，系統會即時比對發音並評分。';
+      document.getElementById('rec-playback').classList.add('hidden');
+      document.getElementById('rec-status').textContent = '錄低自己把聲，即場同原生發音對比語調同停頓。';
+      document.getElementById('speak-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-speak-close').addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+      document.getElementById('speak-modal').classList.add('hidden');
+    });
+
+    function normalizeJa(s) {
+      return (s || '').replace(/[\s。、？！?!・,.「」()（）]/g, '').replace(/[ァ-ン]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    }
+    function calcSimilarity(a, b) {
+      const s1 = normalizeJa(a), s2 = normalizeJa(b);
+      if (!s1 || !s2) return 0;
+      let matches = 0;
+      const used = new Array(s2.length).fill(false);
+      for (const ch of s1) {
+        const idx = s2.split('').findIndex((c, i) => c === ch && !used[i]);
+        if (idx !== -1) { used[idx] = true; matches++; }
+      }
+      return Math.round((2 * matches / (s1.length + s2.length)) * 100);
+    }
+
+    document.getElementById('btn-stt-start').addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const st = document.getElementById('stt-status');
+      const resBox = document.getElementById('stt-result');
+      if (!SR) {
+        st.innerHTML = '<span class="text-vermilion fw-bold">⚠️ 你目前嘅瀏覽器暫不支援 Web Speech Recognition，建議改用下方「跟讀錄音對比」功能！</span>';
+        return;
+      }
+      const btn = document.getElementById('btn-stt-start');
+      const recog = new SR();
+      recog.lang = 'ja-JP'; recog.interimResults = false; recog.maxAlternatives = 1;
+      btn.classList.add('recording-pulse'); btn.textContent = '🔴 聆聽中…請講日文';
+      st.textContent = '正在收音，講完停頓一秒即可自動評分。';
+
+      recog.onresult = (e) => {
+        const transcript = e.results[0][0].transcript || '';
+        const plainDisplay = speakTarget.display.replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '');
+        const score = Math.max(calcSimilarity(transcript, speakTarget.ttsText), calcSimilarity(transcript, plainDisplay));
+        const feedback = score >= 80 ? '🌟 發音好準！旅館職員一定聽得明！' : score >= 50 ? '👍 唔錯！留意長短音同助詞再試一次。' : '💪 仲差少少，建議先聽一次原聲再跟讀！';
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `
+          <div class="between">
+            <span class="text-xs fw-bold">系統聽到：</span>
+            <span class="badge ${score>=80?'badge-matcha':score>=50?'badge-amber':'badge-vermilion'}">準確度 ${score}%</span>
+          </div>
+          <div class="font-jp fw-bold text-lg">${transcript}</div>
+          <div class="text-xs">${feedback}</div>`;
+        if (score >= 70) touchStreak();
+      };
+      recog.onerror = () => { st.textContent = '未能辨識語音（請確認已允許麥克風權限，或改用下方錄音對比）。'; };
+      recog.onend = () => { btn.classList.remove('recording-pulse'); btn.textContent = '🎤 按一下開始講日文'; };
+      recog.start();
+    });
+
+    document.getElementById('btn-rec-toggle').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-rec-toggle');
+      const st = document.getElementById('rec-status');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        st.textContent = '⚠️ 此瀏覽器或非 HTTPS 環境暫不支援麥克風錄音。';
+        return;
+      }
+      try {
+        recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        mediaRecorder = new MediaRecorder(recStream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          recStream.getTracks().forEach(t => t.stop());
+          if (recUrl) URL.revokeObjectURL(recUrl);
+          recUrl = URL.createObjectURL(new Blob(recChunks, { type: 'audio/webm' }));
+          document.getElementById('rec-audio-el').src = recUrl;
+          document.getElementById('rec-playback').classList.remove('hidden');
+          btn.classList.remove('recording-pulse'); btn.textContent = '⏺️ 重新錄音';
+          st.textContent = '錄音完成！即刻播放並同原聲對比。';
+        };
+        mediaRecorder.start();
+        btn.classList.add('recording-pulse'); btn.textContent = '⏹️ 停止錄音';
+        st.textContent = '正在錄音中…讀完按「停止錄音」。';
+      } catch (e) {
+        st.textContent = '⚠️ 無法存取麥克風，請檢查瀏覽器權限。';
+      }
+    });
+    document.getElementById('btn-rec-native').addEventListener('click', () => { if (speakTarget) speakJa(speakTarget.ttsText); });
+
+    // =========================================================================
+    // 9. JSON BACKUP & RESTORE
+    // =========================================================================
+    document.getElementById('btn-backup-open').addEventListener('click', () => {
+      document.getElementById('json-err').classList.add('hidden');
+      document.getElementById('backup-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-backup-close').addEventListener('click', () => document.getElementById('backup-modal').classList.add('hidden'));
+
+    document.getElementById('btn-json-copy').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = JSON.stringify(state, null, 2);
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('已複製 JSON 備份碼！', '📋'); }
+      catch (e) { showToast('請改用下載 .json 檔案', '⚠️'); }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('btn-json-dl').addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = `yutabi_pro_backup_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('已下載備份檔案', '⬇️');
+    });
+
+    function importJsonStr(raw) {
+      const err = document.getElementById('json-err');
+      err.classList.add('hidden');
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.completedDays) || typeof parsed.srs !== 'object') throw new Error();
+        state = { ...getDefaultState(), ...parsed };
+        saveState(); applyGlobalUI(); renderAll();
+        document.getElementById('backup-modal').classList.add('hidden');
+        showToast('進度已成功還原！', '🎉');
+      } catch (e) {
+        err.textContent = '⚠️ JSON 格式無效或已損毀，原有進度未被覆蓋。';
+        err.classList.remove('hidden');
+      }
+    }
+    document.getElementById('btn-json-import').addEventListener('click', () => importJsonStr(document.getElementById('json-input').value.trim()));
+    document.getElementById('json-file').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => importJsonStr(r.result); r.readAsText(f);
+    });
+
+    // =========================================================================
+    // 10. REAL SM-2 SPACED REPETITION ENGINE + SAME-DAY 10-MIN RE-QUEUE
+    // =========================================================================
+    function getCardSM2(id) {
+      return state.srs[id] || { ease: 2.5, interval: 0, reps: 0, dueDate: 0, lapses: 0 };
+    }
+
+    function computeSM2Preview(rec, quality) {
+      // quality: 0=Again, 1=Hard, 2=Good, 3=Easy
+      let { ease, interval, reps, lapses } = rec;
+      const now = Date.now();
+      if (quality === 0) {
+        return { ease: Math.max(1.3, +(ease - 0.2).toFixed(2)), interval: 0, reps: 0, lapses: (lapses || 0) + 1, dueDate: now + 10 * 60 * 1000, label: '10 分鐘後' };
+      }
+      if (quality === 1) {
+        const nextInt = reps === 0 ? 1 : Math.max(1, Math.round(interval * 1.2));
+        return { ease: Math.max(1.3, +(ease - 0.15).toFixed(2)), interval: nextInt, reps: reps + 1, lapses, dueDate: now + nextInt * 86400000, label: `${nextInt} 日後` };
+      }
+      if (quality === 2) {
+        const nextInt = reps === 0 ? 1 : reps === 1 ? 6 : Math.round(interval * ease);
+        return { ease, interval: nextInt, reps: reps + 1, lapses, dueDate: now + nextInt * 86400000, label: `${nextInt} 日後` };
+      }
+      const nextEase = +(ease + 0.15).toFixed(2);
+      const nextInt = reps === 0 ? 4 : Math.round((interval || 1) * nextEase * 1.3);
+      return { ease: nextEase, interval: nextInt, reps: reps + 1, lapses, dueDate: now + nextInt * 86400000, label: `${nextInt} 日後` };
+    }
+
+    function getSrsStats() {
+      const now = Date.now();
+      let due = 0, learning = 0, mastered = 0, easeSum = 0, easeCount = 0;
+      SRS_CARDS.forEach(c => {
+        const r = state.srs[c.id];
+        if (!r || r.dueDate <= now) due++;
+        else if (r.interval === 0 && r.dueDate > now) learning++;
+        if (r && r.interval >= 6) mastered++;
+        if (r) { easeSum += r.ease; easeCount++; }
+      });
+      return { due, learning, mastered, avgEase: easeCount ? (easeSum / easeCount).toFixed(2) : '2.50' };
+    }
+
+    // =========================================================================
+    // 11. TAB 1: PLAN
+    // =========================================================================
+    function renderPlan() {
+      const stats = getSrsStats();
+      const done = state.completedDays.length;
+      const pct = Math.round((done / 30) * 100);
+      const checklists = {
+        10: ['1 堂「每日語法」（約 5 分鐘）', '溫習 5 張「SM-2 SRS 卡」或用「單手通勤播音」（約 5 分鐘）'],
+        20: ['1 堂「每日語法」（約 7 分鐘）', '1 個「店員聽力」+ 3 題「造句拼塊」+ 開口試讀 2 句（約 8 分鐘）', '完成「每日 5 題測驗」（約 5 分鐘）'],
+        30: ['1 堂「每日語法」（約 8 分鐘）', '完成「店員聽力」+「數字量詞」+「辨音訓練」（約 12 分鐘）', '清零「SM-2 待溫習」同「錯題本」（約 10 分鐘）']
+      };
+
+      const el = document.getElementById('tab-plan');
+      el.innerHTML = `
+        <div class="card stack">
+          <div class="between">
+            <div>
+              <span class="badge badge-vermilion">30 日生存旅遊與溫泉旅館實戰計劃（約 5–15 小時入門）</span>
+              <h2 class="text-xl fw-bold" style="margin-top:6px;">每日 10–30 分鐘，專攻日本自由行與溫泉旅館溝通</h2>
+              <p class="text-xs text-muted" style="margin-top:4px;">全站強制純假名發音、三段標音切換、SM-2 記憶演算法與 1 秒現場救急卡。</p>
+            </div>
+            <div class="row" style="background:var(--soft);padding:4px;border-radius:12px;">
+              ${[10,20,30].map(m => `<button data-tm="${m}" class="tm-btn btn btn-xs ${state.dailyTarget===m?'btn-primary':''}">${m}分</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="soft-box" style="background:var(--vermilion-soft);"><div class="text-xs text-muted">連續學習</div><div class="text-xl fw-bold text-vermilion">${state.streak} 天 🔥</div></div>
+            <div class="soft-box" style="background:var(--matcha-soft);"><div class="text-xs text-muted">完成天數</div><div class="text-xl fw-bold text-matcha">${done} / 30</div></div>
+            <button id="go-srs-kpi" class="soft-box" style="text-align:left;"><div class="text-xs text-muted">SM-2 待溫習 →</div><div class="text-xl fw-bold">${stats.due + stats.learning} 張</div></button>
+            <button id="go-mis-kpi" class="soft-box" style="text-align:left;background:var(--amber-bg);"><div class="text-xs text-muted">錯題本待清 →</div><div class="text-xl fw-bold" style="color:var(--amber-text);">${state.mistakes.length} 題</div></button>
+          </div>
+
+          <div>
+            <div class="between text-xs fw-bold" style="margin-bottom:6px;">
+              <span class="text-muted">30 天實戰總進度</span><span>${done} / 30 天 (${pct}%)</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+
+          <div class="soft-box" style="background:var(--matcha-soft);border-color:rgba(74,124,89,0.25);">
+            <div class="text-xs fw-bold text-matcha" style="margin-bottom:6px;">今日 ${state.dailyTarget} 分鐘建議清單</div>
+            <ul style="list-style:none;" class="stack-sm text-sm">
+              ${(checklists[state.dailyTarget]||checklists[10]).map(x => `<li>✓ ${x}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+
+        ${WEEK_META.map(w => {
+          const ls = GRAMMAR_LESSONS.filter(l => l.week === w.week);
+          const wDone = ls.filter(l => state.completedDays.includes(l.day)).length;
+          return `
+            <div class="card stack-sm">
+              <div class="between">
+                <div><h3 class="fw-bold">${w.title}</h3><p class="text-xs text-muted">${w.sub}</p></div>
+                <span class="badge">${wDone} / ${ls.length}</span>
+              </div>
+              <div class="grid-2">
+                ${ls.map(l => {
+                  const ok = state.completedDays.includes(l.day);
+                  return `
+                    <div class="soft-box between" style="${ok?'background:var(--matcha-soft);':''}padding:10px 12px;">
+                      <label class="row" style="flex:1;cursor:pointer;flex-wrap:nowrap;">
+                        <input type="checkbox" data-pday="${l.day}" class="pday-cb" ${ok?'checked':''} style="width:16px;height:16px;accent-color:var(--vermilion);">
+                        <div style="min-width:0;">
+                          <div class="text-sm fw-bold" style="${ok?'text-decoration:line-through;opacity:0.7;':''}"><span class="text-vermilion">Day ${l.day}</span> ${l.title}</div>
+                          <div class="text-xs text-muted font-jp">${l.pattern}</div>
+                        </div>
+                      </label>
+                      <button data-gday="${l.day}" class="go-g-btn btn btn-xs btn-outline text-vermilion">上堂</button>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }).join('')}`;
+
+      el.querySelectorAll('.tm-btn').forEach(b => b.addEventListener('click', () => { state.dailyTarget = Number(b.dataset.tm); saveState(); renderPlan(); }));
+      document.getElementById('go-srs-kpi').addEventListener('click', () => { state.reviewSub = 'srs'; switchTab('review'); renderReview(); });
+      document.getElementById('go-mis-kpi').addEventListener('click', () => { state.reviewSub = 'mistakes'; switchTab('review'); renderReview(); });
+      el.querySelectorAll('.pday-cb').forEach(cb => cb.addEventListener('change', e => {
+        const d = Number(e.target.dataset.pday);
+        if (e.target.checked) { if (!state.completedDays.includes(d)) state.completedDays.push(d); touchStreak(); showToast(`已打卡 Day ${d}！`, '♨️'); }
+        else state.completedDays = state.completedDays.filter(x => x !== d);
+        saveState(); renderPlan(); renderGrammar();
+      }));
+      el.querySelectorAll('.go-g-btn').forEach(b => b.addEventListener('click', () => {
+        const d = Number(b.dataset.gday);
+        const l = GRAMMAR_LESSONS.find(x => x.day === d);
+        state.activeGrammarDay = d; state.activeGrammarWeek = l ? l.week : 1;
+        saveState(); renderGrammar(); switchTab('grammar');
+      }));
+    }
+
+    // =========================================================================
+    // 12. TAB 2: GRAMMAR (DAY 1–30)
+    // =========================================================================
+    function renderGrammar() {
+      const lesson = GRAMMAR_LESSONS.find(l => l.day === state.activeGrammarDay) || GRAMMAR_LESSONS[0];
+      const isDone = state.completedDays.includes(lesson.day);
+      const weekLs = GRAMMAR_LESSONS.filter(l => l.week === state.activeGrammarWeek);
+      const el = document.getElementById('tab-grammar');
+
+      el.innerHTML = `
+        <div class="card stack-sm">
+          <div class="between">
+            <div>
+              <span class="badge badge-vermilion">Daily Grammar・Day 1–30 完整版</span>
+              <h2 class="text-xl fw-bold" style="margin-top:4px;">由零開始學旅遊與溫泉旅館禮貌日語</h2>
+            </div>
+            <span class="badge badge-matcha">已完成 ${state.completedDays.length} / 30 課</span>
+          </div>
+          <div class="scroll-x">
+            ${WEEK_META.map(w => `<button data-gw="${w.week}" class="gw-btn btn btn-xs ${w.week===state.activeGrammarWeek?'btn-dark':'btn-soft'}">第 ${w.week} 週</button>`).join('')}
+          </div>
+          <div class="scroll-x">
+            ${weekLs.map(l => {
+              const a = l.day === state.activeGrammarDay, ok = state.completedDays.includes(l.day);
+              return `<button data-gd="${l.day}" class="gd-btn btn btn-xs btn-pill ${a?'btn-primary':ok?'btn-matcha':'btn-soft'}">Day ${l.day}${ok?' ✓':''}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div class="between" style="border-bottom:1px solid var(--border);padding-bottom:12px;">
+            <div>
+              <div class="text-xs fw-bold text-vermilion">DAY ${lesson.day} / 30</div>
+              <h3 class="text-lg fw-bold">${lesson.title}</h3>
+            </div>
+            <span class="badge badge-vermilion font-jp" style="font-size:13px;padding:6px 12px;">公式：${lesson.pattern}</span>
+          </div>
+          <p class="text-sm">${lesson.explain}</p>
+          <div class="soft-box" style="background:var(--amber-bg);color:var(--amber-text);font-size:13px;">
+            ⚠️ <strong>廣東話避坑貼士：</strong>${lesson.pitfall}
+          </div>
+
+          <div class="stack-sm">
+            <div class="text-xs fw-bold text-muted">旅遊與溫泉實戰例句</div>
+            ${lesson.examples.map((ex, i) => `
+              <div class="soft-box stack-sm">
+                <div class="between">
+                  <div>
+                    <div class="font-jp text-lg fw-bold">${ex.display}</div>
+                    <div class="romaji-line text-xs text-vermilion">${ex.romaji}</div>
+                  </div>
+                  <div class="row">
+                    <button data-ge="${i}" class="ge-play btn btn-primary btn-xs">🔊 播放</button>
+                    <button data-gs="${i}" class="ge-speak btn btn-soft btn-xs">🎤 口說</button>
+                  </div>
+                </div>
+                <div class="text-sm fw-bold">${ex.zh}</div>
+              </div>`).join('')}
+          </div>
+
+          <div class="soft-box stack-sm">
+            <div class="text-sm fw-bold">🧩 即學即測（答錯自動收入錯題本）</div>
+            <div class="text-sm">${lesson.quiz.q}</div>
+            <div class="grid-3">${lesson.quiz.opts.map((o, i) => `<button data-gqi="${i}" class="gq-opt opt-btn">${o}</button>`).join('')}</div>
+            <div id="gq-fb" class="text-xs"></div>
+          </div>
+
+          <div class="between" style="border-top:1px solid var(--border);padding-top:12px;">
+            <label class="row btn btn-sm ${isDone?'btn-matcha':'btn-soft'}" style="cursor:pointer;">
+              <input type="checkbox" id="g-done-cb" ${isDone?'checked':''} style="width:16px;height:16px;">
+              <span>完成今日語法（同步計劃）</span>
+            </label>
+            <div class="row">
+              <button id="g-prev" class="btn btn-soft btn-sm" ${lesson.day<=1?'disabled':''}>← 上一課</button>
+              <button id="g-next" class="btn btn-primary btn-sm" ${lesson.day>=30?'disabled':''}>下一課 →</button>
+            </div>
+          </div>
+        </div>`;
+
+      el.querySelectorAll('.gw-btn').forEach(b => b.addEventListener('click', () => {
+        state.activeGrammarWeek = Number(b.dataset.gw);
+        state.activeGrammarDay = GRAMMAR_LESSONS.find(l => l.week === state.activeGrammarWeek).day;
+        saveState(); renderGrammar();
+      }));
+      el.querySelectorAll('.gd-btn').forEach(b => b.addEventListener('click', () => { state.activeGrammarDay = Number(b.dataset.gd); saveState(); renderGrammar(); }));
+      el.querySelectorAll('.ge-play').forEach(b => b.addEventListener('click', () => speakJa(lesson.examples[Number(b.dataset.ge)].ttsText)));
+      el.querySelectorAll('.ge-speak').forEach(b => b.addEventListener('click', () => openSpeakModal(lesson.examples[Number(b.dataset.gs)])));
+
+      el.querySelectorAll('.gq-opt').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.gqi);
+        const all = el.querySelectorAll('.gq-opt'); all.forEach(x => x.disabled = true);
+        const fb = document.getElementById('gq-fb');
+        if (idx === lesson.quiz.ans) {
+          b.classList.add('ok'); fb.innerHTML = `<span class="text-matcha fw-bold">✅ 答啱！</span> ${lesson.quiz.exp}`; touchStreak();
+        } else {
+          b.classList.add('ng'); all[lesson.quiz.ans].classList.add('ok');
+          fb.innerHTML = `<span class="text-vermilion fw-bold">❌ 已加入錯題本：</span> ${lesson.quiz.exp}`;
+          addMistake(`Day ${lesson.day} 語法`, lesson.quiz.q, lesson.quiz.opts[idx], lesson.quiz.opts[lesson.quiz.ans], lesson.quiz.exp);
+        }
+      }));
+      document.getElementById('g-done-cb').addEventListener('change', e => {
+        if (e.target.checked) { if (!state.completedDays.includes(lesson.day)) state.completedDays.push(lesson.day); touchStreak(); showToast(`已完成 Day ${lesson.day}！`, '📚'); }
+        else state.completedDays = state.completedDays.filter(x => x !== lesson.day);
+        saveState(); renderPlan(); renderGrammar();
+      });
+      document.getElementById('g-prev').addEventListener('click', () => {
+        if (lesson.day > 1) { const p = GRAMMAR_LESSONS.find(x => x.day === lesson.day - 1); state.activeGrammarDay = p.day; state.activeGrammarWeek = p.week; saveState(); renderGrammar(); }
+      });
+      document.getElementById('g-next').addEventListener('click', () => {
+        if (lesson.day < 30) { const n = GRAMMAR_LESSONS.find(x => x.day === lesson.day + 1); state.activeGrammarDay = n.day; state.activeGrammarWeek = n.week; saveState(); renderGrammar(); }
+      });
+    }
+
+    // =========================================================================
+    // 13. TAB 3: PRACTICE LAB (5 DRILLS)
+    // =========================================================================
+    let rpIdx = 0, rpTurn = 0, rpSub = false, rpDone = false;
+    let sbIdx = 0, sbPool = [], sbBuilt = [];
+    let numIdx = 0, numMode = 'read';
+    let signSub = 'signs';
+    let mpIdx = 0, mpTarget = 'a';
+
+    function initBuilder(idx) {
+      sbIdx = idx; sbBuilt = [];
+      sbPool = BUILDER_SENTENCES[sbIdx].tiles.map((t, i) => ({ id:i, text:t })).sort(() => Math.random() - 0.5);
+    }
+    initBuilder(0);
+
+    function renderLab() {
+      const subs = [
+        { id:'roleplay', label:'🎧 店員聽力與敬語' },
+        { id:'builder', label:'🧩 造句拼塊' },
+        { id:'numbers', label:'🔢 數字量詞' },
+        { id:'signs', label:'🏮 看板漢字與假朋友' },
+        { id:'pairs', label:'👂 長短音／促音辨音' }
+      ];
+      const el = document.getElementById('tab-lab');
+      el.innerHTML = `
+        <div class="card" style="padding:12px 16px;">
+          <div class="scroll-x">
+            ${subs.map(s => `<button data-lsub="${s.id}" class="lsub-btn btn btn-sm btn-pill ${state.labSub===s.id?'btn-primary':'btn-soft'}" style="white-space:nowrap;">${s.label}</button>`).join('')}
+          </div>
+        </div>
+        <div id="lab-content"></div>`;
+      el.querySelectorAll('.lsub-btn').forEach(b => b.addEventListener('click', () => { state.labSub = b.dataset.lsub; saveState(); renderLab(); }));
+
+      const box = document.getElementById('lab-content');
+      if (state.labSub === 'roleplay') renderRoleplay(box);
+      else if (state.labSub === 'builder') renderBuilder(box);
+      else if (state.labSub === 'numbers') renderNumbers(box);
+      else if (state.labSub === 'signs') renderSigns(box);
+      else renderMinimalPairs(box);
+    }
+
+    function renderRoleplay(box) {
+      const sc = ROLEPLAY_SCENARIOS[rpIdx], turn = sc.turns[rpTurn];
+      const correctChoice = turn.choices.find(c => c.ok);
+      box.innerHTML = `
+        <div class="card stack">
+          <div class="scroll-x">
+            ${ROLEPLAY_SCENARIOS.map((s, i) => `<button data-rpi="${i}" class="rpi-btn btn btn-xs ${i===rpIdx?'btn-dark':'btn-soft'}" style="white-space:nowrap;">${s.title}</button>`).join('')}
+          </div>
+          <div class="between text-xs text-muted"><span>${sc.desc}</span><span class="fw-bold text-vermilion">第 ${rpTurn+1} / ${sc.turns.length} 輪</span></div>
+          <div class="soft-box stack-sm">
+            <div class="between">
+              <span class="badge">👘 仲居／店員提問</span>
+              <div class="row">
+                <button id="rp-play" class="btn btn-primary btn-xs">🔊 播放語音</button>
+                <button id="rp-sub" class="btn btn-outline btn-xs">${rpSub?'隱藏字幕':'👀 顯示字幕'}</button>
+              </div>
+            </div>
+            ${rpSub ? `<div class="font-jp text-lg fw-bold">${turn.display}</div><div class="romaji-line text-xs text-vermilion">${turn.romaji}</div>` : `<p class="text-xs text-muted">（預設隱藏字幕，先用耳聽清楚再揀禮貌回應！）</p>`}
+          </div>
+          <div class="stack-sm">
+            ${turn.choices.map((c, i) => `
+              <button data-ci="${i}" class="rp-c opt-btn">
+                <div class="font-jp fw-bold">${c.display}</div>
+                <div class="text-xs text-muted">${c.zh}</div>
+              </button>`).join('')}
+          </div>
+          <div id="rp-dec" class="hidden soft-box stack-sm" style="background:var(--matcha-soft);border-color:var(--matcha);">
+            <div class="text-xs fw-bold text-matcha">🔍 敬語解碼</div>
+            <div class="text-sm fw-bold">${turn.keigoMap}</div>
+            ${turn.auditNote ? `<div class="text-xs" style="background:var(--amber-bg);color:var(--amber-text);padding:8px 10px;border-radius:10px;">${turn.auditNote}</div>` : ''}
+            <div class="between" style="margin-top:6px;">
+              <button id="rp-speak-resp" class="btn btn-dark btn-xs">🎤 開口練習講出回應</button>
+              <button id="rp-next" class="btn btn-primary btn-xs">${rpTurn < sc.turns.length - 1 ? '下一輪 →' : '下一個情境 →'}</button>
+            </div>
+          </div>
+        </div>`;
+      box.querySelectorAll('.rpi-btn').forEach(b => b.addEventListener('click', () => { rpIdx = Number(b.dataset.rpi); rpTurn = 0; rpSub = false; rpDone = false; renderRoleplay(box); }));
+      document.getElementById('rp-play').addEventListener('click', () => speakJa(turn.ttsText));
+      document.getElementById('rp-sub').addEventListener('click', () => { rpSub = !rpSub; renderRoleplay(box); });
+      box.querySelectorAll('.rp-c').forEach(b => b.addEventListener('click', () => {
+        if (rpDone) return;
+        const c = turn.choices[Number(b.dataset.ci)];
+        if (c.ok) {
+          rpDone = true; rpSub = true; b.classList.add('ok');
+          document.getElementById('rp-dec').classList.remove('hidden');
+          speakJa(c.ttsText); touchStreak();
+        } else { b.classList.add('ng'); showToast('唔太啱情境喎，再聽一次！', '🎧'); }
+      }));
+      const spBtn = document.getElementById('rp-speak-resp');
+      if (spBtn) spBtn.addEventListener('click', () => openSpeakModal(correctChoice));
+      const nxBtn = document.getElementById('rp-next');
+      if (nxBtn) nxBtn.addEventListener('click', () => {
+        if (rpTurn < sc.turns.length - 1) rpTurn++;
+        else { rpIdx = (rpIdx + 1) % ROLEPLAY_SCENARIOS.length; rpTurn = 0; }
+        rpSub = false; rpDone = false; renderRoleplay(box);
+      });
+    }
+
+    function renderBuilder(box) {
+      const item = BUILDER_SENTENCES[sbIdx];
+      box.innerHTML = `
+        <div class="card stack">
+          <div class="between">
+            <div><span class="badge badge-vermilion">SOV 造句拼塊・多語序白名單</span><h3 class="text-lg fw-bold" style="margin-top:4px;">${item.zh}</h3></div>
+            <span class="badge">${sbIdx+1} / ${BUILDER_SENTENCES.length}</span>
+          </div>
+          <div class="soft-box row" style="min-height:60px;border-style:dashed;">
+            ${sbBuilt.length ? sbBuilt.map((t, i) => `<button data-bi="${i}" class="sb-rm btn btn-primary btn-sm font-jp">${t.text}</button>`).join('') : '<span class="text-xs text-muted">點按下方詞塊砌出完整日文…</span>'}
+          </div>
+          <div class="row">${sbPool.map((t, i) => `<button data-pi="${i}" class="sb-add btn btn-outline btn-sm font-jp">${t.text}</button>`).join('')}</div>
+          <div id="sb-fb" class="hidden soft-box stack-sm"></div>
+          <div class="between">
+            <button id="sb-reset" class="btn btn-soft btn-sm">重設</button>
+            <div class="row">
+              <button id="sb-check" class="btn btn-primary btn-sm">檢查語序</button>
+              <button id="sb-next" class="btn btn-dark btn-sm">下一句 →</button>
+            </div>
+          </div>
+        </div>`;
+      box.querySelectorAll('.sb-add').forEach(b => b.addEventListener('click', () => { sbBuilt.push(sbPool.splice(Number(b.dataset.pi), 1)[0]); renderBuilder(box); }));
+      box.querySelectorAll('.sb-rm').forEach(b => b.addEventListener('click', () => { sbPool.push(sbBuilt.splice(Number(b.dataset.bi), 1)[0]); renderBuilder(box); }));
+      document.getElementById('sb-reset').addEventListener('click', () => { initBuilder(sbIdx); renderBuilder(box); });
+      document.getElementById('sb-check').addEventListener('click', () => {
+        const ans = sbBuilt.map(x => x.text).join('');
+        const ok = item.acceptedAnswers.includes(ans);
+        const fb = document.getElementById('sb-fb'); fb.classList.remove('hidden');
+        if (ok) {
+          fb.style.background = 'var(--matcha-soft)';
+          fb.innerHTML = `<div class="fw-bold text-matcha">✅ 語序正確！</div><div class="font-jp fw-bold">${item.display}</div><div class="romaji-line text-xs text-vermilion">${item.romaji}</div><div class="text-xs">💡 ${item.naturalNote}</div>`;
+          speakJa(item.ttsText); touchStreak();
+        } else {
+          fb.style.background = 'var(--vermilion-soft)';
+          fb.innerHTML = `<div class="fw-bold text-vermilion">❌ 語序仲差少少！</div><div class="text-xs">💡 ${item.naturalNote}</div>`;
+        }
+      });
+      document.getElementById('sb-next').addEventListener('click', () => { initBuilder((sbIdx + 1) % BUILDER_SENTENCES.length); renderBuilder(box); });
+    }
+
+    function renderNumbers(box) {
+      const item = NUMBER_DRILLS[numIdx];
+      box.innerHTML = `
+        <div class="card stack">
+          <div class="between">
+            <div><span class="badge badge-vermilion">純假名 ttsText 發音</span><h3 class="text-lg fw-bold" style="margin-top:4px;">數字、時間與量詞特訓</h3></div>
+            <div class="row">
+              <button id="nm-r" class="btn btn-xs ${numMode==='read'?'btn-primary':'btn-soft'}">閱讀</button>
+              <button id="nm-l" class="btn btn-xs ${numMode==='listen'?'btn-primary':'btn-soft'}">聽音</button>
+            </div>
+          </div>
+          <div class="soft-box" style="text-align:center;padding:24px;">
+            <span class="badge">${item.type}・${item.label}</span>
+            <div style="margin-top:10px;">
+              ${numMode==='read' ? `<div class="font-jp fw-bold" style="font-size:34px;">${item.display}</div>` : `<button id="nm-play" class="btn btn-primary">🔊 播放日語讀音</button>`}
+            </div>
+          </div>
+          <div class="grid-2">${item.opts.map((o, i) => `<button data-ni="${i}" class="nm-opt opt-btn font-jp">${o}</button>`).join('')}</div>
+          <div id="nm-fb" class="hidden soft-box text-sm"></div>
+          <div class="between">
+            <span class="text-xs text-muted">${numIdx+1} / ${NUMBER_DRILLS.length}</span>
+            <button id="nm-next" class="btn btn-dark btn-sm">下一題 →</button>
+          </div>
+        </div>`;
+      document.getElementById('nm-r').addEventListener('click', () => { numMode = 'read'; renderNumbers(box); });
+      document.getElementById('nm-l').addEventListener('click', () => { numMode = 'listen'; renderNumbers(box); });
+      const np = document.getElementById('nm-play'); if (np) np.addEventListener('click', () => speakJa(item.ttsText));
+      box.querySelectorAll('.nm-opt').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.ni);
+        const all = box.querySelectorAll('.nm-opt'); all.forEach(x => x.disabled = true);
+        const fb = document.getElementById('nm-fb'); fb.classList.remove('hidden');
+        speakJa(item.ttsText);
+        if (idx === item.ans) { b.classList.add('ok'); fb.style.background = 'var(--matcha-soft)'; fb.innerHTML = `<strong class="text-matcha">✅ 答啱！</strong> ${item.display} = ${item.ttsText} (${item.romaji})。💡 ${item.tip}`; touchStreak(); }
+        else { b.classList.add('ng'); all[item.ans].classList.add('ok'); fb.style.background = 'var(--vermilion-soft)'; fb.innerHTML = `<strong class="text-vermilion">❌ 正解係 ${item.ttsText}</strong>。💡 ${item.tip}`; }
+      }));
+      document.getElementById('nm-next').addEventListener('click', () => { numIdx = (numIdx + 1) % NUMBER_DRILLS.length; renderNumbers(box); });
+    }
+
+    function renderSigns(box) {
+      box.innerHTML = `
+        <div class="card stack">
+          <div class="between">
+            <h3 class="text-lg fw-bold">實戰看板漢字 & 假朋友避坑</h3>
+            <div class="row">
+              <button id="sg-1" class="btn btn-xs ${signSub==='signs'?'btn-primary':'btn-soft'}">🏮 實戰看板 (${SIGNS_DATA.length})</button>
+              <button id="sg-2" class="btn btn-xs ${signSub==='ff'?'btn-primary':'btn-soft'}">⚠️ 假朋友 (${FALSE_FRIENDS.length})</button>
+            </div>
+          </div>
+          ${signSub==='signs' ? `
+            <div class="grid-4">
+              ${SIGNS_DATA.map((s, i) => `
+                <button data-si="${i}" class="sg-card wood-sign stack-sm" style="align-items:center;gap:4px;">
+                  <span style="font-size:10px;opacity:0.8;">${s.cat}</span>
+                  <span class="font-jp fw-bold" style="font-size:20px;">${s.display}</span>
+                  <span class="romaji-line text-xs" style="opacity:0.85;">${s.romaji}</span>
+                  <span class="text-xs fw-bold">${s.zh}</span>
+                </button>`).join('')}
+            </div>
+          ` : `
+            <div class="grid-2">
+              ${FALSE_FRIENDS.map((f, i) => `
+                <div class="soft-box stack-sm">
+                  <div class="between">
+                    <div><span class="font-jp text-xl fw-bold">${f.display}</span> <span class="romaji-line text-xs text-vermilion">${f.romaji}</span></div>
+                    <button data-fi="${i}" class="ff-play btn btn-primary btn-xs">🔊</button>
+                  </div>
+                  <div class="text-xs fw-bold text-vermilion">${f.wrong}</div>
+                  <div class="text-sm fw-bold text-matcha">${f.right}</div>
+                  <div class="text-xs text-muted">💡 ${f.tip}</div>
+                </div>`).join('')}
+            </div>
+          `}
+        </div>`;
+      document.getElementById('sg-1').addEventListener('click', () => { signSub = 'signs'; renderSigns(box); });
+      document.getElementById('sg-2').addEventListener('click', () => { signSub = 'ff'; renderSigns(box); });
+      box.querySelectorAll('.sg-card').forEach(b => b.addEventListener('click', () => speakJa(SIGNS_DATA[Number(b.dataset.si)].ttsText)));
+      box.querySelectorAll('.ff-play').forEach(b => b.addEventListener('click', () => speakJa(FALSE_FRIENDS[Number(b.dataset.fi)].ttsText)));
+    }
+
+    function renderMinimalPairs(box) {
+      const p = MINIMAL_PAIRS[mpIdx];
+      box.innerHTML = `
+        <div class="card stack">
+          <div class="between">
+            <div><span class="badge badge-vermilion">辨音訓練・${p.type}</span><h3 class="text-lg fw-bold" style="margin-top:4px;">聽一聽，系統啱啱讀咗邊個字？</h3></div>
+            <span class="badge">${mpIdx+1} / ${MINIMAL_PAIRS.length}</span>
+          </div>
+          <div class="soft-box text-xs" style="background:var(--amber-bg);color:var(--amber-text);">
+            🔒 辨音訓練已鎖定 <strong>1.0x 原速</strong>，避免減速扭曲日語高低音調同促音停頓時長。
+          </div>
+          <div style="text-align:center;"><button id="mp-play" class="btn btn-primary">🔊 播放目標詞彙 (1.0x)</button></div>
+          <div class="grid-2">
+            ${['a','b'].map(k => `
+              <button data-mk="${k}" class="mp-opt opt-btn" style="text-align:center;padding:18px;">
+                <div class="font-jp text-xl fw-bold">${p[k].ttsText}</div>
+                <div class="romaji-line text-xs text-vermilion">${p[k].romaji}</div>
+                <div class="text-xs text-muted">${p[k].zh}</div>
+              </button>`).join('')}
+          </div>
+          <div id="mp-fb" class="hidden soft-box text-sm"></div>
+          <div style="text-align:right;"><button id="mp-next" class="btn btn-dark btn-sm">下一組 →</button></div>
+        </div>`;
+      document.getElementById('mp-play').addEventListener('click', () => speakJa(p[mpTarget].ttsText, 1.0));
+      box.querySelectorAll('.mp-opt').forEach(b => b.addEventListener('click', () => {
+        const fb = document.getElementById('mp-fb'); fb.classList.remove('hidden');
+        if (b.dataset.mk === mpTarget) { b.classList.add('ok'); fb.style.background = 'var(--matcha-soft)'; fb.innerHTML = `<strong class="text-matcha">✅ 耳仔好靈！</strong> 係「${p[mpTarget].ttsText}（${p[mpTarget].zh}）」。💡 ${p.tip}`; touchStreak(); }
+        else { b.classList.add('ng'); fb.style.background = 'var(--vermilion-soft)'; fb.innerHTML = `<strong class="text-vermilion">❌ 啱啱讀嘅係「${p[mpTarget].ttsText}」</strong>。💡 ${p.tip}`; speakJa(p[mpTarget].ttsText, 1.0); }
+      }));
+      document.getElementById('mp-next').addEventListener('click', () => { mpIdx = (mpIdx + 1) % MINIMAL_PAIRS.length; mpTarget = Math.random() < 0.5 ? 'a' : 'b'; renderMinimalPairs(box); });
+    }
+
+    // =========================================================================
+    // 14. TAB 4: KANA & EXPANDED PHRASEBOOK (WITH SPEAKING PRACTICE)
+    // =========================================================================
+    let kanaTarget = null;
+    function renderKanaTab() {
+      const el = document.getElementById('tab-kana');
+      el.innerHTML = `
+        <div class="card row" style="padding:12px 16px;">
+          <button data-ks="gojuon" class="ks-btn btn btn-sm btn-pill ${state.kanaSub==='gojuon'?'btn-primary':'btn-soft'}">あ 五十音發音室</button>
+          <button data-ks="phrases" class="ks-btn btn btn-sm btn-pill ${state.kanaSub==='phrases'?'btn-primary':'btn-soft'}">💬 深化溫泉與旅遊短語庫 (${PHRASES.length})</button>
+        </div>
+        <div id="kana-body" class="stack"></div>`;
+      el.querySelectorAll('.ks-btn').forEach(b => b.addEventListener('click', () => { state.kanaSub = b.dataset.ks; saveState(); renderKanaTab(); }));
+
+      const body = document.getElementById('kana-body');
+      if (state.kanaSub === 'gojuon') {
+        const isH = state.kanaMode === 'hira';
+        body.innerHTML = `
+          <div class="card between">
+            <div><h3 class="fw-bold">五十音圖（點按即聽標準發音）</h3><p class="text-xs text-muted">完整 46 個基本平假名與片假名，附羅馬拼音與廣東話諧音。</p></div>
+            <div class="row">
+              <button id="km-h" class="btn btn-xs ${isH?'btn-primary':'btn-soft'}">平假名</button>
+              <button id="km-k" class="btn btn-xs ${!isH?'btn-primary':'btn-soft'}">片假名</button>
+            </div>
+          </div>
+          <div class="card stack-sm">
+            <div class="between"><span class="fw-bold text-sm">🎧 聽音辨字小測驗</span><button id="kq-play" class="btn btn-primary btn-xs">▶ 播放題目</button></div>
+            <div id="kq-opts" class="grid-4"></div>
+            <div id="kq-fb" class="text-xs text-muted"></div>
+          </div>
+          <div class="grid-5">
+            ${KANA_BASIC.map((k, i) => k ? `<button data-ki="${i}" class="k-cell card" style="padding:10px 4px;text-align:center;"><div class="font-jp text-xl fw-bold">${isH?k.h:k.k}</div><div class="text-xs fw-bold text-vermilion">${k.r}</div><div style="font-size:10px;color:var(--muted);">${k.c}</div></button>` : '<div></div>').join('')}
+          </div>`;
+        document.getElementById('km-h').addEventListener('click', () => { state.kanaMode = 'hira'; saveState(); renderKanaTab(); });
+        document.getElementById('km-k').addEventListener('click', () => { state.kanaMode = 'kata'; saveState(); renderKanaTab(); });
+        body.querySelectorAll('.k-cell').forEach(b => b.addEventListener('click', () => speakJa(KANA_BASIC[Number(b.dataset.ki)].h)));
+        setupKanaQuiz();
+      } else {
+        const cats = [
+          {id:'all',l:'全部'},{id:'ryokan',l:'🏮 旅館 Check-in'},{id:'kaiseki',l:'🍱 懷石料理'},
+          {id:'onsen',l:'♨️ 貸切與大浴場'},{id:'room',l:'🛏️ 鋪床與房內'},{id:'transit',l:'🚄 交通與行李'},{id:'fav',l:'⭐ 收藏'}
+        ];
+        body.innerHTML = `
+          <div class="card stack-sm">
+            <input id="p-search" type="text" placeholder="搜尋中文、日文或拼音…">
+            <div class="scroll-x">${cats.map(c => `<button data-pc="${c.id}" class="pc-btn btn btn-xs btn-pill ${state.phraseCat===c.id?'btn-primary':'btn-soft'}" style="white-space:nowrap;">${c.l}</button>`).join('')}</div>
+          </div>
+          <div id="p-list" class="grid-2"></div>`;
+        body.querySelectorAll('.pc-btn').forEach(b => b.addEventListener('click', () => { state.phraseCat = b.dataset.pc; saveState(); renderKanaTab(); }));
+        const drawList = () => {
+          const q = (document.getElementById('p-search').value || '').toLowerCase();
+          const list = PHRASES.filter(p => {
+            const cOk = state.phraseCat==='all' ? true : state.phraseCat==='fav' ? state.favorites.includes(p.id) : p.cat===state.phraseCat;
+            const qOk = !q || p.zh.includes(q) || p.ttsText.includes(q) || p.romaji.toLowerCase().includes(q);
+            return cOk && qOk;
+          });
+          const pWrap = document.getElementById('p-list');
+          pWrap.innerHTML = list.length ? list.map(p => {
+            const fav = state.favorites.includes(p.id);
+            return `
+              <div class="card stack-sm" style="justify-content:space-between;">
+                <div class="stack-sm" style="gap:6px;">
+                  <div class="between"><span class="badge">${p.catLabel}</span><button data-pf="${p.id}" class="p-fav" style="font-size:18px;">${fav?'⭐':'☆'}</button></div>
+                  <div class="font-jp text-lg fw-bold">${p.display}</div>
+                  <div class="romaji-line text-xs text-vermilion">${p.romaji}</div>
+                  <div class="text-sm fw-bold">${p.zh}</div>
+                  <div class="text-xs text-muted">💡 ${p.tip}</div>
+                </div>
+                <div class="row" style="margin-top:6px;">
+                  <button data-pp="${p.id}" class="p-play btn btn-primary btn-xs" style="flex:1;">🔊 播放發音</button>
+                  <button data-ps="${p.id}" class="p-spk btn btn-dark btn-xs" style="flex:1;">🎤 口說／跟讀</button>
+                </div>
+              </div>`;
+          }).join('') : '<div class="card text-sm text-muted">搵唔到相符短語。</div>';
+          pWrap.querySelectorAll('.p-fav').forEach(b => b.addEventListener('click', () => {
+            const id = b.dataset.pf;
+            if (state.favorites.includes(id)) state.favorites = state.favorites.filter(x => x !== id); else state.favorites.push(id);
+            saveState(); drawList();
+          }));
+          pWrap.querySelectorAll('.p-play').forEach(b => b.addEventListener('click', () => speakJa(PHRASES.find(x => x.id === b.dataset.pp).ttsText)));
+          pWrap.querySelectorAll('.p-spk').forEach(b => b.addEventListener('click', () => openSpeakModal(PHRASES.find(x => x.id === b.dataset.ps))));
+        };
+        document.getElementById('p-search').addEventListener('input', drawList);
+        drawList();
+      }
+    }
+
+    function setupKanaQuiz() {
+      const valid = KANA_BASIC.filter(Boolean);
+      kanaTarget = valid[Math.floor(Math.random() * valid.length)];
+      const opts = [kanaTarget];
+      while (opts.length < 4) { const p = valid[Math.floor(Math.random() * valid.length)]; if (!opts.some(x => x.h === p.h)) opts.push(p); }
+      opts.sort(() => Math.random() - 0.5);
+      const isH = state.kanaMode === 'hira';
+      const wrap = document.getElementById('kq-opts'), fb = document.getElementById('kq-fb');
+      fb.textContent = '按「播放題目」，再揀正確假名。';
+      wrap.innerHTML = opts.map((o, i) => `<button data-kqi="${i}" class="opt-btn font-jp text-xl" style="text-align:center;">${isH?o.h:o.k}</button>`).join('');
+      document.getElementById('kq-play').onclick = () => speakJa(kanaTarget.h);
+      wrap.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
+        if (opts[i].h === kanaTarget.h) { b.classList.add('ok'); fb.innerHTML = `<span class="text-matcha fw-bold">✅ 答啱！讀 ${opts[i].r}</span>`; touchStreak(); setTimeout(setupKanaQuiz, 900); }
+        else { b.classList.add('ng'); fb.innerHTML = `<span class="text-vermilion fw-bold">❌ 嗰個係 ${opts[i].r}，再聽一次！</span>`; speakJa(kanaTarget.h); }
+      }));
+    }
+
+    // =========================================================================
+    // 15. TAB 5: REVIEW (SM-2 SRS + HANDS-FREE AUDIO LOOP + QUIZ + MISTAKES)
+    // =========================================================================
+    let srsFlipped = false, srsFreeMode = false, srsFreeIdx = 0;
+    let qList = [], qIdx = 0, qScore = 0, qDone = false;
+
+    // Hands-Free Audio Loop State
+    let loopDeckKey = 'due', loopPauseSec = 3, loopPlaying = false, loopIdx = 0, loopShuffle = false, loopRepeat = true;
+    let loopTimer = null, loopStage = '待命中', loopItems = [];
+
+    function getLoopDeck(key) {
+      if (key === 'due') {
+        const now = Date.now();
+        const due = SRS_CARDS.filter(c => !state.srs[c.id] || state.srs[c.id].dueDate <= now);
+        return due.length ? due : SRS_CARDS.slice(0, 10);
+      }
+      if (key === 'fav') {
+        const f = PHRASES.filter(p => state.favorites.includes(p.id));
+        return f.length ? f : PHRASES.slice(0, 6);
+      }
+      if (key === 'ryokan') return PHRASES.filter(p => p.cat === 'ryokan' || p.cat === 'onsen' || p.cat === 'room');
+      return PHRASES.filter(p => p.cat === 'kaiseki');
+    }
+
+    function stopAudioLoop() {
+      loopPlaying = false;
+      clearTimeout(loopTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      loopStage = '已暫停';
+    }
+
+    function runLoopStep() {
+      if (!loopPlaying || !loopItems.length) return;
+      const item = loopItems[loopIdx % loopItems.length];
+      loopStage = '1/4 聽廣東話題目…'; updateLoopUI();
+      speakCantoneseOrChime(item.zh, () => {
+        if (!loopPlaying) return;
+        loopStage = `2/4 默想中 (${loopPauseSec} 秒)…`; updateLoopUI();
+        loopTimer = setTimeout(() => {
+          if (!loopPlaying) return;
+          loopStage = '3/4 慢速日文 (0.75x)…'; updateLoopUI();
+          speakJa(item.ttsText, 0.75, () => {
+            if (!loopPlaying) return;
+            loopTimer = setTimeout(() => {
+              if (!loopPlaying) return;
+              loopStage = '4/4 原速日文 (1.0x)…'; updateLoopUI();
+              speakJa(item.ttsText, 1.0, () => {
+                if (!loopPlaying) return;
+                loopTimer = setTimeout(() => {
+                  if (!loopPlaying) return;
+                  if (loopIdx + 1 < loopItems.length) { loopIdx++; runLoopStep(); }
+                  else if (loopRepeat) { loopIdx = 0; runLoopStep(); }
+                  else { stopAudioLoop(); updateLoopUI(); }
+                }, 1000);
+              });
+            }, 600);
+          });
+        }, loopPauseSec * 1000);
+      });
+    }
+
+    function updateLoopUI() {
+      const stageEl = document.getElementById('loop-stage-badge');
+      const cardEl = document.getElementById('loop-card-view');
+      const playBtn = document.getElementById('loop-play-btn');
+      if (!stageEl || !cardEl) return;
+      stageEl.textContent = loopStage;
+      if (playBtn) playBtn.textContent = loopPlaying ? '⏸️ 暫停循環' : '▶️ 開始單手循環播音';
+      const item = loopItems[loopIdx % Math.max(1, loopItems.length)];
+      if (item) {
+        cardEl.innerHTML = `
+          <div class="text-xs text-muted">第 ${(loopIdx % loopItems.length) + 1} / ${loopItems.length} 張</div>
+          <div class="text-xl fw-bold text-matcha" style="margin:6px 0;">${item.zh}</div>
+          <div class="font-jp text-xl fw-bold">${item.display}</div>
+          <div class="romaji-line text-xs text-vermilion">${item.romaji}</div>`;
+      }
+    }
+
+    function renderReview() {
+      const subs = [
+        { id:'srs', label:'🃏 SM-2 單字卡' },
+        { id:'audio', label:'🎧 單手通勤播音' },
+        { id:'quiz', label:'📝 每日 5 題測驗' },
+        { id:'mistakes', label:`📌 錯題本 (${state.mistakes.length})` }
+      ];
+      const el = document.getElementById('tab-review');
+      el.innerHTML = `
+        <div class="card" style="padding:12px 16px;">
+          <div class="scroll-x">${subs.map(s => `<button data-rsub="${s.id}" class="rsub-btn btn btn-sm btn-pill ${state.reviewSub===s.id?'btn-primary':'btn-soft'}" style="white-space:nowrap;">${s.label}</button>`).join('')}</div>
+        </div>
+        <div id="rev-body" class="stack"></div>`;
+      el.querySelectorAll('.rsub-btn').forEach(b => b.addEventListener('click', () => { stopAudioLoop(); state.reviewSub = b.dataset.rsub; saveState(); renderReview(); }));
+
+      const body = document.getElementById('rev-body');
+      if (state.reviewSub === 'srs') renderSRS(body);
+      else if (state.reviewSub === 'audio') renderAudioLoop(body);
+      else if (state.reviewSub === 'quiz') renderQuiz(body);
+      else renderMistakes(body);
+    }
+
+    function renderSRS(body) {
+      const stats = getSrsStats();
+      const now = Date.now();
+      const dueList = SRS_CARDS.filter(c => !state.srs[c.id] || state.srs[c.id].dueDate <= now);
+      const learningList = SRS_CARDS.filter(c => state.srs[c.id] && state.srs[c.id].interval === 0 && state.srs[c.id].dueDate > now);
+      let card = srsFreeMode ? SRS_CARDS[srsFreeIdx % SRS_CARDS.length] : (dueList[0] || learningList[0] || null);
+
+      const statsBar = `
+        <div class="grid-4">
+          <div class="soft-box"><div class="text-xs text-muted">待溫習</div><div class="text-lg fw-bold text-vermilion">${stats.due}</div></div>
+          <div class="soft-box"><div class="text-xs text-muted">同日重測中</div><div class="text-lg fw-bold" style="color:var(--amber-text);">${stats.learning}</div></div>
+          <div class="soft-box"><div class="text-xs text-muted">已掌握 (≥6日)</div><div class="text-lg fw-bold text-matcha">${stats.mastered}</div></div>
+          <div class="soft-box"><div class="text-xs text-muted">平均 Ease</div><div class="text-lg fw-bold">${stats.avgEase}</div></div>
+        </div>`;
+
+      if (!card) {
+        body.innerHTML = `${statsBar}<div class="card" style="text-align:center;padding:32px;"><div style="font-size:36px;">🎉</div><h3 class="text-lg fw-bold">今日待溫習 SM-2 單字卡已清零！</h3><p class="text-xs text-muted" style="margin:8px 0 14px;">你亦可以開啟「自由溫習全部」。</p><button id="srs-free" class="btn btn-primary">自由溫習全部 (${SRS_CARDS.length} 張)</button></div>`;
+        document.getElementById('srs-free').addEventListener('click', () => { srsFreeMode = true; srsFlipped = false; renderSRS(body); });
+        return;
+      }
+
+      const rec = getCardSM2(card.id);
+      const p0 = computeSM2Preview(rec, 0), p1 = computeSM2Preview(rec, 1), p2 = computeSM2Preview(rec, 2), p3 = computeSM2Preview(rec, 3);
+
+      body.innerHTML = `
+        ${statsBar}
+        <div class="card stack">
+          <div class="between text-xs">
+            <span class="fw-bold text-vermilion">${srsFreeMode ? '自由溫習模式' : (dueList.length ? '到期溫習' : '同日重測卡片')}</span>
+            <span class="text-muted">Ease: ${rec.ease} · 間隔: ${rec.interval}日</span>
+          </div>
+          <div id="srs-box" class="soft-box stack-sm" style="min-height:210px;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:24px;">
+            <div class="font-jp fw-bold" style="font-size:32px;">${card.display}</div>
+            <div class="romaji-line text-xs text-vermilion">${card.romaji}</div>
+            <button id="srs-play" class="btn btn-primary btn-xs">🔊 播放發音</button>
+            ${srsFlipped ? `
+              <div style="border-top:1px solid var(--border);width:100%;padding-top:12px;margin-top:8px;">
+                <div class="text-lg fw-bold text-matcha">${card.zh}</div>
+                <div class="text-xs font-jp text-muted" style="margin-top:4px;">例：${card.ex}</div>
+              </div>` : `<div class="text-xs text-muted" style="margin-top:10px;">點按卡片反面睇廣東話解釋</div>`}
+          </div>
+          ${srsFlipped ? `
+            <div class="grid-4">
+              <button data-q="0" class="srs-r btn btn-sm" style="background:var(--vermilion-soft);color:var(--vermilion);flex-direction:column;gap:2px;"><span>唔識 (Again)</span><span style="font-size:10px;">${p0.label}</span></button>
+              <button data-q="1" class="srs-r btn btn-sm" style="background:var(--amber-bg);color:var(--amber-text);flex-direction:column;gap:2px;"><span>困難 (Hard)</span><span style="font-size:10px;">${p1.label}</span></button>
+              <button data-q="2" class="srs-r btn btn-sm" style="background:var(--matcha-soft);color:var(--matcha);flex-direction:column;gap:2px;"><span>記得 (Good)</span><span style="font-size:10px;">${p2.label}</span></button>
+              <button data-q="3" class="srs-r btn btn-sm btn-soft" style="flex-direction:column;gap:2px;"><span>太易 (Easy)</span><span style="font-size:10px;">${p3.label}</span></button>
+            </div>` : ''}
+        </div>`;
+      document.getElementById('srs-play').addEventListener('click', e => { e.stopPropagation(); speakJa(card.ttsText); });
+      document.getElementById('srs-box').addEventListener('click', () => { srsFlipped = !srsFlipped; renderSRS(body); });
+      body.querySelectorAll('.srs-r').forEach(b => b.addEventListener('click', () => {
+        const next = computeSM2Preview(rec, Number(b.dataset.q));
+        state.srs[card.id] = { ease: next.ease, interval: next.interval, reps: next.reps, dueDate: next.dueDate, lapses: next.lapses };
+        saveState(); touchStreak(); srsFlipped = false;
+        if (Number(b.dataset.q) === 0) showToast('已排入 10 分鐘同日重測！', '🔁');
+        if (srsFreeMode) srsFreeIdx++;
+        renderSRS(body);
+      }));
+    }
+
+    function renderAudioLoop(body) {
+      loopItems = getLoopDeck(loopDeckKey);
+      if (loopShuffle) loopItems = [...loopItems].sort(() => Math.random() - 0.5);
+      body.innerHTML = `
+        <div class="card stack">
+          <div>
+            <span class="badge badge-vermilion">單手通勤循環播音模式</span>
+            <h3 class="text-lg fw-bold" style="margin-top:4px;">聽題目 → 默想 → 慢速日文 → 原速日文</h3>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="text-xs fw-bold text-muted">選擇播音清單</label>
+              <select id="loop-deck-sel" style="margin-top:4px;">
+                <option value="due" ${loopDeckKey==='due'?'selected':''}>今日待溫習 SRS 卡</option>
+                <option value="fav" ${loopDeckKey==='fav'?'selected':''}>我的收藏短語</option>
+                <option value="ryokan" ${loopDeckKey==='ryokan'?'selected':''}>溫泉旅館必背</option>
+                <option value="kaiseki" ${loopDeckKey==='kaiseki'?'selected':''}>懷石餐飲精選</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs fw-bold text-muted">默想停頓時間</label>
+              <div class="row" style="margin-top:4px;">
+                ${[2,3,5].map(s => `<button data-lp="${s}" class="lp-btn btn btn-sm ${loopPauseSec===s?'btn-primary':'btn-soft'}" style="flex:1;">${s} 秒</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="soft-box stack-sm" style="text-align:center;padding:24px;">
+            <div><span id="loop-stage-badge" class="badge badge-amber">${loopStage}</span></div>
+            <div id="loop-card-view"></div>
+          </div>
+
+          <div class="row" style="justify-content:center;">
+            <button id="loop-prev" class="btn btn-soft">⏮️</button>
+            <button id="loop-play-btn" class="btn btn-primary" style="flex:1;max-width:260px;padding:12px;">${loopPlaying?'⏸️ 暫停循環':'▶️ 開始單手循環播音'}</button>
+            <button id="loop-next" class="btn btn-soft">⏭️</button>
+          </div>
+          <div class="row" style="justify-content:center;">
+            <button id="loop-shuf" class="btn btn-xs ${loopShuffle?'btn-matcha':'btn-soft'}">🔀 隨機：${loopShuffle?'開':'關'}</button>
+            <button id="loop-rep" class="btn btn-xs ${loopRepeat?'btn-matcha':'btn-soft'}">🔁 循環：${loopRepeat?'開':'關'}</button>
+          </div>
+        </div>`;
+      updateLoopUI();
+      document.getElementById('loop-deck-sel').addEventListener('change', e => { stopAudioLoop(); loopDeckKey = e.target.value; loopIdx = 0; renderAudioLoop(body); });
+      body.querySelectorAll('.lp-btn').forEach(b => b.addEventListener('click', () => { loopPauseSec = Number(b.dataset.lp); renderAudioLoop(body); }));
+      document.getElementById('loop-play-btn').addEventListener('click', () => {
+        if (loopPlaying) { stopAudioLoop(); updateLoopUI(); }
+        else { loopPlaying = true; runLoopStep(); }
+      });
+      document.getElementById('loop-prev').addEventListener('click', () => { loopIdx = (loopIdx - 1 + loopItems.length) % loopItems.length; updateLoopUI(); if (loopPlaying) { clearTimeout(loopTimer); runLoopStep(); } });
+      document.getElementById('loop-next').addEventListener('click', () => { loopIdx = (loopIdx + 1) % loopItems.length; updateLoopUI(); if (loopPlaying) { clearTimeout(loopTimer); runLoopStep(); } });
+      document.getElementById('loop-shuf').addEventListener('click', () => { stopAudioLoop(); loopShuffle = !loopShuffle; renderAudioLoop(body); });
+      document.getElementById('loop-rep').addEventListener('click', () => { loopRepeat = !loopRepeat; renderAudioLoop(body); });
+    }
+
+    function startQuiz() {
+      qList = [...QUIZ_BANK].sort(() => Math.random() - 0.5).slice(0, 5);
+      qIdx = 0; qScore = 0; qDone = false;
+    }
+    startQuiz();
+
+    function renderQuiz(body) {
+      if (qIdx >= qList.length) {
+        body.innerHTML = `<div class="card" style="text-align:center;padding:32px;"><div style="font-size:36px;">♨️</div><h3 class="text-lg fw-bold">每日 5 題測驗完成！</h3><p class="text-sm text-muted" style="margin:8px 0 16px;">答啱 ${qScore} / 5 題（答錯已自動收入錯題本）。</p><button id="q-re" class="btn btn-primary">再抽 5 題</button></div>`;
+        document.getElementById('q-re').addEventListener('click', () => { startQuiz(); renderQuiz(body); });
+        return;
+      }
+      const item = qList[qIdx]; qDone = false;
+      body.innerHTML = `
+        <div class="card stack">
+          <div class="between text-xs fw-bold"><span class="badge">第 ${qIdx+1} / 5 題・${item.tag}</span><span>分數：${qScore} / 5</span></div>
+          <div class="soft-box">
+            <div class="fw-bold">${item.q}</div>
+            ${item.display ? `<div class="row" style="margin-top:8px;"><span class="font-jp text-lg fw-bold text-vermilion">${item.display}</span><button id="q-p" class="btn btn-primary btn-xs">🔊</button></div>` : ''}
+          </div>
+          <div class="grid-2">${item.opts.map((o, i) => `<button data-qi="${i}" class="q-opt opt-btn">${o}</button>`).join('')}</div>
+          <div id="q-exp" class="hidden soft-box text-sm"></div>
+          <div style="text-align:right;"><button id="q-nx" class="hidden btn btn-primary btn-sm">下一題 →</button></div>
+        </div>`;
+      const qp = document.getElementById('q-p'); if (qp) qp.addEventListener('click', () => speakJa(item.ttsText));
+      body.querySelectorAll('.q-opt').forEach(b => b.addEventListener('click', () => {
+        if (qDone) return; qDone = true;
+        const idx = Number(b.dataset.qi), all = body.querySelectorAll('.q-opt'); all.forEach(x => x.disabled = true);
+        const exp = document.getElementById('q-exp'); exp.classList.remove('hidden');
+        if (idx === item.ans) { qScore++; touchStreak(); b.classList.add('ok'); exp.style.background = 'var(--matcha-soft)'; exp.innerHTML = `<strong class="text-matcha">✅ 答啱！</strong> ${item.exp}`; }
+        else { b.classList.add('ng'); all[item.ans].classList.add('ok'); exp.style.background = 'var(--vermilion-soft)'; exp.innerHTML = `<strong class="text-vermilion">❌ 已加入錯題本：</strong> ${item.exp}`; addMistake(`每日測驗・${item.tag}`, item.q, item.opts[idx], item.opts[item.ans], item.exp); }
+        document.getElementById('q-nx').classList.remove('hidden');
+      }));
+      document.getElementById('q-nx').addEventListener('click', () => { qIdx++; renderQuiz(body); });
+    }
+
+    function renderMistakes(body) {
+      if (!state.mistakes.length) {
+        body.innerHTML = `<div class="card" style="text-align:center;padding:32px;"><div style="font-size:36px;">✨</div><h3 class="text-lg fw-bold">錯題本乾乾淨淨！</h3><p class="text-xs text-muted">喺語法小測或每日測驗答錯嘅題目會自動收集喺呢度。</p></div>`;
+        return;
+      }
+      body.innerHTML = state.mistakes.map(m => `
+        <div class="card stack-sm">
+          <div class="between"><span class="badge badge-vermilion">${m.source}</span><button data-mid="${m.id}" class="m-rm btn btn-matcha btn-xs">✓ 已掌握並移除</button></div>
+          <div class="fw-bold text-sm">${m.q}</div>
+          <div class="text-xs text-vermilion">之前揀咗：${m.userAns}</div>
+          <div class="text-xs fw-bold text-matcha">正確答案：${m.correctAns}</div>
+          <div class="text-xs text-muted">💡 ${m.exp}</div>
+        </div>`).join('');
+      body.querySelectorAll('.m-rm').forEach(b => b.addEventListener('click', () => {
+        state.mistakes = state.mistakes.filter(x => x.id !== b.dataset.mid);
+        saveState(); renderReview(); showToast('已從錯題本移除！', '🎉');
+      }));
+    }
+
+    // =========================================================================
+    // 16. INIT
+    // =========================================================================
+    function renderAll() {
+      renderPlan();
+      renderGrammar();
+      renderLab();
+      renderKanaTab();
+      renderReview();
+      switchTab(state.activeTab || 'plan');
+    }
+    applyGlobalUI();
+    renderAll();
+  </script>
+</body>
+</html>

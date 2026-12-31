@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E293B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Cap Français v2 — Parcours A2 à C1</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Editorial & UI Fonts with graceful system fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF9F6',
+            navy: '#1E293B',
+            french: '#2563EB',
+            terracotta: '#DC2626',
+            emerald: '#059669',
+            amberwarm: '#D97706'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1E293B;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* 3D Flashcard Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.flipped { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+    /* Vocab Tooltip */
+    .vocab-term {
+      border-bottom: 2px dotted #2563EB;
+      cursor: pointer;
+      color: #1D4ED8;
+      font-weight: 500;
+      transition: background-color 0.15s;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .vocab-term:hover, .vocab-term.active {
+      background-color: #DBEAFE;
+    }
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+    <div class="p-6 border-b border-slate-100">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-navy text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+          CF
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-serif font-bold text-xl text-navy leading-tight">Cap Français</h1>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-french">v2</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium tracking-wide uppercase">Parcours A2 &rarr; C1</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+      <!-- Populated by JS -->
+    </nav>
+
+    <div class="p-4 border-t border-slate-100 space-y-2.5">
+      <div class="bg-paper rounded-xl p-3.5 border border-slate-200/70">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+          <span>Progression globale</span>
+          <span id="sidebar-progress-pct" class="text-french">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="sidebar-progress-bar" class="h-full bg-french rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- JSON Backup Controls -->
+      <div class="grid grid-cols-2 gap-1.5">
+        <button onclick="exportProgressJSON()" class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 py-2 px-2.5 rounded-lg transition flex items-center justify-center gap-1" title="Exporter votre progression en JSON">
+          <span>&#11015;&#65039;</span> Exporter
+        </button>
+        <button onclick="triggerImportJSON()" class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 py-2 px-2.5 rounded-lg transition flex items-center justify-center gap-1" title="Importer un fichier JSON de sauvegarde">
+          <span>&#11014;&#65039;</span> Importer
+        </button>
+      </div>
+
+      <button onclick="openResetModal()" class="w-full text-xs text-slate-500 hover:text-terracotta font-medium py-1.5 px-3 rounded-lg hover:bg-red-50 transition text-left flex items-center gap-2">
+        <span>&#8635;</span> Réinitialiser ma progression
+      </button>
+    </div>
+  </aside>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="json-import-input" accept="application/json,.json" class="hidden" onchange="handleImportJSON(event)" />
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center font-serif font-bold text-sm">CF</div>
+      <div>
+        <span class="font-serif font-bold text-lg text-navy">Cap Français</span>
+        <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-50 text-french">v2</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="exportProgressJSON()" class="text-xs font-semibold text-slate-600 hover:text-navy px-2 py-1.5 rounded-lg border border-slate-200" title="Exporter JSON">
+        &#11015;&#65039;
+      </button>
+      <button onclick="triggerImportJSON()" class="text-xs font-semibold text-slate-600 hover:text-navy px-2 py-1.5 rounded-lg border border-slate-200" title="Importer JSON">
+        &#11014;&#65039;
+      </button>
+      <button onclick="openResetModal()" class="text-xs text-slate-500 hover:text-terracotta px-2 py-1.5 rounded-lg border border-slate-200" title="Réinitialiser">
+        &#8635;
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 lg:pl-72 pb-24 lg:pb-12 min-h-screen">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8" id="app-content">
+      <!-- Dynamic view rendered here -->
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around items-center px-1 py-1.5 shadow-lg" id="mobile-nav">
+    <!-- Populated by JS -->
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-navy text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg max-w-xs flex items-center gap-2.5">
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="font-serif font-bold text-xl text-navy mb-2">Réinitialiser la progression ?</h3>
+      <p class="text-sm text-slate-600 mb-6">
+        Cette action effacera vos leçons terminées, votre historique SM-2, votre résultat de diagnostic et votre carnet d'erreurs. Pensez à exporter une sauvegarde JSON avant si besoin.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          Annuler
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-terracotta text-white hover:bg-red-700 transition">
+          Oui, tout effacer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. UTILITY HELPERS (Fisher-Yates Shuffle, Accent Normalization, Escaping)
+    // =========================================================================
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeFrench(str) {
+      return String(str)
+        .trim()
+        .toLowerCase()
+        .replace(/[’'`]/g, "'")
+        .replace(/\s+/g, ' ')
+        .replace(/\s+([,.;!?])/g, '$1')
+        .replace(/[.!?]+$/g, '');
+    }
+
+    function stripAccents(str) {
+      return normalizeFrench(str)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/œ/g, 'oe')
+        .replace(/æ/g, 'ae');
+    }
+
+    // =========================================================================
+    // 1. CURRICULUM DATA (14 Complete Lessons across A2, B1, B2, C1)
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 'A2-1',
+        level: 'A2',
+        stage: 1,
+        topic: 'Temps',
+        title: 'Passé composé vs. Imparfait',
+        subtitle: 'Habitudes, contexte, durée limitée (pendant) vs. action en cours (depuis)',
+        summary: 'La distinction fondamentale du récit au passé : l\'imparfait peint le décor et les habitudes ; le passé composé fait avancer l\'action et marque une durée délimitée.',
+        rules: [
+          '<strong>Imparfait</strong> : décor, état d\'esprit, habitudes passées, action en cours interrompue (<em>Nous marchions depuis une heure quand la pluie a commencé</em>).',
+          '<strong>Passé composé</strong> : événement ponctuel, changement soudain, ou action terminée avec une durée précise (<em>pendant deux ans</em>).',
+          '<strong>Pendant vs. Depuis</strong> : <em>pendant + durée</em> dans le passé appelle généralement le passé composé ; <em>depuis + durée</em> dans un récit au passé appelle l\'imparfait.'
+        ],
+        table: {
+          headers: ['Situation', 'Temps', 'Exemple clé'],
+          rows: [
+            ['Action en cours + interruption', 'Imparfait + PC', 'Je lisais quand le téléphone a sonné.'],
+            ['Durée délimitée et terminée', 'Passé composé', 'Elle a travaillé ici pendant trois ans.'],
+            ['Durée en cours à un moment passé', 'Imparfait (depuis)', 'Il habitait à Lyon depuis 5 ans quand il a déménagé.']
+          ]
+        },
+        examples: [
+          { fr: 'Nous dînions tranquillement sur la terrasse lorsque l\'orage a éclaté.', en: 'We were quietly having dinner on the terrace when the storm broke.' },
+          { fr: 'Elle a travaillé dans ce service pendant deux ans avant d\'obtenir une promotion.', en: 'She worked in this department for two years before getting a promotion.' },
+          { fr: 'Il travaillait dans cette clinique depuis quatre ans quand elle a déménagé.', en: 'He had been working at that clinic for four years when it moved.' }
+        ],
+        trap: 'Ne mettez pas l\'imparfait automatiquement avec une longue durée ! « J\'ai habité à Paris pendant dix ans » = durée fermée (passé composé). L\'imparfait décrit une action ouverte ou habituelle.'
+      },
+      {
+        id: 'A2-2',
+        level: 'A2',
+        stage: 1,
+        topic: 'Pronoms',
+        title: 'Pronoms COD, COI, y & en',
+        subtitle: 'Remplacer un complément et maîtriser les verbes avec « à » et « de »',
+        summary: 'Éviter les répétitions exige de repérer la préposition qui suit le verbe : pas de préposition (COD), « à + personne » (COI), « à + chose/lieu » (y), « de / quantité » (en).',
+        rules: [
+          '<strong>COD (le, la, les)</strong> : verbe direct sans préposition (<em>voir quelqu\'un, lire un rapport</em>).',
+          '<strong>COI (lui, leur)</strong> : <em>à + personne</em> (<em>parler à Marie &rarr; lui parler</em>).',
+          '<strong>Y</strong> : remplace un lieu ou <strong>à + chose/idée</strong> (<em>penser à son projet &rarr; y penser ; réfléchir à une offre &rarr; y réfléchir ; s\'intéresser à &rarr; s\'y intéresser</em>).',
+          '<strong>EN</strong> : remplace <em>de + chose</em>, un partitif (<em>du, de la, des</em>) ou une quantité (<em>J\'en ai imprimé une dizaine</em>).'
+        ],
+        table: {
+          headers: ['Structure du verbe', 'Pronom', 'Exemple'],
+          rows: [
+            ['Verbe direct (sans prép.)', 'le / la / les', 'Je le lis ce soir.'],
+            ['Verbe + à + personne', 'lui / leur', 'Je lui réponds demain.'],
+            ['Verbe + à + chose / lieu', 'y', 'J\'y ai réfléchi ce matin.'],
+            ['Verbe + de + chose / quantité', 'en', 'J\'en ai besoin / J\'en prends deux.']
+          ]
+        },
+        examples: [
+          { fr: 'Tu as réfléchi à cette proposition ? — Oui, j\'y ai longuement réfléchi ce matin.', en: 'Did you think about this proposal? — Yes, I thought about it at length this morning.' },
+          { fr: 'Tu as imprimé des exemplaires ? — Oui, j\'en ai imprimé une dizaine.', en: 'Did you print copies? — Yes, I printed about ten of them.' },
+          { fr: 'Ce dossier est urgent : nous devons nous en occuper aujourd\'hui.', en: 'This file is urgent: we must take care of it today.' }
+        ],
+        trap: '« Y » ne remplace jamais « sur + chose » ! Avec « se renseigner sur les horaires », on dit « Je me suis renseigné à ce sujet / là-dessus » (jamais « je m\'y suis renseigné » pour une chose). Avec une quantité précise, gardez le nombre et utilisez « en » : « J\'en ai acheté trois ».'
+      },
+      {
+        id: 'A2-3',
+        level: 'A2',
+        stage: 1,
+        topic: 'Temps',
+        title: 'Futur simple & Conditionnel présent',
+        subtitle: 'Projets, prévisions et demandes polies au quotidien',
+        summary: 'Le futur simple et le conditionnel présent partagent exactement le même radical, mais leurs terminaisons et leurs fonctions diffèrent nettement.',
+        rules: [
+          '<strong>Futur simple</strong> : radical du futur + <em>-ai, -as, -a, -ons, -ez, -ont</em>. Exprime un projet, une promesse ou une conséquence après <em>si + présent</em>.',
+          '<strong>Conditionnel présent</strong> : même radical + terminaisons de l\'imparfait (<em>-ais, -ais, -ait, -ions, -iez, -aient</em>).',
+          '<strong>Usages clés du conditionnel</strong> : politesse (<em>Pourriez-vous... ? Je voudrais...</em>), conseil (<em>Tu devrais...</em>) et hypothèse.'
+        ],
+        table: {
+          headers: ['Verbe', 'Futur simple (je)', 'Conditionnel présent (je)'],
+          rows: [
+            ['Pouvoir', 'je pourrai', 'je pourrais (politesse)'],
+            ['Devoir', 'je devrai', 'je devrais (conseil)'],
+            ['Avoir / Être', 'j\'aurai / je serai', 'j\'aurais / je serais']
+          ]
+        },
+        examples: [
+          { fr: 'Pourriez-vous me dire à quelle heure part le dernier train pour Lille ?', en: 'Could you tell me what time the last train for Lille leaves?' },
+          { fr: 'Je vous laisserai une copie du rapport avant de partir.', en: 'I will leave you a copy of the report before leaving.' },
+          { fr: 'Tu devrais vérifier la validité de ton passeport avant le voyage.', en: 'You should check your passport validity before the trip.' }
+        ],
+        trap: 'Attention à l\'orthographe et à la prononciation : « je pourrai » (futur) vs « je pourrais » (conditionnel). Ne jamais utiliser le futur après « si » conditionnel.'
+      },
+      {
+        id: 'A2-4',
+        level: 'A2',
+        stage: 1,
+        topic: 'Temps',
+        title: 'Verbes pronominaux au passé composé',
+        subtitle: 'L\'accord du participe passé : « Elles se sont vues » vs. « Elles se sont parlé »',
+        summary: 'Les verbes pronominaux utilisent toujours « être », mais l\'accord du participe passé suit en réalité la règle du COD (comme avec « avoir ») !',
+        rules: [
+          '<strong>COD avant le verbe &rarr; Accord</strong> : si le pronom réfléchi (<em>se</em>) est COD (voir quelqu\'un, lever quelqu\'un), on accorde : <em>Elles se sont vues hier</em>.',
+          '<strong>COI (« à quelqu\'un ») &rarr; Pas d\'accord</strong> : pour les verbes qui se construisent avec <em>à</em> (<em>parler à, téléphoner à, écrire à, plaire à, succéder à</em>), pas d\'accord : <em>Elles se sont parlé</em>.',
+          '<strong>COD placé après le verbe &rarr; Pas d\'accord</strong> : <em>Elle s\'est lavé les mains</em> (COD = <em>les mains</em>, après le verbe &rarr; invariable).'
+        ],
+        table: {
+          headers: ['Construction', 'Fonction de « se »', 'Accord du participe passé'],
+          rows: [
+            ['Elles se sont vues au café.', 'COD (voir quelqu\'un)', 'Accord : vues'],
+            ['Elles se sont parlé longtemps.', 'COI (parler à quelqu\'un)', 'Invariable : parlé'],
+            ['Elle s\'est lavé les mains.', 'COI (COD « les mains » après)', 'Invariable : lavé']
+          ]
+        },
+        examples: [
+          { fr: 'Elles se sont parlé pendant plus d\'une heure après la conférence.', en: 'They spoke to each other for over an hour after the conference.' },
+          { fr: 'Mes deux collègues se sont rencontrées au salon professionnel.', en: 'My two colleagues met each other at the trade show.' },
+          { fr: 'Elle s\'est cassé le poignet en faisant du ski.', en: 'She broke her wrist while skiing.' }
+        ],
+        trap: 'Piège numéro 1 aux examens DELF : « Elles se sont téléphoné », « Elles se sont écrit », « Elles se sont souri », « Elles se sont plu » sont TOUS invariables car on téléphone/écrit/sourit/plaît À quelqu\'un !'
+      },
+      {
+        id: 'B1-1',
+        level: 'B1',
+        stage: 2,
+        topic: 'Pronoms',
+        title: 'Pronoms relatifs avancés : dont vs. auquel',
+        subtitle: 'Maîtriser les verbes avec « de » (dont) face aux verbes avec « à » (auquel/auxquelles)',
+        summary: 'C\'est l\'un des points les plus décisifs du niveau B1. Le choix entre « dont » et « auquel » dépend entièrement de la préposition exigée par le verbe de la subordonnée.',
+        rules: [
+          '<strong>DONT</strong> remplace <strong>de + nom</strong> : <em>avoir besoin de, parler de, tenir compte de, discuter de, se souvenir de</em>.',
+          '<strong>AUQUEL / À LAQUELLE / AUXQUELS / AUXQUELLES</strong> remplace <strong>à + chose</strong> : <em>s\'intéresser à, faire face à, se conformer à, obéir à, s\'inscrire à, participer à</em>.',
+          '<strong>CE QUI / CE QUE / CE DONT</strong> : quand il n\'y a pas d\'antécédent précis (« what / that which »). <em>J\'ai trouvé ce dont j\'avais besoin</em> (avoir besoin de).'
+        ],
+        table: {
+          headers: ['Verbes avec DE (&rarr; dont)', 'Verbes avec À (&rarr; auquel / auxquelles)'],
+          rows: [
+            ['tenir compte de (les critères dont...)', 's\'intéresser à (le programme auquel...)'],
+            ['avoir besoin de (ce dont j\'ai besoin)', 'faire face à (les contraintes auxquelles...)'],
+            ['discuter de / parler de', 'se conformer à / obéir à / participer à']
+          ]
+        },
+        examples: [
+          { fr: 'Voici les critères dont nous devons tenir compte pour choisir le fournisseur.', en: 'Here are the criteria that we must take into account to choose the supplier.' },
+          { fr: 'Voici le programme de formation auquel tous les nouveaux salariés doivent s\'intéresser.', en: 'Here is the training program that all new employees must take an interest in.' },
+          { fr: 'Voici les règles de sécurité auxquelles nous devons nous conformer.', en: 'Here are the safety rules that we must comply with.' },
+          { fr: 'J\'ai enfin trouvé ce dont j\'avais besoin pour réparer l\'étagère.', en: 'I finally found what I needed to fix the shelf.' }
+        ],
+        trap: 'Piège classique : « s\'intéresser À » (donc « auquel », pas « dont » !), « faire face À » (auxquels/auxquelles), « se conformer À » (auxquelles). Inversement, « tenir compte DE » demande toujours « dont ».'
+      },
+      {
+        id: 'B1-2',
+        level: 'B1',
+        stage: 2,
+        topic: 'Subjonctif',
+        title: 'Le Subjonctif présent & déclencheurs clés',
+        subtitle: 'Obligation, doute, but, concession et condition',
+        summary: 'Le subjonctif exprime la subjectivité, la nécessité, le doute ou une condition non réalisée. En B1, il faut automatiser ses principaux déclencheurs conjonctifs.',
+        rules: [
+          '<strong>Formation</strong> : radical de <em>ils/elles</em> au présent + <em>-e, -es, -e, -ions, -iez, -ent</em>. Irréguliers essentiels : <em>être (sois), avoir (aie), faire (fasse), aller (aille), pouvoir (puisse), savoir (sache)</em>.',
+          '<strong>Obligation / Jugement</strong> : <em>il faut que, il vaut mieux que, il est essentiel que</em>.',
+          '<strong>Conjonctions obligatoires au subjonctif</strong> : <em>bien que</em> (concession), <em>afin que / pour que</em> (but), <em>avant que / jusqu\'à ce que</em> (temps), <em>à condition que / pourvu que / à moins que</em> (condition), <em>de peur que</em> (crainte).'
+        ],
+        table: {
+          headers: ['Catégorie', 'Déclencheurs clés', 'Exemple au subjonctif'],
+          rows: [
+            ['Condition', 'à condition que, pourvu que, à moins que', 'Pourvu qu\'il fasse beau demain !'],
+            ['Temps / But', 'avant que, jusqu\'à ce que, afin que', 'Avant que le planning soit validé.'],
+            ['Concession / Crainte', 'bien que, de peur que', 'De peur qu\'il ne soit effacé.']
+          ]
+        },
+        examples: [
+          { fr: 'Nous accepterons ce devis à condition que le prestataire garantisse la livraison.', en: 'We will accept this quote provided that the provider guarantees delivery.' },
+          { fr: 'Il est essentiel que chaque participant présente son badge à l\'entrée.', en: 'It is essential that each participant show their badge at the entrance.' },
+          { fr: 'Nous prendrons le train de sept heures, à moins qu\'il n\'y ait une grève.', en: 'We will take the 7 o\'clock train, unless there is a strike.' }
+        ],
+        trap: 'Ne mettez pas le conditionnel après « à condition que » ! On dit « à condition qu\'il garantisse » (subjonctif), jamais « à condition qu\'il garantirait ». Le « ne » après « avant que / à moins que / de peur que » est un « ne explétif » (style soutenu, non négatif).'
+      },
+      {
+        id: 'B1-3',
+        level: 'B1',
+        stage: 2,
+        topic: 'Pronoms',
+        title: 'Double pronoms & Impératif',
+        subtitle: 'Ordre des pronoms : les lui, m\'y, et l\'impératif négatif',
+        summary: 'Lorsque deux pronoms se suivent devant un verbe, leur ordre est strict. À l\'impératif affirmatif, ils passent après le verbe ; à l\'impératif négatif, ils reviennent devant.',
+        rules: [
+          '<strong>Ordre devant le verbe</strong> : (me/te/se/nous/vous) &rarr; (le/la/les) &rarr; (lui/leur) &rarr; (y) &rarr; (en).',
+          '<strong>Combinaisons fréquentes</strong> : <em>je les lui ai montrées</em>, <em>je m\'y suis inscrit</em>, <em>il nous en a parlé</em>.',
+          '<strong>Impératif négatif</strong> : les pronoms restent <strong>avant</strong> le verbe : <em>Ne le lui envoie pas !</em> (vs. affirmatif : <em>Envoie-le-lui !</em>).'
+        ],
+        table: {
+          headers: ['Forme', 'Ordre des pronoms', 'Exemple'],
+          rows: [
+            ['Déclarative', 'COD + COI (le/la/les + lui/leur)', 'Je les lui ai montrées hier.'],
+            ['Impératif affirmatif', 'Verbe-COD-COI', 'Envoie-le-lui ce soir !'],
+            ['Impératif négatif', 'Ne + COD + COI + verbe + pas', 'Ne le lui envoie pas aujourd\'hui.']
+          ]
+        },
+        examples: [
+          { fr: 'Tu as montré les photos à Sophie ? — Oui, je les lui ai montrées hier soir.', en: 'Did you show the photos to Sophie? — Yes, I showed them to her last night.' },
+          { fr: 'Non merci, ne le lui envoie pas aujourd\'hui, il est en déplacement.', en: 'No thanks, don\'t send it to him today, he is away on business.' },
+          { fr: 'Ce séminaire est utile, pense à t\'y inscrire dès que possible !', en: 'This seminar is useful, remember to sign up for it as soon as possible!' }
+        ],
+        trap: 'À la 3e personne, le COD (le/la/les) passe TOUJOURS avant le COI (lui/leur) : « je le lui donne » (jamais « je lui le donne »). Note : en français naturel, on évite « inscris-t\'y » à l\'impératif affirmatif en préférant « pense à t\'y inscrire ».'
+      },
+      {
+        id: 'B1-4',
+        level: 'B1',
+        stage: 2,
+        topic: 'Temps',
+        title: 'Plus-que-parfait & Hypothèses en « si »',
+        subtitle: 'Antériorité dans le passé et hypothèse sur le présent (Si + imparfait)',
+        summary: 'Deux piliers pour structurer un discours B1 fluide : situer un fait avant un autre dans le passé avec le plus-que-parfait, et formuler une hypothèse présente.',
+        rules: [
+          '<strong>Plus-que-parfait</strong> : <em>avoir/être</em> à l\'imparfait + participe passé. Marque une action antérieure à une autre action passée.',
+          '<strong>Hypothèse réelle (futur)</strong> : <em>Si + Présent &rarr; Futur simple</em> (<em>Si j\'ai le temps, je viendrai</em>).',
+          '<strong>Hypothèse irréelle (présent)</strong> : <em>Si + Imparfait &rarr; Conditionnel présent</em> (<em>Si nous partions plus tôt, nous éviterions les bouchons</em>).'
+        ],
+        table: {
+          headers: ['Type d\'hypothèse', 'Proposition en SI', 'Proposition principale'],
+          rows: [
+            ['Réelle / probable', 'Si + présent', 'Futur simple (ou impératif)'],
+            ['Irréelle au présent', 'Si + imparfait', 'Conditionnel présent'],
+            ['Antériorité passée', 'Quand je suis arrivé,', 'le train était déjà parti (PQP).']
+          ]
+        },
+        examples: [
+          { fr: 'Si nous partions plus tôt du bureau, nous éviterions les bouchons.', en: 'If we left the office earlier, we would avoid traffic jams.' },
+          { fr: 'Quand je suis arrivé à la gare, le train était déjà parti.', en: 'When I arrived at the station, the train had already left.' },
+          { fr: 'Si tu vérifies les chiffres maintenant, nous gagnerons du temps demain.', en: 'If you check the numbers now, we will save time tomorrow.' }
+        ],
+        trap: 'Règle d\'or absolue : « Les si n\'aiment pas les -rais » ! Après « si » hypothétique, n\'employez jamais le conditionnel : « Si nous partions » (imparfait), pas « Si nous partirions ».'
+      },
+      {
+        id: 'B1-5',
+        level: 'B1',
+        stage: 2,
+        topic: 'Temps',
+        title: 'Discours indirect & Questions rapportées',
+        subtitle: 'Concordance des temps au passé et transformation de « Est-ce que / Qu\'est-ce que »',
+        summary: 'Rapporter des paroles ou des questions au passé demande à la fois d\'adapter les mots interrogatifs et de décaler les temps verbaux.',
+        rules: [
+          '<strong>Concordance des temps (verbe introducteur au passé)</strong> : Présent &rarr; Imparfait ; Passé composé &rarr; Plus-que-parfait ; Futur simple &rarr; Conditionnel présent.',
+          '<strong>Question fermée (oui/non)</strong> : <em>Est-ce que... ?</em> devient <strong>si</strong> (<em>Il m\'a demandé si j\'étais disponible</em>).',
+          '<strong>Question sur une chose</strong> : <em>Qu\'est-ce qui... ?</em> &rarr; <strong>ce qui</strong> ; <em>Qu\'est-ce que... ?</em> &rarr; <strong>ce que</strong>.'
+        ],
+        table: {
+          headers: ['Discours direct', 'Discours indirect (au passé)'],
+          rows: [
+            ['« Je signerai vendredi. »', 'Il m\'a assuré qu\'il signerait vendredi.'],
+            ['« Est-ce que tu viens ? »', 'Elle m\'a demandé si je venais.'],
+            ['« Qu\'est-ce que tu fais ? »', 'Il a voulu savoir ce que je faisais.']
+          ]
+        },
+        examples: [
+          { fr: 'Hier, le directeur m\'a assuré qu\'il signerait le contrat avant vendredi.', en: 'Yesterday, the director assured me that he would sign the contract before Friday.' },
+          { fr: 'La cliente m\'a demandé si la commande avait déjà été expédiée.', en: 'The client asked me whether the order had already been shipped.' },
+          { fr: 'Je ne sais pas exactement ce qui s\'est passé pendant la réunion.', en: 'I do not know exactly what happened during the meeting.' }
+        ],
+        trap: 'Ne jamais écrire « Il m\'a demandé que je faisais » ou « qu\'est-ce que je faisais » ! Dans une interrogation indirecte, « qu\'est-ce que » devient toujours « ce que ».'
+      },
+      {
+        id: 'B2-1',
+        level: 'B2',
+        stage: 3,
+        topic: 'Temps',
+        title: 'Conditionnel passé & Regrets',
+        subtitle: 'Hypothèses irréelles du passé : Si + plus-que-parfait',
+        summary: 'Pour exprimer un regret, un reproche ou un scénario passé qui ne s\'est pas produit, le français associe le plus-que-parfait dans la clause en « si » et le conditionnel passé dans la principale.',
+        rules: [
+          '<strong>Formation</strong> : <em>avoir/être</em> au conditionnel présent (<em>j\'aurais, je serais</em>) + participe passé.',
+          '<strong>Structure complète</strong> : <em>Si + Plus-que-parfait &rarr; Conditionnel passé</em>.',
+          '<strong>Reproche / Regret seul</strong> : <em>Tu aurais dû me prévenir !</em> / <em>J\'aurais aimé visiter ce musée.</em>'
+        ],
+        table: {
+          headers: ['Condition (Si + PQP)', 'Conséquence (Conditionnel passé)'],
+          rows: [
+            ['Si vous aviez réservé plus tôt,', 'vous auriez obtenu un tarif préférentiel.'],
+            ['Si nous avions consulté les horaires,', 'nous aurions pris le train de huit heures.'],
+            ['S\'il était parti à l\'heure,', 'il ne serait pas arrivé en retard.']
+          ]
+        },
+        examples: [
+          { fr: 'Nous aurions pris le train de huit heures si nous avions consulté les horaires plus tôt.', en: 'We would have taken the 8 o\'clock train if we had checked the schedule earlier.' },
+          { fr: 'Si vous aviez réservé la chambre plus tôt, vous auriez obtenu un tarif préférentiel.', en: 'If you had booked the room earlier, you would have gotten a preferential rate.' },
+          { fr: 'Tu aurais dû sauvegarder le fichier avant de redémarrer l\'ordinateur.', en: 'You should have saved the file before restarting the computer.' }
+        ],
+        trap: 'N\'oubliez pas l\'auxiliaire « être » et l\'accord pour les verbes de mouvement/pronominaux : « Elle serait venue », « Nous nous serions inscrits ».'
+      },
+      {
+        id: 'B2-2',
+        level: 'B2',
+        stage: 3,
+        topic: 'Temps',
+        title: 'Voix passive & Faire causatif',
+        subtitle: 'Mettre l\'objet en valeur et déléguer une action (faire + infinitif)',
+        summary: 'La voix passive est très fréquente dans les rapports et la presse. Le « faire causatif » permet d\'indiquer qu\'on fait réaliser une action par quelqu\'un d\'autre.',
+        rules: [
+          '<strong>Voix passive</strong> : <em>être</em> conjugué au temps voulu + participe passé (accordé avec le sujet) + <em>par</em> (ou <em>de</em> pour les sentiments/états).',
+          '<strong>Faire causatif</strong> : <em>faire + infinitif</em> (<em>Je fais réparer ma voiture</em> = un mécanicien la répare).',
+          '<strong>Règle d\'invariabilité de « fait »</strong> : suivi d\'un infinitif, le participe passé <em>fait</em> est <strong>toujours invariable</strong> : <em>Nous l\'avons fait vérifier</em> (même si « l\' » est féminin ou pluriel).'
+        ],
+        table: {
+          headers: ['Construction', 'Exemple', 'Point d\'attention'],
+          rows: [
+            ['Passif au passé composé', 'Le rapport a été rédigé par l\'équipe.', 'Accord de « rédigé » avec « rapport ».'],
+            ['Faire causatif', 'Nous avons fait vérifier la chaudière.', 'Action réalisée par un professionnel.'],
+            ['Causatif + COD avant', 'La chaudière ? Nous l\'avons fait vérifier.', '« fait » reste invariable devant un infinitif !']
+          ]
+        },
+        examples: [
+          { fr: 'Le rapport annuel a été rédigé par l\'équipe financière la semaine dernière.', en: 'The annual report was written by the finance team last week.' },
+          { fr: 'Cette facture ? Nous l\'avons fait vérifier par le comptable hier.', en: 'That invoice? We had it checked by the accountant yesterday.' },
+          { fr: 'La mise à jour sera déployée vendredi soir sans interruption de service.', en: 'The update will be deployed Friday evening without service interruption.' }
+        ],
+        trap: 'Ne jamais accorder « fait » suivi d\'un infinitif : on écrit « Les contrats, je les ai fait signer » (et jamais « faits signer »).'
+      },
+      {
+        id: 'B2-3',
+        level: 'B2',
+        stage: 3,
+        topic: 'Subjonctif',
+        title: 'Subjonctif passé & Nuances Indicatif / Subjonctif',
+        subtitle: 'Antériorité au subjonctif (sans que, pourvu que) et verbes d\'opinion',
+        summary: 'Au niveau B2, le subjonctif passé exprime une action déjà accomplie par rapport au verbe principal, et les verbes d\'opinion basculent au subjonctif à la forme négative.',
+        rules: [
+          '<strong>Subjonctif passé</strong> : <em>avoir/être</em> au subjonctif présent (<em>ait, soit</em>) + participe passé. Exprime l\'antériorité : <em>sans que personne l\'ait aidé</em>.',
+          '<strong>Verbes d\'opinion (penser, croire, trouver)</strong> : <strong>Indicatif</strong> à l\'affirmatif (<em>Je pense qu\'il est prêt</em>), mais <strong>Subjonctif</strong> à la forme négative ou interrogative inversée (<em>Je ne pense pas qu\'il soit prêt</em>).',
+          '<strong>Espérer que</strong> : fait exception ! Il est suivi de l\'<strong>indicatif</strong> à l\'affirmatif (<em>J\'espère qu\'il viendra</em>).'
+        ],
+        table: {
+          headers: ['Forme', 'Mode utilisé', 'Exemple'],
+          rows: [
+            ['Penser / Croire (affirmatif)', 'Indicatif', 'Je crois qu\'elle a raison.'],
+            ['Ne pas penser / Ne pas croire', 'Subjonctif', 'Je ne crois pas qu\'elle ait raison.'],
+            ['Antériorité (sans que / pourvu que)', 'Subjonctif passé', 'Il a fini sans que le chef ait dû intervenir.']
+          ]
+        },
+        examples: [
+          { fr: 'Il a réussi à envoyer le dossier à temps sans que personne l\'ait aidé.', en: 'He managed to send the file on time without anyone having helped him.' },
+          { fr: 'Nous signerons le bail demain, pourvu que le propriétaire ait effectué les réparations.', en: 'We will sign the lease tomorrow, provided the landlord has completed the repairs.' },
+          { fr: 'Je ne pense pas que cette solution soit adaptée à notre budget.', en: 'I do not think this solution is suited to our budget.' }
+        ],
+        trap: 'Ne mettez pas le subjonctif après « j\'espère que » à l\'affirmatif ! Et après « sans que personne », on omet le « ne » car « sans que » porte déjà la négation : « sans que personne l\'ait aidé ».'
+      },
+      {
+        id: 'B2-4',
+        level: 'B2',
+        stage: 3,
+        topic: 'Vocabulaire',
+        title: 'Connecteurs logiques & Registre professionnel',
+        subtitle: 'Nuancer la cause, l\'opposition et la conséquence avec précision',
+        summary: 'Passer de B1 à B2 demande de remplacer les connecteurs basiques (parce que, mais, donc) par des articulateurs précis qui structurent un e-mail professionnel ou une argumentation.',
+        rules: [
+          '<strong>Cause (suivis d\'un nom)</strong> : <em>en raison de</em> (neutre/formel), <em>faute de</em> (par manque de), <em>grâce à</em> (positif), <em>à cause de</em> (négatif).',
+          '<strong>Opposition / Concession</strong> : <em>tandis que</em> (contraste simultané, + indicatif), <em>néanmoins / toutefois</em> (atténuation formelle = « cependant »), <em>malgré</em> (+ nom).',
+          '<strong>Conséquence</strong> : <em>par conséquent</em>, <em>c\'est pourquoi</em>, <em>de sorte que</em>.'
+        ],
+        table: {
+          headers: ['Connecteur', 'Suivi de...', 'Nuance / Équivalent'],
+          rows: [
+            ['en raison de / faute de', 'Nom (sans verbe)', 'because of / for lack of'],
+            ['tandis que', 'Phrase (indicatif)', 'whereas / while (contrast)'],
+            ['néanmoins / toutefois', 'Début ou milieu de phrase', 'nevertheless / however']
+          ]
+        },
+        examples: [
+          { fr: 'La permanence est avancée en raison d\'une coupure d\'électricité prévue à 16 h.', en: 'The hotline shift is moved earlier due to a power outage scheduled at 4 PM.' },
+          { fr: 'Le guichet ferme à 17 h ; vous pouvez toutefois retirer votre billet aux bornes.', en: 'The counter closes at 5 PM; however, you can still pick up your ticket at the kiosks.' },
+          { fr: 'Faute de budget suffisant, le projet a été reporté au trimestre suivant.', en: 'For lack of sufficient budget, the project was postponed to the next quarter.' }
+        ],
+        trap: 'Ne jamais écrire « malgré que » dans un contexte formel ! Utilisez « malgré + nom » (<em>malgré la pluie</em>) ou « bien que + subjonctif » (<em>bien qu\'il pleuve</em>).'
+      },
+      {
+        id: 'C1-1',
+        level: 'C1',
+        stage: 4,
+        topic: 'Temps',
+        title: 'Gérondif, Participe présent & Inversion stylistique',
+        subtitle: 'Alléger la syntaxe et maîtriser l\'écrit soutenu (C1)',
+        summary: 'Au niveau C1, la fluidité passe par la capacité à condenser des subordonnées grâce au participe présent et au gérondif, et à manier l\'inversion du sujet après certains adverbes.',
+        rules: [
+          '<strong>Gérondif (en + participe présent)</strong> : exprime la simultanéité, la manière ou la condition avec le <strong>même sujet</strong> (<em>En vérifiant les chiffres, il a repéré une erreur</em>).',
+          '<strong>Participe présent (invariable)</strong> : remplace une relative en <em>qui</em> ou exprime la cause à l\'écrit soutenu (<em>Étant donné la situation, nous reportons le vote</em>).',
+          '<strong>Inversion stylistique</strong> : après <em>aussi</em> (= c\'est pourquoi), <em>peut-être, sans doute, encore faut-il</em> en tête de phrase, on inverse le sujet et le verbe (<em>Aussi devons-nous agir vite</em>).'
+        ],
+        table: {
+          headers: ['Procédé C1', 'Exemple soutenu', 'Effet stylistique'],
+          rows: [
+            ['Gérondif (condition)', 'En réservant tôt, vous économiserez 20 %.', 'Remplace « Si vous réservez tôt ».'],
+            ['Participe présent (cause)', 'Ne disposant pas des données, il a différé sa réponse.', 'Remplace « Comme il ne disposait pas... ».'],
+            ['Inversion après « Aussi »', 'Aussi convient-il de revoir nos priorités.', '« Aussi » en tête = « C\'est pourquoi ».']
+          ]
+        },
+        examples: [
+          { fr: 'En analysant les retours clients, l\'équipe a identifié trois axes d\'amélioration.', en: 'By analyzing customer feedback, the team identified three areas for improvement.' },
+          { fr: 'Aussi devons-nous anticiper ces évolutions dès le prochain semestre.', en: 'Therefore, we must anticipate these changes starting next semester.' },
+          { fr: 'Les mesures visant à réduire les délais entreront en vigueur lundi.', en: 'The measures aimed at reducing delays will take effect on Monday.' }
+        ],
+        trap: 'Le gérondif exige le MÊME sujet dans les deux parties de la phrase. Évitez « En ouvrant la porte, le téléphone a sonné » (ce n\'est pas le téléphone qui a ouvert la porte !).'
+      }
+    ];
+
+    // =========================================================================
+    // 2. DIAGNOSTIC TEST (8 Curated A2-B2 Questions — Audited & Corrected)
+    // =========================================================================
+    const DIAGNOSTIC_QUESTIONS = [
+      {
+        id: 'diag-1',
+        category: 'Temps',
+        level: 'A2',
+        lessonId: 'A2-1',
+        question: '« Nous _______ depuis une heure quand la pluie a commencé à tomber fortement. »',
+        options: ['avons marché', 'marchions', 'marcherons', 'avions marché'],
+        correctIndex: 1,
+        explanation: 'Action en cours dans le passé introduite par « depuis » et interrompue par un événement soudain (a commencé) &rarr; Imparfait (marchions).'
+      },
+      {
+        id: 'diag-2',
+        category: 'Temps',
+        level: 'A2',
+        lessonId: 'A2-4',
+        question: '« Elles se sont _______ pendant plus d\'une heure après la conférence. »',
+        options: ['parlées', 'parlé', 'parlés', 'parler'],
+        correctIndex: 1,
+        explanation: 'On dit « parler À quelqu\'un » (COI). Le pronom réfléchi « se » étant COI, le participe passé « parlé » reste invariable.'
+      },
+      {
+        id: 'diag-3',
+        category: 'Pronoms',
+        level: 'B1',
+        lessonId: 'B1-1',
+        question: '« Voici les critères _______ nous devons tenir compte avant de valider le projet. »',
+        options: ['auxquels', 'que', 'dont', 'où'],
+        correctIndex: 2,
+        explanation: 'On dit « tenir compte DE quelque chose ». Le pronom relatif qui remplace « de + nom » est toujours « dont ».'
+      },
+      {
+        id: 'diag-4',
+        category: 'Pronoms',
+        level: 'B1',
+        lessonId: 'B1-1',
+        question: '« Voici les règles de sécurité _______ tous les employés doivent se conformer. »',
+        options: ['dont', 'auxquelles', 'lesquelles', 'desquelles'],
+        correctIndex: 1,
+        explanation: 'On dit « se conformer À quelque chose ». « Règles » étant féminin pluriel, « à + lesquelles » devient « auxquelles ».'
+      },
+      {
+        id: 'diag-5',
+        category: 'Subjonctif',
+        level: 'B1',
+        lessonId: 'B1-2',
+        question: '« Nous accepterons ce devis à condition que le prestataire _______ la livraison avant lundi. »',
+        options: ['garantit', 'garantirait', 'garantisse', 'garantira'],
+        correctIndex: 2,
+        explanation: '« À condition que » est toujours suivi du subjonctif (garantisse), jamais du conditionnel ni du futur.'
+      },
+      {
+        id: 'diag-6',
+        category: 'Subjonctif',
+        level: 'B2',
+        lessonId: 'B2-3',
+        question: '« Il a réussi à terminer le dossier à temps sans que personne _______ aidé. »',
+        options: ['l\'a', 'l\'ait', 'l\'avait', 'le soit'],
+        correctIndex: 1,
+        explanation: '« Sans que » déclenche le subjonctif. Comme l\'aide aurait eu lieu avant la fin du dossier, on utilise le subjonctif passé : « l\'ait aidé » (sans « ne » après « sans que personne »).'
+      },
+      {
+        id: 'diag-7',
+        category: 'Temps',
+        level: 'B2',
+        lessonId: 'B2-1',
+        question: '« Si vous aviez réservé la chambre plus tôt, vous _______ un tarif préférentiel. »',
+        options: ['obtiendriez', 'avez obtenu', 'auriez obtenu', 'obtiendrez'],
+        correctIndex: 2,
+        explanation: 'Hypothèse irréelle dans le passé : Si + Plus-que-parfait (aviez réservé) &rarr; Conditionnel passé (auriez obtenu).'
+      },
+      {
+        id: 'diag-8',
+        category: 'Connecteurs',
+        level: 'B2',
+        lessonId: 'B2-4',
+        question: '« _______ un manque de personnel, le guichet fermera exceptionnellement à 17 h aujourd\'hui. »',
+        options: ['Bien que', 'En raison d\'', 'Tandis qu\'', 'Afin d\''],
+        correctIndex: 1,
+        explanation: 'Devant un groupe nominal (« un manque de personnel ») pour exprimer la cause dans un registre professionnel, on utilise « En raison de ».'
+      }
+    ];
+
+    // =========================================================================
+    // 3. QUIZ BANK (36 Verified Questions across A2, B1, B2, C1 & Topics)
+    // =========================================================================
+    const QUIZ_BANK = [
+      // --- A2 ---
+      {
+        id: 'q1', level: 'A2', topic: 'Temps',
+        question: '« Hier soir, pendant que nous _______ la valise, notre vol a été reporté. »',
+        options: ['avons fermé', 'fermions', 'fermerons', 'fermâmes'],
+        correctIndex: 1,
+        explanation: 'Action en arrière-plan (« pendant que ») interrompue par un événement ponctuel &rarr; Imparfait (fermions).'
+      },
+      {
+        id: 'q2', level: 'A2', topic: 'Temps',
+        question: '« Nous _______ dans cet appartement pendant trois ans avant d\'acheter une maison. »',
+        options: ['habitions', 'avons habité', 'habiterions', 'habitons'],
+        correctIndex: 1,
+        explanation: 'Durée délimitée et achevée (« pendant trois ans ») &rarr; Passé composé (avons habité).'
+      },
+      {
+        id: 'q3', level: 'A2', topic: 'Pronoms',
+        question: '« Tu as déjà réfléchi à cette offre d\'emploi ? — Oui, j\'_______ ai longuement réfléchi ce matin. »',
+        options: ['en', 'y', 'la', 'lui'],
+        correctIndex: 1,
+        explanation: 'On dit « réfléchir À quelque chose ». Le pronom « y » remplace « à + chose/idée » (à cette offre).'
+      },
+      {
+        id: 'q4', level: 'A2', topic: 'Pronoms',
+        question: '« Tu as déjà imprimé des exemplaires du programme ? — Oui, j\'_______ ai imprimé une dizaine. »',
+        options: ['les', 'y', 'en', 'leur'],
+        correctIndex: 2,
+        explanation: 'Avec un partitif (« des exemplaires ») et une quantité (« une dizaine »), on utilise toujours le pronom « en ».'
+      },
+      {
+        id: 'q5', level: 'A2', topic: 'Temps',
+        question: '« _______-vous me dire à quelle heure part le dernier train pour Lille ? »',
+        options: ['Pouvez', 'Pourrez', 'Pourriez', 'Pouviez'],
+        correctIndex: 2,
+        explanation: 'Pour formuler une demande très polie, on utilise le conditionnel présent : « Pourriez-vous... ? ».'
+      },
+      {
+        id: 'q6', level: 'A2', topic: 'Vocabulaire',
+        question: '« Pensez à imprimer votre _______ d\'embarquement avant d\'arriver à l\'aéroport. »',
+        options: ['billet', 'carte', 'facture', 'notice'],
+        correctIndex: 1,
+        explanation: 'L\'expression consacrée pour « boarding pass » en français est « la carte d\'embarquement ».'
+      },
+      {
+        id: 'q7', level: 'A2', topic: 'Vocabulaire',
+        question: '« Comme la batterie de mon ordinateur était presque _______, j\'ai branché le chargeur. »',
+        options: ['fermée', 'déchargée', 'cassée', 'remboursée'],
+        correctIndex: 1,
+        explanation: 'Une batterie vide ou presque vide est « déchargée » (drained / low battery).'
+      },
+      {
+        id: 'q8', level: 'A2', topic: 'Vocabulaire',
+        question: '« Comme la salle de conférence était trop _______, nous avons changé de pièce. »',
+        options: ['étroite', 'lourde', 'épaisse', 'lente'],
+        correctIndex: 0,
+        explanation: '« Étroite » signifie « narrow / cramped », adapté pour un espace trop petit.'
+      },
+      {
+        id: 'q33', level: 'A2', topic: 'Temps',
+        question: '« Mes deux amies se sont _______ hier soir pour organiser le voyage. »',
+        options: ['téléphonées', 'téléphoné', 'téléphonés', 'téléphoner'],
+        correctIndex: 1,
+        explanation: 'On dit « téléphoner À quelqu\'un » (COI) &rarr; le participe passé reste invariable : « se sont téléphoné ».'
+      },
+      {
+        id: 'q34', level: 'A2', topic: 'Temps',
+        question: '« Elle s\'est _______ les mains avant de préparer le dîner. »',
+        options: ['lavée', 'lavé', 'lavées', 'laver'],
+        correctIndex: 1,
+        explanation: 'Le COD (« les mains ») est placé APRÈS le verbe, donc le participe passé « lavé » ne s\'accorde pas.'
+      },
+      // --- B1 ---
+      {
+        id: 'q9', level: 'B1', topic: 'Pronoms',
+        question: '« Voici le séminaire _______ je me suis inscrit la semaine dernière. »',
+        options: ['dont', 'auquel', 'que', 'duquel'],
+        correctIndex: 1,
+        explanation: 'On dit « s\'inscrire À un séminaire » (masculin singulier) &rarr; « auquel ».'
+      },
+      {
+        id: 'q10', level: 'B1', topic: 'Pronoms',
+        question: '« Voici le programme de formation _______ tous les nouveaux salariés doivent s\'intéresser. »',
+        options: ['dont', 'auquel', 'que', 'où'],
+        correctIndex: 1,
+        explanation: 'On dit « s\'intéresser À quelque chose » &rarr; « auquel » (et non « dont »).'
+      },
+      {
+        id: 'q11', level: 'B1', topic: 'Pronoms',
+        question: '« J\'ai enfin trouvé _______ j\'avais besoin pour réparer l\'étagère. »',
+        options: ['ce que', 'ce qui', 'ce dont', 'ce à quoi'],
+        correctIndex: 2,
+        explanation: 'On dit « avoir besoin DE quelque chose ». Sans antécédent précis, « de » appelle « ce dont ».'
+      },
+      {
+        id: 'q12', level: 'B1', topic: 'Pronoms',
+        question: '« Tu as montré les photos à Sophie ? — Oui, je _______ ai montrées hier soir. »',
+        options: ['lui les', 'les lui', 'les leur', 'leur les'],
+        correctIndex: 1,
+        explanation: 'À la 3e personne, le COD (les) précède toujours le COI (lui) : « je les lui ai montrées ».'
+      },
+      {
+        id: 'q13', level: 'B1', topic: 'Pronoms',
+        question: '« Je peux envoyer ce dossier à Marc ? — Non merci, ne _______ envoie pas aujourd\'hui. »',
+        options: ['lui le', 'le lui', 'en lui', 'le-lui'],
+        correctIndex: 1,
+        explanation: 'À l\'impératif négatif, les pronoms se placent devant le verbe, dans l\'ordre COD + COI : « ne le lui envoie pas ».'
+      },
+      {
+        id: 'q14', level: 'B1', topic: 'Subjonctif',
+        question: '« Je vous laisserai une copie du rapport afin que vous _______ le lire avant demain. »',
+        options: ['pouvez', 'pourrez', 'puissiez', 'pourriez'],
+        correctIndex: 2,
+        explanation: '« Afin que » (in order that) est toujours suivi du subjonctif : « que vous puissiez ».'
+      },
+      {
+        id: 'q15', level: 'B1', topic: 'Subjonctif',
+        question: '« Envoyez-moi vos disponibilités aujourd\'hui, avant que le planning _______ validé. »',
+        options: ['est', 'sera', 'soit', 'serait'],
+        correctIndex: 2,
+        explanation: '« Avant que » déclenche obligatoirement le subjonctif : « soit ».'
+      },
+      {
+        id: 'q16', level: 'B1', topic: 'Subjonctif',
+        question: '« Nous organiserons le pique-nique dans le parc demain, pourvu qu\'il _______ beau. »',
+        options: ['fait', 'fera', 'fasse', 'ferait'],
+        correctIndex: 2,
+        explanation: '« Pourvu que » (provided that / let\'s hope) exige le subjonctif : « qu\'il fasse ».'
+      },
+      {
+        id: 'q17', level: 'B1', topic: 'Subjonctif',
+        question: '« Il vaut mieux que tu _______ une ordonnance avant d\'aller à la pharmacie. »',
+        options: ['as', 'aies', 'auras', 'avais'],
+        correctIndex: 1,
+        explanation: '« Il vaut mieux que » exprime un conseil/jugement et demande le subjonctif : « que tu aies ».'
+      },
+      {
+        id: 'q18', level: 'B1', topic: 'Temps',
+        question: '« Si nous _______ plus tôt du bureau, nous éviterions les bouchons. »',
+        options: ['partons', 'partirions', 'partions', 'sommes partis'],
+        correctIndex: 2,
+        explanation: 'Hypothèse présente : Si + Imparfait (partions) &rarr; Conditionnel présent (éviterions).'
+      },
+      {
+        id: 'q19', level: 'B1', topic: 'Temps',
+        question: '« Hier, le directeur m\'a assuré qu\'il _______ le contrat avant vendredi. »',
+        options: ['signera', 'signerait', 'signe', 'a signé'],
+        correctIndex: 1,
+        explanation: 'Au discours indirect introduit par un verbe au passé (a assuré), le futur simple devient conditionnel présent (signerait).'
+      },
+      {
+        id: 'q35', level: 'B1', topic: 'Temps',
+        question: '« La cliente m\'a demandé _______ nous avions déjà expédié sa commande. »',
+        options: ['que', 'si', 'est-ce que', 'ce que'],
+        correctIndex: 1,
+        explanation: 'Pour rapporter une question fermée (oui/non) au discours indirect, on utilise « si ».'
+      },
+      {
+        id: 'q36', level: 'B1', topic: 'Temps',
+        question: '« Je me demande _______ s\'est passé pendant la réunion de ce matin. »',
+        options: ['qu\'est-ce qui', 'ce que', 'ce qui', 'si'],
+        correctIndex: 2,
+        explanation: 'Au discours indirect, « Qu\'est-ce qui » (sujet) devient « ce qui ».'
+      },
+      {
+        id: 'q20', level: 'B1', topic: 'Vocabulaire',
+        question: '« Avant de signer le bail, le locataire a demandé un inventaire de l\'état des _______. »',
+        options: ['chambres', 'lieux', 'frais', 'charges'],
+        correctIndex: 1,
+        explanation: '« L\'état des lieux » est l\'inspection officielle d\'un logement à l\'entrée ou à la sortie d\'une location.'
+      },
+      {
+        id: 'q21', level: 'B1', topic: 'Vocabulaire',
+        question: '« Le service client nous a accordé une _______ sur la facture suite au léger défaut. »',
+        options: ['remise', 'caution', 'amende', 'reprise'],
+        correctIndex: 0,
+        explanation: 'Une « remise » (discount / reduction) est une baisse de prix accordée sur une facture.'
+      },
+      // --- B2 ---
+      {
+        id: 'q22', level: 'B2', topic: 'Temps',
+        question: '« Le rapport annuel _______ par l\'équipe financière la semaine dernière. »',
+        options: ['a rédigé', 'a été rédigé', 'était rédigé', 'est rédigé'],
+        correctIndex: 1,
+        explanation: 'Voix passive au passé composé (action achevée la semaine dernière) : « a été rédigé ».'
+      },
+      {
+        id: 'q23', level: 'B2', topic: 'Temps',
+        question: '« Cette chaudière ? Nous l\'avons _______ vérifier par un technicien hier. »',
+        options: ['faite', 'fait', 'faits', 'faites'],
+        correctIndex: 1,
+        explanation: 'Dans la construction causative « faire + infinitif », le participe passé « fait » est toujours invariable.'
+      },
+      {
+        id: 'q24', level: 'B2', topic: 'Subjonctif',
+        question: '« Nous signerons le bail demain, pourvu que le propriétaire _______ les réparations. »',
+        options: ['a effectué', 'effectuera', 'ait effectué', 'aurait effectué'],
+        correctIndex: 2,
+        explanation: '« Pourvu que » demande le subjonctif ; l\'action étant antérieure à la signature, on utilise le subjonctif passé (ait effectué).'
+      },
+      {
+        id: 'q25', level: 'B2', topic: 'Subjonctif',
+        question: '« J\'ai sauvegardé le document sur le cloud de peur qu\'il ne _______ effacé par erreur. »',
+        options: ['est', 'sera', 'soit', 'serait'],
+        correctIndex: 2,
+        explanation: '« De peur que » (for fear that) est toujours suivi du subjonctif : « soit ».'
+      },
+      {
+        id: 'q26', level: 'B2', topic: 'Subjonctif',
+        question: '« Je ne pense pas que cette proposition _______ réaliste à court terme. »',
+        options: ['est', 'soit', 'sera', 'était'],
+        correctIndex: 1,
+        explanation: '« Penser que » à la forme négative exprime le doute et déclenche le subjonctif (soit).'
+      },
+      {
+        id: 'q27', level: 'B2', topic: 'Pronoms',
+        question: '« Voici les contraintes budgétaires _______ nous devons faire face ce trimestre. »',
+        options: ['dont', 'auxquelles', 'desquelles', 'par lesquelles'],
+        correctIndex: 1,
+        explanation: 'On dit « faire face À quelque chose ». « Contraintes » étant féminin pluriel &rarr; « auxquelles ».'
+      },
+      {
+        id: 'q28', level: 'B2', topic: 'Vocabulaire',
+        question: '« _______ de preuves concrètes, l\'enquête a dû être suspendue. »',
+        options: ['Grâce', 'Faute', 'Malgré', 'Néanmoins'],
+        correctIndex: 1,
+        explanation: '« Faute de + nom » signifie « par manque de » (for lack of).'
+      },
+      // --- C1 ---
+      {
+        id: 'q29', level: 'C1', topic: 'Temps',
+        question: '« Le délai est extrêmement court ; aussi _______-nous réorganiser nos priorités dès ce matin. »',
+        options: ['devons', 'devoir', 'devions', 'devrions'],
+        correctIndex: 0,
+        explanation: '« Aussi » en tête de proposition (= c\'est pourquoi) entraîne l\'inversion stylistique du sujet au présent : « aussi devons-nous ».'
+      },
+      {
+        id: 'q30', level: 'C1', topic: 'Temps',
+        question: '« _______ les retours des utilisateurs, l\'équipe a pu corriger le bug en une heure. »',
+        options: ['En analysant', 'Analysé', 'Pour analyser', 'Ayant été analysé'],
+        correctIndex: 0,
+        explanation: 'Le gérondif (« En analysant ») exprime le moyen/la manière avec le même sujet (« l\'équipe »).'
+      },
+      {
+        id: 'q31', level: 'C1', topic: 'Vocabulaire',
+        question: '« Le projet présente quelques risques financiers ; _______, son potentiel à long terme reste remarquable. »',
+        options: ['par conséquent', 'néanmoins', 'faute de quoi', 'en raison de'],
+        correctIndex: 1,
+        explanation: '« Néanmoins » (nevertheless) introduit une concession soutenue qui nuance la première proposition.'
+      },
+      {
+        id: 'q32', level: 'C1', topic: 'Subjonctif',
+        question: '« Quoi qu\'il _______, nous maintiendrons notre engagement envers nos partenaires. »',
+        options: ['arrive', 'arrivera', 'est arrivé', 'arriverait'],
+        correctIndex: 0,
+        explanation: '« Quoi que » (whatever) est toujours suivi du subjonctif : « Quoi qu\'il arrive ».'
+      }
+    ];
+
+    // =========================================================================
+    // 4. CLOZE & DICTATION BANK (16 Active-Recall Typing Exercises)
+    // =========================================================================
+    const CLOZE_BANK = [
+      {
+        id: 'cl1', level: 'A2', topic: 'Temps',
+        cloze: 'Elle _______ (travailler) dans cette agence pendant trois ans avant de partir.',
+        answer: 'a travaillé',
+        fullSentence: 'Elle a travaillé dans cette agence pendant trois ans avant de partir.',
+        hint: 'Durée délimitée (pendant trois ans) &rarr; Passé composé.'
+      },
+      {
+        id: 'cl2', level: 'A2', topic: 'Temps',
+        cloze: 'Elles se sont _______ (parler) pendant une heure après la réunion.',
+        answer: 'parlé',
+        fullSentence: 'Elles se sont parlé pendant une heure après la réunion.',
+        hint: 'Parler À quelqu\'un (COI) &rarr; participe passé invariable.'
+      },
+      {
+        id: 'cl3', level: 'A2', topic: 'Pronoms',
+        cloze: 'Tu as réfléchi à cette offre ? — Oui, j\'_______ (y + avoir) réfléchi ce matin.',
+        answer: 'y ai',
+        fullSentence: 'Tu as réfléchi à cette offre ? — Oui, j\'y ai réfléchi ce matin.',
+        hint: 'Réfléchir À une chose &rarr; pronom « y » devant l\'auxiliaire.'
+      },
+      {
+        id: 'cl4', level: 'A2', topic: 'Temps',
+        cloze: '_______-vous (pouvoir, politesse) me confirmer l\'heure du rendez-vous ?',
+        answer: 'Pourriez',
+        fullSentence: 'Pourriez-vous me confirmer l\'heure du rendez-vous ?',
+        hint: 'Demande polie &rarr; Conditionnel présent de « pouvoir » (vous).'
+      },
+      {
+        id: 'cl5', level: 'B1', topic: 'Pronoms',
+        cloze: 'Voici les règles _______ (à + lesquelles) tous les employés doivent se conformer.',
+        answer: 'auxquelles',
+        fullSentence: 'Voici les règles auxquelles tous les employés doivent se conformer.',
+        hint: 'Se conformer À + règles (fém. pluriel) &rarr; auxquelles.'
+      },
+      {
+        id: 'cl6', level: 'B1', topic: 'Pronoms',
+        cloze: 'J\'ai enfin trouvé _______ (what + de) j\'avais besoin pour réparer la lampe.',
+        answer: 'ce dont',
+        fullSentence: 'J\'ai enfin trouvé ce dont j\'avais besoin pour réparer la lampe.',
+        hint: 'Avoir besoin DE + sans antécédent &rarr; ce dont.'
+      },
+      {
+        id: 'cl7', level: 'B1', topic: 'Subjonctif',
+        cloze: 'Je vous laisse le rapport afin que vous _______ (pouvoir) le lire ce soir.',
+        answer: 'puissiez',
+        fullSentence: 'Je vous laisse le rapport afin que vous puissiez le lire ce soir.',
+        hint: '« Afin que » + subjonctif présent de « pouvoir » (vous).'
+      },
+      {
+        id: 'cl8', level: 'B1', topic: 'Subjonctif',
+        cloze: 'Nous accepterons ce devis à condition qu\'il _______ (garantir) le délai.',
+        answer: 'garantisse',
+        fullSentence: 'Nous accepterons ce devis à condition qu\'il garantisse le délai.',
+        hint: '« À condition que » + subjonctif présent (verbe en -ir régulier comme finir).'
+      },
+      {
+        id: 'cl9', level: 'B1', topic: 'Subjonctif',
+        cloze: 'Il vaut mieux que tu _______ (avoir) une ordonnance pour ce médicament.',
+        answer: 'aies',
+        fullSentence: 'Il vaut mieux que tu aies une ordonnance pour ce médicament.',
+        hint: '« Il vaut mieux que » + subjonctif présent d\'« avoir » (tu).'
+      },
+      {
+        id: 'cl10', level: 'B1', topic: 'Pronoms',
+        cloze: 'Non merci, ne _______ (le + lui) envoie pas aujourd\'hui !',
+        answer: 'le lui',
+        fullSentence: 'Non merci, ne le lui envoie pas aujourd\'hui !',
+        hint: 'Impératif négatif : COD avant COI, devant le verbe.'
+      },
+      {
+        id: 'cl11', level: 'B1', topic: 'Temps',
+        cloze: 'Hier, le directeur m\'a assuré qu\'il _______ (signer) le contrat vendredi.',
+        answer: 'signerait',
+        fullSentence: 'Hier, le directeur m\'a assuré qu\'il signerait le contrat vendredi.',
+        hint: 'Discours indirect au passé : futur simple &rarr; conditionnel présent.'
+      },
+      {
+        id: 'cl12', level: 'B2', topic: 'Temps',
+        cloze: 'Cette facture ? Nous l\'avons _______ (faire) vérifier par le comptable.',
+        answer: 'fait',
+        fullSentence: 'Cette facture ? Nous l\'avons fait vérifier par le comptable.',
+        hint: 'Faire causatif + infinitif &rarr; « fait » est toujours invariable.'
+      },
+      {
+        id: 'cl13', level: 'B2', topic: 'Temps',
+        cloze: 'Si vous aviez réservé plus tôt, vous _______ (obtenir) un meilleur tarif.',
+        answer: 'auriez obtenu',
+        fullSentence: 'Si vous aviez réservé plus tôt, vous auriez obtenu un meilleur tarif.',
+        hint: 'Si + plus-que-parfait &rarr; Conditionnel passé.'
+      },
+      {
+        id: 'cl14', level: 'B2', topic: 'Subjonctif',
+        cloze: 'Je ne pense pas que cette solution _______ (être) adaptée à notre budget.',
+        answer: 'soit',
+        fullSentence: 'Je ne pense pas que cette solution soit adaptée à notre budget.',
+        hint: '« Ne pas penser que » &rarr; Subjonctif présent d\'« être ».'
+      },
+      {
+        id: 'cl15', level: 'B2', topic: 'Vocabulaire',
+        cloze: '_______ de budget suffisant, le projet a été reporté au trimestre suivant.',
+        answer: 'Faute',
+        fullSentence: 'Faute de budget suffisant, le projet a été reporté au trimestre suivant.',
+        hint: 'Expression formelle signifiant « par manque de » (+ nom).'
+      },
+      {
+        id: 'cl16', level: 'C1', topic: 'Temps',
+        cloze: 'Le délai est très court ; aussi _______-nous (devoir) agir dès aujourd\'hui.',
+        answer: 'devons',
+        fullSentence: 'Le délai est très court ; aussi devons-nous agir dès aujourd\'hui.',
+        hint: '« Aussi » en tête de proposition (= c\'est pourquoi) + inversion au présent.'
+      }
+    ];
+
+    // =========================================================================
+    // 5. SENTENCE BUILDER (10 Interactive Syntax Exercises)
+    // =========================================================================
+    const SENTENCE_BUILDERS = [
+      {
+        id: 'sb1', level: 'B1',
+        prompt: 'Traduisez / construisez : "Yes, I showed them to her last night."',
+        tokens: ['Oui,', 'je', 'les', 'lui', 'ai', 'montrées', 'hier', 'soir.'],
+        hint: 'Ordre des pronoms : COD (les) avant COI (lui), juste avant l\'auxiliaire.'
+      },
+      {
+        id: 'sb2', level: 'B1',
+        prompt: 'Impératif négatif : "Don\'t send it to him today."',
+        tokens: ['Ne', 'le', 'lui', 'envoie', 'pas', 'aujourd\'hui.'],
+        hint: 'À l\'impératif négatif, les pronoms restent devant le verbe (ne + COD + COI + verbe + pas).'
+      },
+      {
+        id: 'sb3', level: 'B1',
+        prompt: 'Relatif avec « de » : "I found what I needed."',
+        tokens: ['J\'ai', 'trouvé', 'ce', 'dont', 'j\'avais', 'besoin.'],
+        hint: '« Avoir besoin de » &rarr; « ce dont ».'
+      },
+      {
+        id: 'sb4', level: 'B1',
+        prompt: 'Relatif avec « à » : "Here are the rules we must comply with."',
+        tokens: ['Voici', 'les', 'règles', 'auxquelles', 'nous', 'devons', 'nous', 'conformer.'],
+        hint: '« Se conformer à » + règles (fém. pl.) &rarr; « auxquelles ».'
+      },
+      {
+        id: 'sb5', level: 'B1',
+        prompt: 'Subjonctif : "Before the schedule is validated."',
+        tokens: ['Avant', 'que', 'le', 'planning', 'ne', 'soit', 'validé.'],
+        hint: '« Avant que » + ne explétif + subjonctif (soit).'
+      },
+      {
+        id: 'sb6', level: 'B1',
+        prompt: 'Hypothèse : "If we left earlier, we would avoid traffic."',
+        tokens: ['Si', 'nous', 'partions', 'plus', 'tôt,', 'nous', 'éviterions', 'les', 'bouchons.'],
+        hint: 'Si + imparfait (partions) &rarr; conditionnel présent (éviterions).'
+      },
+      {
+        id: 'sb7', level: 'B2',
+        prompt: 'Faire causatif : "We had it (fem.) checked yesterday."',
+        tokens: ['Nous', 'l\'avons', 'fait', 'vérifier', 'hier.'],
+        hint: '« Fait » reste invariable devant un infinitif.'
+      },
+      {
+        id: 'sb8', level: 'B2',
+        prompt: 'Subjonctif passé : "Without anyone having helped him."',
+        tokens: ['Sans', 'que', 'personne', 'l\'ait', 'aidé.'],
+        hint: '« Sans que personne » + subjonctif passé (l\'ait aidé), sans « ne ».'
+      },
+      {
+        id: 'sb9', level: 'B2',
+        prompt: 'Conditionnel passé : "You would have gotten a better rate."',
+        tokens: ['Vous', 'auriez', 'obtenu', 'un', 'meilleur', 'tarif.'],
+        hint: 'Conditionnel présent d\'avoir (auriez) + participe passé (obtenu).'
+      },
+      {
+        id: 'sb10', level: 'C1',
+        prompt: 'Inversion stylistique : "Therefore, we must act quickly."',
+        tokens: ['Aussi', 'devons-nous', 'agir', 'rapidement.'],
+        hint: '« Aussi » en tête de phrase entraîne l\'inversion « devons-nous ».'
+      }
+    ];
+
+    // =========================================================================
+    // 6. READING COMPREHENSION (4 Graded Texts x 2 Questions = 8 Questions)
+    // =========================================================================
+    const READING_TEXTS = [
+      {
+        id: 'read-a2',
+        level: 'A2',
+        title: 'Avis aux voyageurs — Gare de Lyon',
+        context: 'Annonce pratique (Transport)',
+        paragraphs: [
+          'En raison de travaux de maintenance sur la ligne B, le <span class="vocab-term" data-def="ticket counter / desk">guichet</span> fermera exceptionnellement à 17 h aujourd\'hui au lieu de 19 h.',
+          'Les voyageurs peuvent <span class="vocab-term" data-def="however / still">toutefois</span> acheter ou retirer leur <span class="vocab-term" data-def="ticket / transport pass">titre de transport</span> aux bornes automatiques jusqu\'à 21 h. Merci de votre compréhension.'
+        ],
+        questions: [
+          {
+            id: 'read-a2-q1',
+            q: '1. Quelle information est exacte selon cet avis ?',
+            options: [
+              'Il est impossible d\'acheter un billet après 17 h.',
+              'Les bornes automatiques restent accessibles après la fermeture du guichet.',
+              'Tous les trains de la ligne B sont annulés aujourd\'hui.'
+            ],
+            correctIndex: 1,
+            explanation: 'Le guichet ferme à 17 h, mais les bornes automatiques fonctionnent jusqu\'à 21 h.'
+          },
+          {
+            id: 'read-a2-q2',
+            q: '2. Pourquoi le guichet ferme-t-il plus tôt aujourd\'hui ?',
+            options: [
+              'À cause d\'un manque de billets.',
+              'En raison de travaux de maintenance sur la ligne B.',
+              'Parce que c\'est un jour férié.'
+            ],
+            correctIndex: 1,
+            explanation: 'La première phrase précise « En raison de travaux de maintenance sur la ligne B ».'
+          }
+        ]
+      },
+      {
+        id: 'read-b1',
+        level: 'B1',
+        title: 'E-mail professionnel — Réorganisation de la réunion',
+        context: 'Communication interne (Travail)',
+        paragraphs: [
+          'Bonjour Camille, la réunion de bilan prévue demain à 11 h est <span class="vocab-term" data-def="moved earlier / brought forward">avancée</span> à 9 h 30, car le directeur doit partir en <span class="vocab-term" data-def="business trip">déplacement</span> à midi.',
+          'Elle aura toujours lieu dans la salle C. Merci de m\'envoyer les chiffres du trimestre ce soir afin que je <span class="vocab-term" data-def="subjunctive of pouvoir (may / can)">puisse</span> préparer la présentation avant l\'arrivée de l\'équipe.'
+        ],
+        questions: [
+          {
+            id: 'read-b1-q1',
+            q: '1. Qu\'est-ce qui change pour la réunion de demain ?',
+            options: [
+              'Elle est annulée et reportée à la semaine prochaine.',
+              'Elle commence plus tôt, mais le lieu reste identique.',
+              'Elle se déroulera en ligne à 11 h.'
+            ],
+            correctIndex: 1,
+            explanation: 'La réunion est avancée de 11 h à 9 h 30, et « aura toujours lieu dans la salle C ».'
+          },
+          {
+            id: 'read-b1-q2',
+            q: '2. Que demande l\'expéditeur à Camille ?',
+            options: [
+              'De réserver une nouvelle salle.',
+              'De transmettre les chiffres trimestriels dès ce soir.',
+              'D\'accompagner le directeur en déplacement.'
+            ],
+            correctIndex: 1,
+            explanation: '« Merci de m\'envoyer les chiffres du trimestre ce soir afin que je puisse préparer la présentation. »'
+          }
+        ]
+      },
+      {
+        id: 'read-b2',
+        level: 'B2',
+        title: 'Le télétravail hybride face aux défis managériaux',
+        context: 'Extrait d\'article de presse (Société)',
+        paragraphs: [
+          'Bien que le télétravail hybride <span class="vocab-term" data-def="subjunctive of permettre (allows)">permette</span> aux salariés de réduire leur temps de trajet, certaines entreprises constatent un affaiblissement de la <span class="vocab-term" data-def="team cohesion">cohésion d\'équipe</span>.',
+          'Faute de moments d\'échanges informels, l\'intégration des nouveaux arrivants s\'avère plus délicate. <span class="vocab-term" data-def="Nevertheless / However">Néanmoins</span>, les études montrent qu\'un retour obligatoire à cinq jours au bureau provoquerait une vague de démissions.'
+        ],
+        questions: [
+          {
+            id: 'read-b2-q1',
+            q: '1. Quelle est la nuance principale exprimée par l\'auteur ?',
+            options: [
+              'Le télétravail doit être supprimé au plus vite pour sauver les entreprises.',
+              'Malgré des difficultés d\'intégration, imposer un retour total au bureau serait risqué.',
+              'Les nouveaux salariés préfèrent travailler exclusivement à distance.'
+            ],
+            correctIndex: 1,
+            explanation: 'L\'auteur souligne les limites du télétravail (cohésion, intégration), mais nuance avec « Néanmoins » : un retour forcé à 5 jours entraînerait des démissions.'
+          },
+          {
+            id: 'read-b2-q2',
+            q: '2. Selon le texte, pourquoi l\'intégration des nouveaux salariés est-elle plus difficile ?',
+            options: [
+              'Parce qu\'ils manquent de moments d\'échanges informels.',
+              'Parce que les outils informatiques sont trop complexes.',
+              'Parce que leur temps de trajet a augmenté.'
+            ],
+            correctIndex: 0,
+            explanation: '« Faute de moments d\'échanges informels, l\'intégration des nouveaux arrivants s\'avère plus délicate. »'
+          }
+        ]
+      },
+      {
+        id: 'read-c1',
+        level: 'C1',
+        title: 'Transition urbaine et sobriété énergétique',
+        context: 'Tribune d\'opinion (Registre soutenu)',
+        paragraphs: [
+          'En <span class="vocab-term" data-def="gerund: by rethinking / while rethinking">repensant</span> l\'aménagement des centres-villes, les municipalités cherchent à concilier attractivité économique et qualité de l\'air. <span class="vocab-term" data-def="Therefore (triggers subject-verb inversion)">Aussi convient-il</span> d\'accompagner chaque restriction de circulation d\'une offre de transports collectifs fiable.',
+          'À défaut d\'une telle cohérence, les mesures écologiques risquent d\'être perçues comme purement <span class="vocab-term" data-def="punitive / restrictive">coercitives</span>, fragilisant l\'adhésion citoyenne sur le long terme.'
+        ],
+        questions: [
+          {
+            id: 'read-c1-q1',
+            q: '1. Selon ce texte, quelle condition est indispensable à la réussite des mesures écologiques ?',
+            options: [
+              'Interdire immédiatement tous les commerces en centre-ville.',
+              'Coupler les restrictions routières avec des transports en commun fiables.',
+              'Supprimer toute forme de concertation citoyenne.'
+            ],
+            correctIndex: 1,
+            explanation: '« Aussi convient-il d\'accompagner chaque restriction de circulation d\'une offre de transports collectifs fiable. »'
+          },
+          {
+            id: 'read-c1-q2',
+            q: '2. Quel risque est évoqué si cette cohérence fait défaut ?',
+            options: [
+              'Une baisse immédiate du prix de l\'immobilier.',
+              'Un rejet citoyen face à des mesures jugées uniquement punitives.',
+              'Une saturation des lignes ferroviaires internationales.'
+            ],
+            correctIndex: 1,
+            explanation: 'Les mesures « risquent d\'être perçues comme purement coercitives, fragilisant l\'adhésion citoyenne ».'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 7. SRS FLASHCARDS (32 Cards with Clean ttsText for Natural Audio)
+    // =========================================================================
+    const FLASHCARDS = [
+      // Deck 1: Verbes à prépositions (à vs de)
+      { id: 'fc1', deck: 'Verbes à prépositions (à vs de)', front: 'tenir compte DE', ttsText: 'tenir compte de', back: 'to take into account (use DONT)', example: 'Les critères dont nous tenons compte.' },
+      { id: 'fc2', deck: 'Verbes à prépositions (à vs de)', front: 's\'intéresser À', ttsText: 's\'intéresser à', back: 'to be interested in (use AUQUEL)', example: 'Le programme auquel il s\'intéresse.' },
+      { id: 'fc3', deck: 'Verbes à prépositions (à vs de)', front: 'faire face À', ttsText: 'faire face à', back: 'to face / cope with (use AUQUEL)', example: 'Les défis auxquels nous faisons face.' },
+      { id: 'fc4', deck: 'Verbes à prépositions (à vs de)', front: 'se conformer À', ttsText: 'se conformer à', back: 'to comply with (use AUQUEL)', example: 'Les règles auxquelles nous nous conformons.' },
+      { id: 'fc5', deck: 'Verbes à prépositions (à vs de)', front: 'avoir besoin DE', ttsText: 'avoir besoin de', back: 'to need (use DONT / CE DONT)', example: 'J\'ai trouvé ce dont j\'avais besoin.' },
+      { id: 'fc6', deck: 'Verbes à prépositions (à vs de)', front: 's\'inscrire À', ttsText: 's\'inscrire à', back: 'to register / sign up for (use AUQUEL)', example: 'Le séminaire auquel je me suis inscrit.' },
+      { id: 'fc7', deck: 'Verbes à prépositions (à vs de)', front: 's\'occuper DE', ttsText: 's\'occuper de', back: 'to take care of (use EN / DONT)', example: 'Ce dossier ? Je m\'en occupe ce matin.' },
+      { id: 'fc8', deck: 'Verbes à prépositions (à vs de)', front: 'réfléchir À', ttsText: 'réfléchir à', back: 'to think about / reflect on (use Y / AUQUEL)', example: 'J\'y ai longuement réfléchi ce matin.' },
+      // Deck 2: Déclencheurs du subjonctif
+      { id: 'fc9', deck: 'Déclencheurs du subjonctif', front: 'à condition que + SUBJ', ttsText: 'à condition que', back: 'provided that (never conditional!)', example: 'J\'accepte à condition qu\'il garantisse le délai.' },
+      { id: 'fc10', deck: 'Déclencheurs du subjonctif', front: 'à moins que (+ ne) + SUBJ', ttsText: 'à moins que', back: 'unless', example: 'Nous partirons, à moins qu\'il n\'y ait une grève.' },
+      { id: 'fc11', deck: 'Déclencheurs du subjonctif', front: 'pourvu que + SUBJ', ttsText: 'pourvu que', back: 'provided that / let\'s hope', example: 'Pourvu qu\'il fasse beau demain !' },
+      { id: 'fc12', deck: 'Déclencheurs du subjonctif', front: 'avant que (+ ne) + SUBJ', ttsText: 'avant que', back: 'before', example: 'Envoyez-le avant que le planning soit validé.' },
+      { id: 'fc13', deck: 'Déclencheurs du subjonctif', front: 'afin que / pour que + SUBJ', ttsText: 'afin que, pour que', back: 'so that / in order that', example: 'Je vous l\'envoie afin que vous puissiez le lire.' },
+      { id: 'fc14', deck: 'Déclencheurs du subjonctif', front: 'bien que + SUBJ', ttsText: 'bien que', back: 'although / even though', example: 'Bien qu\'il soit tard, nous continuons.' },
+      { id: 'fc15', deck: 'Déclencheurs du subjonctif', front: 'de peur que (+ ne) + SUBJ', ttsText: 'de peur que', back: 'for fear that', example: 'Je sauvegarde de peur qu\'il ne soit effacé.' },
+      { id: 'fc16', deck: 'Déclencheurs du subjonctif', front: 'sans que + SUBJ', ttsText: 'sans que', back: 'without (someone doing)', example: 'Il a fini sans que personne l\'ait aidé.' },
+      // Deck 3: Vocabulaire pro & quotidien (A2–B1)
+      { id: 'fc17', deck: 'Vocabulaire pro & quotidien (A2–B1)', front: 'un état des lieux', ttsText: 'un état des lieux', back: 'property inspection / inventory (rental)', example: 'Nous ferons l\'état des lieux avant la remise des clés.' },
+      { id: 'fc18', deck: 'Vocabulaire pro & quotidien (A2–B1)', front: 'un dépôt de garantie / une caution', ttsText: 'un dépôt de garantie, une caution', back: 'security deposit', example: 'Le propriétaire demande un dépôt de garantie d\'un mois.' },
+      { id: 'fc19', deck: 'Vocabulaire pro & quotidien (A2–B1)', front: 'une remise (sur une facture)', ttsText: 'une remise sur une facture', back: 'discount / price reduction', example: 'Le magasin nous a accordé une remise de 10 %.' },
+      { id: 'fc20', deck: 'Vocabulaire pro & quotidien (A2–B1)', front: 'un devis', ttsText: 'un devis', back: 'quote / cost estimate', example: 'Nous avons accepté le devis du prestataire.' },
+      { id: 'fc21', deck: 'Vocabulaire pro & quotidien (A2–B1)', front: 'un déplacement (professionnel)', ttsText: 'un déplacement professionnel', back: 'business trip / commute', example: 'Le directeur est en déplacement à Lyon.' },
+      { id: 'fc22', deck: 'Vocabulaire pro & quotidien (A2–B1)', front: 'les charges (mensuelles)', ttsText: 'les charges mensuelles', back: 'utility / building maintenance fees', example: 'Les charges comprennent l\'eau et le chauffage.' },
+      { id: 'fc23', deck: 'Vocabulaire pro & quotidien (A2–B1)', front: 'une carte d\'embarquement', ttsText: 'une carte d\'embarquement', back: 'boarding pass', example: 'Imprimez votre carte d\'embarquement avant le vol.' },
+      { id: 'fc24', deck: 'Vocabulaire pro & quotidien (A2–B1)', front: 'être avancé(e) / reporté(e)', ttsText: 'être avancé, être reporté', back: 'moved earlier / postponed', example: 'La réunion est avancée à 9 h 30.' },
+      // Deck 4: Connecteurs & Nuances (B2–C1)
+      { id: 'fc25', deck: 'Connecteurs & Nuances (B2–C1)', front: 'en raison de + nom', ttsText: 'en raison de', back: 'due to / because of (formal)', example: 'Le cours est déplacé en raison d\'une coupure.' },
+      { id: 'fc26', deck: 'Connecteurs & Nuances (B2–C1)', front: 'faute de + nom', ttsText: 'faute de', back: 'for lack of', example: 'Faute de budget, le projet est suspendu.' },
+      { id: 'fc27', deck: 'Connecteurs & Nuances (B2–C1)', front: 'néanmoins / toutefois', ttsText: 'néanmoins, toutefois', back: 'nevertheless / however', example: 'Le guichet ferme ; vous pouvez toutefois utiliser les bornes.' },
+      { id: 'fc28', deck: 'Connecteurs & Nuances (B2–C1)', front: 'tandis que + indicatif', ttsText: 'tandis que', back: 'whereas / while (contrast)', example: 'Il préfère le train, tandis qu\'elle prend l\'avion.' },
+      { id: 'fc29', deck: 'Connecteurs & Nuances (B2–C1)', front: 'aussi + inversion', ttsText: 'aussi devons-nous', back: 'therefore / that is why (C1 formal)', example: 'Aussi devons-nous anticiper ces évolutions.' },
+      { id: 'fc30', deck: 'Connecteurs & Nuances (B2–C1)', front: 'à défaut de + nom', ttsText: 'à défaut de', back: 'failing / in the absence of', example: 'À défaut de preuve, le dossier est classé.' },
+      { id: 'fc31', deck: 'Connecteurs & Nuances (B2–C1)', front: 'par conséquent', ttsText: 'par conséquent', back: 'consequently / therefore', example: 'Les délais sont courts ; par conséquent, nous priorisons.' },
+      { id: 'fc32', deck: 'Connecteurs & Nuances (B2–C1)', front: 's\'avérer (+ adjectif)', ttsText: 's\'avérer', back: 'to turn out to be / prove to be', example: 'Cette méthode s\'avère particulièrement efficace.' }
+    ];
+
+    // =========================================================================
+    // 8. STATE, MIGRATION (v1 -> v2) & JSON BACKUP
+    // =========================================================================
+    const STORAGE_KEY = 'cap_francais_v2';
+    const LEGACY_KEY = 'cap_francais_v1';
+
+    function getTodayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function defaultState() {
+      return {
+        version: 2,
+        completedLessons: [],
+        // SM-2 state: { [cardId]: { reps: 0, interval: 0, ease: 2.5, due: timestamp, lapses: 0 } }
+        srsState: {},
+        // Mistakes: [{ id, type: 'mcq'|'text', question, options?, correctIndex?, expectedText?, explanation, level, topic }]
+        mistakes: [],
+        diagnosticResult: null,
+        dailyStats: { date: getTodayStr(), lessons: 0, lessonIdsToday: [], drills: 0, cards: 0 }
+      };
+    }
+
+    function migrateV1Srs(oldSrs) {
+      const migrated = {};
+      if (!oldSrs || typeof oldSrs !== 'object') return migrated;
+      Object.entries(oldSrs).forEach(([id, val]) => {
+        if (val && typeof val.reps === 'number') {
+          migrated[id] = val;
+        } else if (val && typeof val.level === 'number') {
+          const reps = val.level;
+          const interval = val.level === 2 ? 4 : val.level === 1 ? 1 : 0;
+          migrated[id] = { reps, interval, ease: 2.5, due: val.nextReview || 0, lapses: 0 };
+        }
+      });
+      return migrated;
+    }
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const legacy = localStorage.getItem(LEGACY_KEY);
+          if (legacy) {
+            const parsedOld = JSON.parse(legacy);
+            const state = Object.assign(defaultState(), parsedOld);
+            state.version = 2;
+            state.srsState = migrateV1Srs(parsedOld.srsState);
+            state.mistakes = (parsedOld.mistakes || []).map(m => Object.assign({ type: 'mcq' }, m));
+            if (!state.dailyStats || state.dailyStats.date !== getTodayStr()) {
+              state.dailyStats = { date: getTodayStr(), lessons: 0, lessonIdsToday: [], drills: 0, cards: 0 };
+            } else if (!Array.isArray(state.dailyStats.lessonIdsToday)) {
+              state.dailyStats.lessonIdsToday = [];
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            return state;
+          }
+          return defaultState();
+        }
+        const parsed = JSON.parse(raw);
+        const state = Object.assign(defaultState(), parsed);
+        state.srsState = migrateV1Srs(state.srsState);
+        if (!state.dailyStats || state.dailyStats.date !== getTodayStr()) {
+          state.dailyStats = { date: getTodayStr(), lessons: 0, lessonIdsToday: [], drills: 0, cards: 0 };
+        } else if (!Array.isArray(state.dailyStats.lessonIdsToday)) {
+          state.dailyStats.lessonIdsToday = [];
+        }
+        return state;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage quota errors gracefully
+      }
+      updateGlobalProgressUI();
+    }
+
+    function exportProgressJSON() {
+      const payload = {
+        app: 'Cap Français',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        data: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cap_francais_backup_${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde JSON téléchargée !');
+    }
+
+    function triggerImportJSON() {
+      const input = document.getElementById('json-import-input');
+      input.value = '';
+      input.click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = parsed.data ? parsed.data : parsed;
+          if (!incoming || !Array.isArray(incoming.completedLessons) || typeof incoming.srsState !== 'object') {
+            showToast('Fichier JSON invalide ou incompatible.');
+            return;
+          }
+          appState = Object.assign(defaultState(), incoming);
+          appState.version = 2;
+          appState.srsState = migrateV1Srs(appState.srsState);
+          if (!appState.dailyStats || appState.dailyStats.date !== getTodayStr()) {
+            appState.dailyStats = { date: getTodayStr(), lessons: 0, lessonIdsToday: [], drills: 0, cards: 0 };
+          }
+          saveState();
+          initSrsQueue();
+          renderNav();
+          renderApp();
+          showToast('Progression restaurée avec succès !');
+        } catch (err) {
+          showToast('Erreur de lecture du fichier JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 9. UI TRANSIENT STATE
+    // =========================================================================
+    let currentTab = 'dashboard';
+    let lessonFilter = 'Tous';
+    let activeLessonId = null;
+
+    // Diagnostic transient state
+    let diagActive = false;
+    let diagIndex = 0;
+    let diagAnswers = [];
+
+    // Exercises transient state
+    let exerciseMode = 'quiz'; // 'quiz' | 'cloze' | 'builder' | 'reading'
+    let quizLevelFilter = 'Tous';
+    let quizTopicFilter = 'Tous';
+    let quizPool = [];
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let quizSelected = null;
+    let quizRoundScore = 0;
+    let quizRoundDone = false;
+
+    // Cloze & Dictation transient state
+    let clozeLevelFilter = 'Tous';
+    let clozeSubMode = 'cloze'; // 'cloze' | 'dictation'
+    let clozePool = [];
+    let clozeIdx = 0;
+    let clozeInputVal = '';
+    let clozeChecked = false;
+    let clozeStatus = null; // 'exact' | 'accent' | 'wrong'
+
+    // Sentence Builder transient state
+    let sbOrder = shuffleArray(SENTENCE_BUILDERS.map((_, i) => i));
+    let sbPos = 0;
+    let sbAvailable = [];
+    let sbChosen = [];
+    let sbChecked = false;
+    let sbCorrect = false;
+
+    // Reading transient state
+    let readingIndex = 0;
+    let readingAnswered = {}; // { [questionId]: selectedIdx }
+
+    // SM-2 SRS transient state
+    let srsDeckFilter = 'Tous';
+    let srsStudyAhead = false;
+    let srsQueue = [];
+    let srsFlipped = false;
+
+    // Mistakes retry state
+    let retryingMistakeId = null;
+    let retryFeedback = null;
+    let retryTextInput = '';
+
+    // =========================================================================
+    // 10. FRENCH AUDIO (Web Speech API fr-FR with Robust Voice Selection)
+    // =========================================================================
+    let cachedFrVoice = null;
+    function loadFrenchVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      cachedFrVoice =
+        voices.find(v => v.lang === 'fr-FR' && /Thomas|Amélie|Audrey|Google français/i.test(v.name)) ||
+        voices.find(v => v.lang === 'fr-FR') ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr')) ||
+        null;
+      return cachedFrVoice;
+    }
+    if ('speechSynthesis' in window) {
+      loadFrenchVoice();
+      window.speechSynthesis.onvoiceschanged = loadFrenchVoice;
+    }
+
+    function speakFrench(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Audio non pris en charge sur ce navigateur.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'fr-FR';
+        utter.rate = rate;
+        const v = cachedFrVoice || loadFrenchVoice();
+        if (v) utter.voice = v;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('Impossible de lire l\'audio pour le moment.');
+      }
+    }
+
+    function audioButtonsHTML(text) {
+      const safe = String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return `
+        <div class="inline-flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="speakFrench('${safe}', 1.0)" title="Écouter (vitesse normale)"
+            class="px-2.5 py-1 rounded-lg bg-blue-50 text-french hover:bg-blue-100 text-xs font-semibold transition inline-flex items-center gap-1">
+            <span>&#128266;</span> 1x
+          </button>
+          <button type="button" onclick="speakFrench('${safe}', 0.75)" title="Écouter lentement (0.75x)"
+            class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-semibold transition">
+            0.75x
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. FRENCH ACCENT KEYBOARD HELPER
+    // =========================================================================
+    const FRENCH_ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'ù', 'û', 'ô', 'î', 'ï', 'œ', "'"];
+
+    function insertAccentChar(inputId, char) {
+      const el = document.getElementById(inputId);
+      if (!el || el.disabled) return;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, start) + char + el.value.slice(end);
+      el.focus();
+      el.setSelectionRange(start + char.length, start + char.length);
+      if (inputId === 'cloze-input') clozeInputVal = el.value;
+      if (inputId === 'mistake-text-input') retryTextInput = el.value;
+    }
+
+    function accentKeyboardHTML(inputId) {
+      return `
+        <div class="flex flex-wrap gap-1.5">
+          ${FRENCH_ACCENTS.map(ch => {
+            const safeCh = ch === "'" ? "\\'" : ch;
+            return `
+              <button type="button" onmousedown="event.preventDefault()" onclick="insertAccentChar('${inputId}', '${safeCh}')"
+                class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-french text-navy font-semibold text-sm border border-slate-200 transition">
+                ${ch}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. TOAST & MODAL HELPERS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 2800);
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function confirmReset() {
+      appState = defaultState();
+      saveState();
+      closeResetModal();
+      diagActive = false;
+      activeLessonId = null;
+      readingAnswered = {};
+      initQuizPool();
+      initClozePool();
+      initSrsQueue();
+      showToast('Progression réinitialisée.');
+      renderNav();
+      renderApp();
+    }
+
+    // =========================================================================
+    // 13. NAVIGATION & GLOBAL PROGRESS
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Tableau de bord', short: 'Accueil', icon: '&#127968;' },
+      { id: 'courses', label: 'Parcours & Cours', short: 'Cours', icon: '&#128214;' },
+      { id: 'exercises', label: 'Exercices', short: 'Exercices', icon: '&#9997;&#65039;' },
+      { id: 'srs', label: 'Cartes SM-2', short: 'Cartes', icon: '&#128194;' },
+      { id: 'mistakes', label: 'Carnet d\'erreurs', short: 'Erreurs', icon: '&#128221;' }
+    ];
+
+    function getDueSrsCount() {
+      const now = Date.now();
+      return FLASHCARDS.filter(c => {
+        const st = appState.srsState[c.id];
+        return !st || st.due <= now;
+      }).length;
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      if (tabId === 'exercises') {
+        if (quizPool.length === 0) initQuizPool();
+        if (clozePool.length === 0) initClozePool();
+      }
+      if (tabId === 'srs') initSrsQueue();
+      renderNav();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNav() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+      const mistakeCount = appState.mistakes.length;
+      const dueCount = getDueSrsCount();
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = currentTab === item.id;
+        let badge = '';
+        if (item.id === 'mistakes' && mistakeCount > 0) {
+          badge = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-terracotta">${mistakeCount}</span>`;
+        } else if (item.id === 'srs' && dueCount > 0) {
+          badge = `<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-blue-100 text-french'}">${dueCount}</span>`;
+        }
+        return `
+          <button onclick="switchTab('${item.id}')"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-navy'}">
+            <span class="text-base">${item.icon}</span>
+            <span>${item.label}</span>
+            ${badge}
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = currentTab === item.id;
+        const dot = (item.id === 'mistakes' && mistakeCount > 0)
+          ? `<span class="absolute top-1 right-2 w-2 h-2 rounded-full bg-terracotta"></span>`
+          : (item.id === 'srs' && dueCount > 0)
+          ? `<span class="absolute top-1 right-2 w-2 h-2 rounded-full bg-french"></span>`
+          : '';
+        return `
+          <button onclick="switchTab('${item.id}')"
+            class="relative flex flex-col items-center justify-center py-1.5 px-2 rounded-xl min-w-[60px] transition ${active ? 'text-french font-semibold' : 'text-slate-500'}">
+            ${dot}
+            <span class="text-lg leading-none mb-1">${item.icon}</span>
+            <span class="text-[11px]">${item.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateGlobalProgressUI() {
+      const pct = Math.round((appState.completedLessons.length / LESSONS.length) * 100);
+      const pctEl = document.getElementById('sidebar-progress-pct');
+      const barEl = document.getElementById('sidebar-progress-bar');
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (barEl) barEl.style.width = pct + '%';
+    }
+
+    // =========================================================================
+    // 14. TAB 1: TABLEAU DE BORD (DASHBOARD & DIAGNOSTIC)
+    // =========================================================================
+    function renderDashboard() {
+      const stages = [
+        { num: 1, code: 'A2', title: 'Consolidation A2', desc: 'Temps du passé, pronominaux, COD/COI/y/en, politesse', color: 'bg-blue-600' },
+        { num: 2, code: 'B1', title: 'Passerelle B1', desc: 'Dont/auquel, subjonctif, doubles pronoms, discours indirect', color: 'bg-indigo-600' },
+        { num: 3, code: 'B2', title: 'Maîtrise B2', desc: 'Conditionnel passé, voix passive, subjonctif passé, registre pro', color: 'bg-emerald' },
+        { num: 4, code: 'C1', title: 'Horizon C1', desc: 'Gérondif, participe présent, inversion stylistique & nuances', color: 'bg-navy' }
+      ];
+
+      const roadmapHTML = stages.map(st => {
+        const stageLessons = LESSONS.filter(l => l.stage === st.num);
+        const done = stageLessons.filter(l => appState.completedLessons.includes(l.id)).length;
+        const pct = Math.round((done / stageLessons.length) * 100);
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition cursor-pointer"
+               onclick="lessonFilter='${st.code}'; activeLessonId=null; switchTab('courses');">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-navy">Étape ${st.num} &bull; ${st.code}</span>
+              <span class="text-xs font-bold ${pct === 100 ? 'text-emerald' : 'text-french'}">${pct}%</span>
+            </div>
+            <h3 class="font-serif font-bold text-lg text-navy mb-1">${st.title}</h3>
+            <p class="text-xs text-slate-500 mb-4 leading-relaxed">${st.desc}</p>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${pct === 100 ? 'bg-emerald' : st.color} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+            <div class="mt-2 text-[11px] text-slate-400 font-medium">${done} / ${stageLessons.length} leçon(s) terminée(s)</div>
+          </div>
+        `;
+      }).join('');
+
+      const ds = appState.dailyStats;
+      const dueCount = getDueSrsCount();
+      const dailyPlanHTML = `
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-serif font-bold text-xl text-navy">Routine quotidienne (15–20 min)</h2>
+              <p class="text-xs text-slate-500">Combinez compréhension, production active (dictée/trous) et répétition espacée SM-2.</p>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald/10 text-emerald">Objectif du jour</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="switchTab('courses')" class="text-left p-4 rounded-xl border ${ds.lessons >= 1 ? 'border-emerald/40 bg-emerald/5' : 'border-slate-200 hover:border-french'} transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-slate-500">1. Cours ciblé</span>
+                <span class="text-xs font-bold ${ds.lessons >= 1 ? 'text-emerald' : 'text-navy'}">${Math.min(ds.lessons, 1)} / 1</span>
+              </div>
+              <div class="text-sm font-semibold text-navy">Valider 1 leçon</div>
+            </button>
+            <button onclick="exerciseMode='cloze'; switchTab('exercises');" class="text-left p-4 rounded-xl border ${ds.drills >= 5 ? 'border-emerald/40 bg-emerald/5' : 'border-slate-200 hover:border-french'} transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-slate-500">2. Pratique active</span>
+                <span class="text-xs font-bold ${ds.drills >= 5 ? 'text-emerald' : 'text-navy'}">${Math.min(ds.drills, 5)} / 5</span>
+              </div>
+              <div class="text-sm font-semibold text-navy">Faire 5 exercices</div>
+            </button>
+            <button onclick="switchTab('srs')" class="text-left p-4 rounded-xl border ${ds.cards >= 10 ? 'border-emerald/40 bg-emerald/5' : 'border-slate-200 hover:border-french'} transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-slate-500">3. Mémoire SM-2</span>
+                <span class="text-xs font-bold ${ds.cards >= 10 ? 'text-emerald' : 'text-navy'}">${Math.min(ds.cards, 10)} / 10</span>
+              </div>
+              <div class="text-sm font-semibold text-navy">Réviser (${dueCount} dues)</div>
+            </button>
+          </div>
+        </div>
+      `;
+
+      let diagnosticHTML = '';
+      if (diagActive) {
+        const q = DIAGNOSTIC_QUESTIONS[diagIndex];
+        diagnosticHTML = `
+          <div class="bg-white rounded-2xl p-6 border-2 border-french/30 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-french">Test de diagnostic &bull; Question ${diagIndex + 1} / ${DIAGNOSTIC_QUESTIONS.length}</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${q.level} &bull; ${q.category}</span>
+            </div>
+            <p class="text-base sm:text-lg font-medium text-navy mb-5">${q.question}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${q.options.map((opt, idx) => `
+                <button onclick="answerDiagnostic(${idx})"
+                  class="text-left px-4 py-3.5 rounded-xl border border-slate-200 hover:border-french hover:bg-blue-50/50 font-medium text-sm text-navy transition">
+                  <span class="inline-block w-6 text-slate-400 font-bold">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (appState.diagnosticResult) {
+        const res = appState.diagnosticResult;
+        const cats = Object.entries(res.scores).map(([cat, obj]) => {
+          const pct = Math.round((obj.correct / obj.total) * 100);
+          return `
+            <div class="p-3 rounded-xl bg-paper border border-slate-200/70">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>${cat}</span>
+                <span class="${pct === 100 ? 'text-emerald' : pct >= 50 ? 'text-french' : 'text-terracotta'}">${obj.correct}/${obj.total}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${pct === 100 ? 'bg-emerald' : pct >= 50 ? 'bg-french' : 'bg-terracotta'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const recs = res.recommendedLessons.length > 0
+          ? res.recommendedLessons.map(lid => {
+              const l = LESSONS.find(x => x.id === lid);
+              if (!l) return '';
+              return `<button onclick="openLesson('${l.id}')" class="px-3 py-1.5 rounded-lg bg-blue-50 text-french hover:bg-blue-100 text-xs font-semibold transition">${l.id} : ${l.title} &rarr;</button>`;
+            }).join('')
+          : '<span class="text-xs text-emerald font-semibold">Excellent score ! Passez directement aux leçons B2 et C1.</span>';
+
+        diagnosticHTML = `
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-serif font-bold text-xl text-navy">Résultat de votre diagnostic : ${res.total} / ${DIAGNOSTIC_QUESTIONS.length}</h2>
+                <p class="text-xs text-slate-500">Bilan par compétence grammaticale (les erreurs ont été ajoutées à votre Carnet).</p>
+              </div>
+              <button onclick="startDiagnostic()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-navy hover:bg-slate-50 transition">
+                Refaire le test
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">${cats}</div>
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Leçons recommandées en priorité :</div>
+              <div class="flex flex-wrap gap-2">${recs}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        diagnosticHTML = `
+          <div class="bg-navy text-white rounded-2xl p-6 sm:p-8 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/15 text-blue-200 mb-3">Évaluation rapide &bull; 3 min</span>
+              <h2 class="font-serif font-bold text-2xl mb-2">Test de diagnostic A2–B2</h2>
+              <p class="text-sm text-slate-300 max-w-xl leading-relaxed">
+                8 questions ciblées (temps du passé, pronominaux, <em>dont/auquel</em>, subjonctif, connecteurs) pour identifier vos lacunes exactes et recevoir un plan de révision personnalisé.
+              </p>
+            </div>
+            <button onclick="startDiagnostic()" class="shrink-0 px-6 py-3 rounded-xl bg-french hover:bg-blue-500 text-white font-semibold text-sm shadow-sm transition">
+              Lancer le diagnostic &rarr;
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="font-serif font-bold text-3xl text-navy">Bonjour ! Prêt(e) à consolider votre français ?</h1>
+            <p class="text-sm text-slate-500 mt-1">Cap Français v2 : parcours CECRL (A2 &rarr; C1) avec SM-2, dictée interactive, quiz mélangés et sauvegarde JSON.</p>
+          </div>
+          ${diagnosticHTML}
+          <div>
+            <h2 class="font-serif font-bold text-xl text-navy mb-3">Feuille de route CECRL (14 leçons)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${roadmapHTML}
+            </div>
+          </div>
+          ${dailyPlanHTML}
+        </div>
+      `;
+    }
+
+    function startDiagnostic() {
+      diagActive = true;
+      diagIndex = 0;
+      diagAnswers = [];
+      renderApp();
+    }
+
+    function answerDiagnostic(selectedIdx) {
+      const q = DIAGNOSTIC_QUESTIONS[diagIndex];
+      const isCorrect = selectedIdx === q.correctIndex;
+      diagAnswers.push({ q, isCorrect });
+      if (!isCorrect) {
+        addMistake({
+          id: q.id,
+          type: 'mcq',
+          question: q.question,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          explanation: q.explanation,
+          level: q.level,
+          topic: q.category
+        });
+      }
+      diagIndex++;
+      if (diagIndex >= DIAGNOSTIC_QUESTIONS.length) {
+        finishDiagnostic();
+      } else {
+        renderApp();
+      }
+    }
+
+    function finishDiagnostic() {
+      diagActive = false;
+      const scores = {};
+      const recSet = new Set();
+      let total = 0;
+      diagAnswers.forEach(({ q, isCorrect }) => {
+        if (!scores[q.category]) scores[q.category] = { correct: 0, total: 0 };
+        scores[q.category].total++;
+        if (isCorrect) {
+          scores[q.category].correct++;
+          total++;
+        } else {
+          recSet.add(q.lessonId);
+        }
+      });
+      appState.diagnosticResult = {
+        scores,
+        total,
+        date: getTodayStr(),
+        recommendedLessons: Array.from(recSet)
+      };
+      saveState();
+      renderNav();
+      showToast(`Diagnostic terminé : ${total}/${DIAGNOSTIC_QUESTIONS.length}`);
+      renderApp();
+    }
+
+    // =========================================================================
+    // 15. TAB 2: PARCOURS & COURS (14 Structured Lessons)
+    // =========================================================================
+    function openLesson(lessonId) {
+      activeLessonId = lessonId;
+      currentTab = 'courses';
+      renderNav();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleLessonComplete(lessonId) {
+      const idx = appState.completedLessons.indexOf(lessonId);
+      if (idx === -1) {
+        appState.completedLessons.push(lessonId);
+        if (!appState.dailyStats.lessonIdsToday.includes(lessonId)) {
+          appState.dailyStats.lessonIdsToday.push(lessonId);
+          appState.dailyStats.lessons = appState.dailyStats.lessonIdsToday.length;
+        }
+        showToast('Leçon marquée comme terminée !');
+      } else {
+        appState.completedLessons.splice(idx, 1);
+        showToast('Leçon retirée des leçons terminées.');
+      }
+      saveState();
+      renderApp();
+    }
+
+    function renderCourses() {
+      if (activeLessonId) {
+        const l = LESSONS.find(x => x.id === activeLessonId);
+        if (!l) { activeLessonId = null; return renderCourses(); }
+        const isDone = appState.completedLessons.includes(l.id);
+
+        return `
+          <div class="space-y-6">
+            <button onclick="activeLessonId=null; renderApp();" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-navy transition">
+              &larr; Retour au parcours
+            </button>
+
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+              <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+                <div>
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-french">${l.id}</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${l.topic}</span>
+                  </div>
+                  <h1 class="font-serif font-bold text-2xl sm:text-3xl text-navy">${l.title}</h1>
+                  <p class="text-sm text-slate-500 mt-1">${l.subtitle}</p>
+                </div>
+                <button onclick="toggleLessonComplete('${l.id}')"
+                  class="px-4 py-2.5 rounded-xl text-sm font-semibold transition ${isDone ? 'bg-emerald text-white hover:bg-emerald/90' : 'bg-navy text-white hover:bg-slate-800'}">
+                  ${isDone ? '&#10003; Terminée' : 'Marquer comme terminé'}
+                </button>
+              </div>
+
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed bg-paper p-4 rounded-xl border border-slate-200/70">
+                ${l.summary}
+              </p>
+
+              <div>
+                <h2 class="font-serif font-bold text-lg text-navy mb-3">Règles essentielles</h2>
+                <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed list-disc pl-5">
+                  ${l.rules.map(r => `<li>${r}</li>`).join('')}
+                </ul>
+              </div>
+
+              <div>
+                <h2 class="font-serif font-bold text-lg text-navy mb-3">Tableau récapitulatif</h2>
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                  <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                      <tr>${l.table.headers.map(h => `<th class="px-4 py-3">${h}</th>`).join('')}</tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${l.table.rows.map(row => `
+                        <tr class="hover:bg-slate-50/50">
+                          ${row.map(cell => `<td class="px-4 py-3 text-slate-700">${cell}</td>`).join('')}
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h2 class="font-serif font-bold text-lg text-navy mb-3">Exemples authentiques (avec audio)</h2>
+                <div class="space-y-3">
+                  ${l.examples.map(ex => `
+                    <div class="p-4 rounded-xl bg-paper border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <p class="text-sm sm:text-base font-medium text-navy">${ex.fr}</p>
+                        <p class="text-xs text-slate-500 mt-0.5 italic">${ex.en}</p>
+                      </div>
+                      ${audioButtonsHTML(ex.fr)}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-5 rounded-xl bg-red-50/70 border border-red-200/80">
+                <div class="flex items-center gap-2 text-terracotta font-bold text-sm mb-1.5">
+                  <span>&#9888;&#65039;</span> Pièges fréquents
+                </div>
+                <p class="text-sm text-slate-800 leading-relaxed">${l.trap}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const levels = ['Tous', 'A2', 'B1', 'B2', 'C1'];
+      const filtered = lessonFilter === 'Tous' ? LESSONS : LESSONS.filter(l => l.level === lessonFilter);
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h1 class="font-serif font-bold text-3xl text-navy">Parcours & Cours</h1>
+              <p class="text-sm text-slate-500 mt-1">14 leçons progressives inspirées des référentiels DELF, TCF et Grammaire Progressive.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${levels.map(lv => `
+                <button onclick="lessonFilter='${lv}'; renderApp();"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${lessonFilter === lv ? 'bg-navy text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                  ${lv}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filtered.map(l => {
+              const done = appState.completedLessons.includes(l.id);
+              return `
+                <div onclick="openLesson('${l.id}')"
+                  class="bg-white rounded-2xl p-5 border ${done ? 'border-emerald/40' : 'border-slate-200/80'} shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-french">${l.id}</span>
+                        <span class="text-xs text-slate-500 font-medium">${l.topic}</span>
+                      </div>
+                      ${done ? '<span class="text-xs font-bold text-emerald">&#10003; Terminée</span>' : '<span class="text-xs text-slate-400">À étudier</span>'}
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-navy mb-1">${l.title}</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">${l.subtitle}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-french">
+                    <span>Ouvrir la leçon</span>
+                    <span>&rarr;</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 16. TAB 3: EXERCICES (Quiz mélangé, Dictée/Trous, Constructeur, Lecture)
+    // =========================================================================
+    function initQuizPool() {
+      const filtered = QUIZ_BANK.filter(q =>
+        (quizLevelFilter === 'Tous' || q.level === quizLevelFilter) &&
+        (quizTopicFilter === 'Tous' || q.topic === quizTopicFilter)
+      );
+      // Fisher-Yates shuffle both question order and option order
+      quizPool = shuffleArray(filtered).map(q => {
+        const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+        const shuffledOpts = shuffleArray(indexed);
+        return {
+          ...q,
+          options: shuffledOpts.map(o => o.text),
+          correctIndex: shuffledOpts.findIndex(o => o.isCorrect)
+        };
+      });
+      quizIdx = 0;
+      quizAnswered = false;
+      quizSelected = null;
+      quizRoundScore = 0;
+      quizRoundDone = false;
+    }
+
+    function initClozePool() {
+      const filtered = CLOZE_BANK.filter(c => clozeLevelFilter === 'Tous' || c.level === clozeLevelFilter);
+      clozePool = shuffleArray(filtered);
+      clozeIdx = 0;
+      clozeInputVal = '';
+      clozeChecked = false;
+      clozeStatus = null;
+    }
+
+    function initSentenceBuilder(pos) {
+      sbPos = (pos + sbOrder.length) % sbOrder.length;
+      const item = SENTENCE_BUILDERS[sbOrder[sbPos]];
+      const rawTokens = item.tokens.map((t, i) => ({ id: i, text: t }));
+      let shuffled = shuffleArray(rawTokens);
+      // Guarantee shuffled order differs from original order
+      if (shuffled.length > 1 && shuffled.map(x => x.text).join(' ') === item.tokens.join(' ')) {
+        [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+      }
+      sbAvailable = shuffled;
+      sbChosen = [];
+      sbChecked = false;
+      sbCorrect = false;
+    }
+
+    function renderExercises() {
+      const modeTabs = [
+        { id: 'quiz', label: `Quiz mélangé (${QUIZ_BANK.length})` },
+        { id: 'cloze', label: `Dictée & Trous (${CLOZE_BANK.length})` },
+        { id: 'builder', label: `Constructeur (${SENTENCE_BUILDERS.length})` },
+        { id: 'reading', label: `Compréhension (${READING_TEXTS.length})` }
+      ];
+
+      let content = '';
+
+      // --- MODE A: FISHER-YATES QUIZ ---
+      if (exerciseMode === 'quiz') {
+        if (quizPool.length === 0) initQuizPool();
+        const q = quizPool[quizIdx];
+
+        const filtersHTML = `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-500 uppercase">Niveau :</span>
+                ${['Tous', 'A2', 'B1', 'B2', 'C1'].map(lv => `
+                  <button onclick="quizLevelFilter='${lv}'; initQuizPool(); renderApp();"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold ${quizLevelFilter === lv ? 'bg-navy text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${lv}</button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-500 uppercase">Thème :</span>
+                ${['Tous', 'Temps', 'Pronoms', 'Subjonctif', 'Vocabulaire'].map(tp => `
+                  <button onclick="quizTopicFilter='${tp}'; initQuizPool(); renderApp();"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold ${quizTopicFilter === tp ? 'bg-french text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${tp}</button>
+                `).join('')}
+              </div>
+            </div>
+            <button onclick="initQuizPool(); renderApp();" class="text-xs font-semibold text-french hover:underline">
+              &#128256; Remélanger
+            </button>
+          </div>
+        `;
+
+        if (!q) {
+          content = filtersHTML + `<div class="bg-white rounded-2xl p-8 text-center text-slate-500 border border-slate-200">Aucune question ne correspond à cette combinaison de filtres. Essayez « Tous ».</div>`;
+        } else if (quizRoundDone) {
+          const pct = Math.round((quizRoundScore / quizPool.length) * 100);
+          content = filtersHTML + `
+            <div class="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm text-center space-y-4">
+              <div class="text-4xl">${pct >= 80 ? '&#127942;' : '&#128170;'}</div>
+              <h2 class="font-serif font-bold text-2xl text-navy">Série terminée : ${quizRoundScore} / ${quizPool.length} (${pct}%)</h2>
+              <p class="text-sm text-slate-600 max-w-md mx-auto">
+                ${pct >= 85 ? 'Excellente maîtrise ! Passez au mode Dictée & Trous pour ancrer la production active.' : 'Les questions manquées ont été ajoutées à votre Carnet d\'erreurs pour révision ciblée.'}
+              </p>
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="initQuizPool(); renderApp();" class="px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-slate-800 transition">
+                  Nouvelle série mélangée
+                </button>
+                <button onclick="switchTab('mistakes')" class="px-5 py-2.5 rounded-xl border border-slate-200 text-navy text-sm font-semibold hover:bg-slate-50 transition">
+                  Voir le Carnet d'erreurs (${appState.mistakes.length})
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          content = filtersHTML + `
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-400">Question ${quizIdx + 1} sur ${quizPool.length} &bull; Score : ${quizRoundScore}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-french">${q.level}</span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${q.topic}</span>
+                </div>
+              </div>
+
+              <p class="text-lg font-medium text-navy leading-relaxed">${q.question}</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${q.options.map((opt, i) => {
+                  let cls = 'border-slate-200 hover:border-french hover:bg-blue-50/40 text-navy';
+                  if (quizAnswered) {
+                    if (i === q.correctIndex) cls = 'border-emerald bg-emerald/10 text-emerald font-semibold';
+                    else if (i === quizSelected) cls = 'border-terracotta bg-red-50 text-terracotta';
+                    else cls = 'border-slate-100 text-slate-400';
+                  }
+                  return `
+                    <button ${quizAnswered ? 'disabled' : ''} onclick="answerQuiz(${i})"
+                      class="text-left px-4 py-3.5 rounded-xl border text-sm transition ${cls}">
+                      <span class="inline-block w-6 font-bold opacity-60">${String.fromCharCode(65 + i)}.</span> ${opt}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${quizAnswered ? `
+                <div class="p-4 rounded-xl ${quizSelected === q.correctIndex ? 'bg-emerald/10 border border-emerald/30' : 'bg-red-50 border border-red-200'}">
+                  <div class="font-bold text-sm mb-1 ${quizSelected === q.correctIndex ? 'text-emerald' : 'text-terracotta'}">
+                    ${quizSelected === q.correctIndex ? '&#10003; Exact !' : '&#10007; À revoir (ajouté au Carnet d\'erreurs)'}
+                  </div>
+                  <p class="text-sm text-slate-700">${q.explanation}</p>
+                </div>
+                <div class="flex justify-end">
+                  <button onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-slate-800 transition">
+                    ${quizIdx + 1 >= quizPool.length ? 'Voir le bilan &rarr;' : 'Question suivante &rarr;'}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+      }
+
+      // --- MODE B: CLOZE & DICTATION (Active Production + French Accent Keyboard) ---
+      if (exerciseMode === 'cloze') {
+        if (clozePool.length === 0) initClozePool();
+        const item = clozePool[clozeIdx];
+
+        const topBar = `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-bold text-slate-500 uppercase">Mode :</span>
+              <button onclick="clozeSubMode='cloze'; clozeChecked=false; clozeInputVal=''; renderApp();"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold ${clozeSubMode === 'cloze' ? 'bg-french text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                Texte à trous (Cloze)
+              </button>
+              <button onclick="clozeSubMode='dictation'; clozeChecked=false; clozeInputVal=''; renderApp();"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold ${clozeSubMode === 'dictation' ? 'bg-french text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                &#127911; Dictée complète
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-bold text-slate-500 uppercase">Niveau :</span>
+              ${['Tous', 'A2', 'B1', 'B2', 'C1'].map(lv => `
+                <button onclick="clozeLevelFilter='${lv}'; initClozePool(); renderApp();"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold ${clozeLevelFilter === lv ? 'bg-navy text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${lv}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        if (!item) {
+          content = topBar + `<div class="bg-white rounded-2xl p-8 text-center text-slate-500 border border-slate-200">Aucun exercice disponible pour ce filtre.</div>`;
+        } else {
+          const isDict = clozeSubMode === 'dictation';
+          content = topBar + `
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-400">Exercice ${clozeIdx + 1} sur ${clozePool.length}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-french">${item.level}</span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${item.topic}</span>
+                </div>
+              </div>
+
+              ${isDict ? `
+                <div class="p-5 rounded-xl bg-paper border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-semibold text-navy">Écoutez la phrase et écrivez-la intégralement en français :</p>
+                    <p class="text-xs text-slate-500 mt-1">Utilisez la vitesse 0.75x si besoin et le clavier d'accents ci-dessous.</p>
+                  </div>
+                  ${audioButtonsHTML(item.fullSentence)}
+                </div>
+              ` : `
+                <div class="space-y-2">
+                  <div class="flex items-start justify-between gap-3">
+                    <p class="text-lg font-medium text-navy leading-relaxed">${item.cloze}</p>
+                    ${audioButtonsHTML(item.fullSentence)}
+                  </div>
+                  <p class="text-xs text-slate-500"><strong>Indice :</strong> ${item.hint}</p>
+                </div>
+              `}
+
+              <div class="space-y-3">
+                <input id="cloze-input" type="text" value="${escapeHTML(clozeInputVal)}"
+                  ${clozeChecked ? 'disabled' : ''}
+                  oninput="clozeInputVal=this.value"
+                  onkeydown="if(event.key==='Enter' && !clozeChecked) checkClozeAnswer()"
+                  placeholder="${isDict ? 'Tapez la phrase entendue...' : 'Tapez exactement le mot ou groupe manquant...'}"
+                  autocomplete="off" spellcheck="false"
+                  class="w-full px-4 py-3.5 rounded-xl border-2 text-base text-navy bg-white focus:outline-none focus:border-french transition ${
+                    clozeChecked
+                      ? (clozeStatus === 'exact' ? 'border-emerald bg-emerald/5' : clozeStatus === 'accent' ? 'border-amberwarm bg-amber-50' : 'border-terracotta bg-red-50/40')
+                      : 'border-slate-200'
+                  }" />
+
+                <div>
+                  <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Clavier d'accents français :</div>
+                  ${accentKeyboardHTML('cloze-input')}
+                </div>
+              </div>
+
+              ${clozeChecked ? `
+                <div class="p-4 rounded-xl ${
+                  clozeStatus === 'exact' ? 'bg-emerald/10 border border-emerald/30'
+                  : clozeStatus === 'accent' ? 'bg-amber-50 border border-amber-300'
+                  : 'bg-red-50 border border-red-200'
+                } space-y-1.5">
+                  <div class="font-bold text-sm ${
+                    clozeStatus === 'exact' ? 'text-emerald'
+                    : clozeStatus === 'accent' ? 'text-amberwarm'
+                    : 'text-terracotta'
+                  }">
+                    ${clozeStatus === 'exact' ? '&#10003; Parfait ! Orthographe et accents impeccables.'
+                      : clozeStatus === 'accent' ? '&#9888;&#65039; Presque ! Vérifiez bien les accents (ajouté au Carnet).'
+                      : '&#10007; À revoir (ajouté au Carnet d\'erreurs)'}
+                  </div>
+                  <p class="text-sm text-navy"><strong>Réponse attendue :</strong> ${isDict ? item.fullSentence : item.answer}</p>
+                  <p class="text-xs text-slate-600">Phrase complète : <em>${item.fullSentence}</em></p>
+                  <p class="text-xs text-slate-600">${item.hint}</p>
+                </div>
+              ` : ''}
+
+              <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                ${!clozeChecked ? `
+                  <button onclick="checkClozeAnswer()" class="px-5 py-2.5 rounded-xl bg-french text-white text-sm font-semibold hover:bg-blue-700 transition">
+                    Vérifier
+                  </button>
+                ` : `
+                  <button onclick="nextClozeItem()" class="px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-slate-800 transition">
+                    Suivant &rarr;
+                  </button>
+                `}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // --- MODE C: SENTENCE BUILDER (Fisher-Yates Shuffled) ---
+      if (exerciseMode === 'builder') {
+        if (sbAvailable.length === 0 && sbChosen.length === 0) initSentenceBuilder(0);
+        const item = SENTENCE_BUILDERS[sbOrder[sbPos]];
+        const fullSentence = item.tokens.join(' ');
+
+        content = `
+          <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400">Phrase ${sbPos + 1} / ${SENTENCE_BUILDERS.length}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-french">${item.level}</span>
+            </div>
+            <div>
+              <h2 class="font-serif font-bold text-xl text-navy mb-1">${item.prompt}</h2>
+              <p class="text-xs text-slate-500">Cliquez sur les étiquettes dans le bon ordre pour reconstruire la phrase.</p>
+            </div>
+
+            <div class="min-h-[64px] p-3.5 rounded-xl bg-paper border-2 border-dashed ${sbChecked ? (sbCorrect ? 'border-emerald bg-emerald/5' : 'border-terracotta bg-red-50/40') : 'border-slate-300'} flex flex-wrap gap-2 items-center">
+              ${sbChosen.length === 0 ? '<span class="text-xs text-slate-400 italic">Votre phrase apparaîtra ici...</span>' : ''}
+              ${sbChosen.map((tok, i) => `
+                <button onclick="removeSbToken(${i})" class="px-3 py-1.5 rounded-lg bg-navy text-white text-sm font-medium shadow-sm hover:bg-slate-700 transition">
+                  ${tok.text}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${sbAvailable.map((tok, i) => `
+                <button onclick="pickSbToken(${i})" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-navy text-sm font-medium hover:border-french hover:bg-blue-50 transition shadow-sm">
+                  ${tok.text}
+                </button>
+              `).join('')}
+            </div>
+
+            ${sbChecked ? `
+              <div class="p-4 rounded-xl ${sbCorrect ? 'bg-emerald/10 border border-emerald/30' : 'bg-red-50 border border-red-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="font-bold text-sm ${sbCorrect ? 'text-emerald' : 'text-terracotta'}">
+                    ${sbCorrect ? '&#10003; Bravo ! Syntaxe parfaite.' : '&#10007; Pas tout à fait (ajouté au Carnet d\'erreurs).'}
+                  </div>
+                  <p class="text-sm text-navy font-medium mt-1">Solution : ${fullSentence}</p>
+                  <p class="text-xs text-slate-600 mt-0.5">${item.hint}</p>
+                </div>
+                ${audioButtonsHTML(fullSentence)}
+              </div>
+            ` : `
+              <p class="text-xs text-slate-500"><strong>Indice :</strong> ${item.hint}</p>
+            `}
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <button onclick="initSentenceBuilder(sbPos); renderApp();" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                Réinitialiser
+              </button>
+              <div class="flex gap-2">
+                ${!sbChecked ? `
+                  <button onclick="checkSentenceBuilder()" ${sbChosen.length === 0 ? 'disabled' : ''}
+                    class="px-5 py-2.5 rounded-xl bg-french text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-40 transition">
+                    Vérifier
+                  </button>
+                ` : `
+                  <button onclick="initSentenceBuilder(sbPos + 1); renderApp();"
+                    class="px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-slate-800 transition">
+                    Phrase suivante &rarr;
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- MODE D: READING COMPREHENSION (Locked Answers + 2 Questions/Text) ---
+      if (exerciseMode === 'reading') {
+        const txt = READING_TEXTS[readingIndex];
+
+        content = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-2">
+              ${READING_TEXTS.map((r, idx) => `
+                <button onclick="readingIndex=${idx}; renderApp();"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${readingIndex === idx ? 'bg-navy text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                  ${r.level} &bull; ${r.context.split(' ')[0]}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-french">${txt.level}</span>
+                  <span class="ml-2 text-xs text-slate-500 font-medium">${txt.context}</span>
+                  <h2 class="font-serif font-bold text-xl sm:text-2xl text-navy mt-1.5">${txt.title}</h2>
+                </div>
+                ${audioButtonsHTML(txt.paragraphs.map(p => p.replace(/<[^>]+>/g, '')).join(' '))}
+              </div>
+
+              <div class="space-y-3 text-base text-slate-800 leading-relaxed bg-paper p-5 rounded-xl border border-slate-200/70">
+                ${txt.paragraphs.map(p => `<p>${p}</p>`).join('')}
+              </div>
+              <div id="vocab-def-box" class="text-xs text-slate-500 bg-blue-50/60 border border-blue-100 rounded-xl px-4 py-2.5">
+                &#128161; Cliquez sur un mot <span class="vocab-term">souligné en bleu</span> dans le texte pour afficher sa définition.
+              </div>
+
+              <div class="space-y-6 pt-2">
+                ${txt.questions.map((q) => {
+                  const ans = readingAnswered[q.id];
+                  const isLocked = ans !== undefined;
+                  return `
+                    <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                      <h3 class="font-semibold text-navy text-base">${q.q}</h3>
+                      <div class="space-y-2">
+                        ${q.options.map((opt, idx) => {
+                          let cls = 'border-slate-200 hover:border-french text-navy';
+                          if (isLocked) {
+                            if (idx === q.correctIndex) cls = 'border-emerald bg-emerald/10 text-emerald font-semibold';
+                            else if (idx === ans) cls = 'border-terracotta bg-red-50 text-terracotta';
+                            else cls = 'border-slate-100 text-slate-400';
+                          }
+                          return `
+                            <button ${isLocked ? 'disabled' : ''} onclick="answerReading('${txt.id}', '${q.id}', ${idx})"
+                              class="w-full text-left px-4 py-3 rounded-xl border text-sm transition ${cls}">
+                              ${opt}
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                      ${isLocked ? `
+                        <div class="p-3.5 rounded-xl ${ans === q.correctIndex ? 'bg-emerald/10 border border-emerald/30' : 'bg-red-50 border border-red-200'} text-sm text-slate-700">
+                          <strong class="${ans === q.correctIndex ? 'text-emerald' : 'text-terracotta'}">${ans === q.correctIndex ? 'Exact !' : 'À revoir (ajouté au Carnet) :'}</strong> ${q.explanation}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="font-serif font-bold text-3xl text-navy">Exercices interactifs</h1>
+            <p class="text-sm text-slate-500 mt-1">Ancrez vos réflexes par le quiz mélangé, la dictée avec clavier d'accents, la syntaxe et la lecture.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+            ${modeTabs.map(t => `
+              <button onclick="exerciseMode='${t.id}'; renderApp();"
+                class="px-4 py-2 rounded-xl text-sm font-semibold transition ${exerciseMode === t.id ? 'bg-navy text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+          ${content}
+        </div>
+      `;
+    }
+
+    function answerQuiz(idx) {
+      if (quizAnswered) return;
+      const q = quizPool[quizIdx];
+      quizAnswered = true;
+      quizSelected = idx;
+      appState.dailyStats.drills++;
+      if (idx === q.correctIndex) {
+        quizRoundScore++;
+      } else {
+        addMistake({
+          id: q.id,
+          type: 'mcq',
+          question: q.question,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          explanation: q.explanation,
+          level: q.level,
+          topic: q.topic
+        });
+      }
+      saveState();
+      renderNav();
+      renderApp();
+    }
+
+    function nextQuizQuestion() {
+      if (quizIdx + 1 >= quizPool.length) {
+        quizRoundDone = true;
+      } else {
+        quizIdx++;
+        quizAnswered = false;
+        quizSelected = null;
+      }
+      renderApp();
+    }
+
+    function checkClozeAnswer() {
+      if (clozeChecked) return;
+      const item = clozePool[clozeIdx];
+      const expected = clozeSubMode === 'dictation' ? item.fullSentence : item.answer;
+      const userNorm = normalizeFrench(clozeInputVal);
+      const expNorm = normalizeFrench(expected);
+      if (!userNorm) {
+        showToast('Veuillez saisir une réponse avant de vérifier.');
+        return;
+      }
+      clozeChecked = true;
+      appState.dailyStats.drills++;
+
+      if (userNorm === expNorm) {
+        clozeStatus = 'exact';
+      } else if (stripAccents(userNorm) === stripAccents(expNorm)) {
+        clozeStatus = 'accent';
+        addMistake({
+          id: `${item.id}_${clozeSubMode}`,
+          type: 'text',
+          question: clozeSubMode === 'dictation' ? `Dictée (${item.level}) : écoutez et réécrivez la phrase.` : item.cloze,
+          expectedText: expected,
+          audioText: item.fullSentence,
+          explanation: `Attention aux accents ! ${item.hint}`,
+          level: item.level,
+          topic: item.topic
+        });
+      } else {
+        clozeStatus = 'wrong';
+        addMistake({
+          id: `${item.id}_${clozeSubMode}`,
+          type: 'text',
+          question: clozeSubMode === 'dictation' ? `Dictée (${item.level}) : écoutez et réécrivez la phrase.` : item.cloze,
+          expectedText: expected,
+          audioText: item.fullSentence,
+          explanation: item.hint,
+          level: item.level,
+          topic: item.topic
+        });
+      }
+      saveState();
+      renderNav();
+      renderApp();
+    }
+
+    function nextClozeItem() {
+      clozeIdx = (clozeIdx + 1) % clozePool.length;
+      clozeInputVal = '';
+      clozeChecked = false;
+      clozeStatus = null;
+      renderApp();
+      setTimeout(() => {
+        const inp = document.getElementById('cloze-input');
+        if (inp) inp.focus();
+      }, 30);
+    }
+
+    function pickSbToken(availIdx) {
+      if (sbChecked) return;
+      const [tok] = sbAvailable.splice(availIdx, 1);
+      sbChosen.push(tok);
+      renderApp();
+    }
+
+    function removeSbToken(chosenIdx) {
+      if (sbChecked) return;
+      const [tok] = sbChosen.splice(chosenIdx, 1);
+      sbAvailable.push(tok);
+      renderApp();
+    }
+
+    function checkSentenceBuilder() {
+      if (sbChecked) return;
+      const item = SENTENCE_BUILDERS[sbOrder[sbPos]];
+      const built = sbChosen.map(t => t.text).join(' ');
+      const target = item.tokens.join(' ');
+      sbChecked = true;
+      sbCorrect = built === target;
+      appState.dailyStats.drills++;
+      if (!sbCorrect) {
+        addMistake({
+          id: item.id,
+          type: 'text',
+          question: `Constructeur : ${item.prompt}`,
+          expectedText: target,
+          audioText: target,
+          explanation: item.hint,
+          level: item.level,
+          topic: 'Syntaxe'
+        });
+      }
+      saveState();
+      renderNav();
+      renderApp();
+    }
+
+    function answerReading(textId, questionId, idx) {
+      if (readingAnswered[questionId] !== undefined) return; // Locked once answered
+      readingAnswered[questionId] = idx;
+      appState.dailyStats.drills++;
+      const txt = READING_TEXTS.find(r => r.id === textId);
+      const q = txt && txt.questions.find(x => x.id === questionId);
+      if (q && idx !== q.correctIndex) {
+        addMistake({
+          id: q.id,
+          type: 'mcq',
+          question: `[${txt.title}] ${q.q}`,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          explanation: q.explanation,
+          level: txt.level,
+          topic: 'Compréhension'
+        });
+      }
+      saveState();
+      renderNav();
+      renderApp();
+    }
+
+    // Event delegation for vocab tooltips in Reading mode
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.classList.contains('vocab-term')) {
+        const term = e.target.textContent;
+        const def = e.target.getAttribute('data-def');
+        const box = document.getElementById('vocab-def-box');
+        if (box && def) {
+          box.innerHTML = `<strong class="text-navy">${escapeHTML(term)}</strong> : ${escapeHTML(def)}`;
+        }
+      }
+    });
+
+    // =========================================================================
+    // 17. TAB 4: CARTES SM-2 (True SM-2 Spaced Repetition Engine)
+    // =========================================================================
+    function computeSM2(prev, quality) {
+      // quality: 0 = Again (<10m), 1 = Hard, 2 = Good, 3 = Easy
+      const st = prev ? { ...prev } : { reps: 0, interval: 0, ease: 2.5, due: 0, lapses: 0 };
+      const now = Date.now();
+      const DAY = 24 * 60 * 60 * 1000;
+      const TEN_MIN = 10 * 60 * 1000;
+
+      if (quality === 0) {
+        st.reps = 0;
+        st.interval = 0;
+        st.ease = Math.max(1.3, +(st.ease - 0.2).toFixed(2));
+        st.lapses = (st.lapses || 0) + 1;
+        st.due = now + TEN_MIN;
+        return st;
+      }
+
+      if (quality === 1) {
+        st.interval = st.reps === 0 ? 1 : Math.max(1, Math.round(st.interval * 1.2));
+        st.ease = Math.max(1.3, +(st.ease - 0.15).toFixed(2));
+        st.reps += 1;
+      } else if (quality === 2) {
+        if (st.reps === 0) st.interval = 1;
+        else if (st.reps === 1) st.interval = 3;
+        else st.interval = Math.max(1, Math.round(st.interval * st.ease));
+        st.reps += 1;
+      } else if (quality === 3) {
+        if (st.reps === 0) st.interval = 4;
+        else st.interval = Math.max(2, Math.round(st.interval * st.ease * 1.3));
+        st.ease = Math.min(3.0, +(st.ease + 0.15).toFixed(2));
+        st.reps += 1;
+      }
+
+      st.due = now + st.interval * DAY;
+      return st;
+    }
+
+    function previewIntervalLabel(prev, quality) {
+      const next = computeSM2(prev, quality);
+      if (quality === 0) return '< 10 min';
+      return `${next.interval} j`;
+    }
+
+    function initSrsQueue() {
+      const now = Date.now();
+      const filtered = srsDeckFilter === 'Tous' ? FLASHCARDS : FLASHCARDS.filter(c => c.deck === srsDeckFilter);
+      const dueCards = filtered.filter(c => {
+        const st = appState.srsState[c.id];
+        return !st || st.due <= now;
+      });
+
+      if (srsStudyAhead) {
+        srsQueue = [...filtered].sort((a, b) => (appState.srsState[a.id]?.due || 0) - (appState.srsState[b.id]?.due || 0));
+      } else {
+        srsQueue = shuffleArray(dueCards);
+      }
+      srsFlipped = false;
+    }
+
+    function rateSrsCard(quality) {
+      const card = srsQueue[0];
+      if (!card) return;
+      const prev = appState.srsState[card.id];
+      const updated = computeSM2(prev, quality);
+      appState.srsState[card.id] = updated;
+      appState.dailyStats.cards++;
+      saveState();
+
+      srsFlipped = false;
+      srsQueue.shift();
+      // If "Again", re-insert near the end of current session queue so learner sees it again
+      if (quality === 0) {
+        const insertPos = Math.min(3, srsQueue.length);
+        srsQueue.splice(insertPos, 0, card);
+      }
+      renderNav();
+      renderApp();
+    }
+
+    function renderSRS() {
+      const decks = [
+        'Tous',
+        'Verbes à prépositions (à vs de)',
+        'Déclencheurs du subjonctif',
+        'Vocabulaire pro & quotidien (A2–B1)',
+        'Connecteurs & Nuances (B2–C1)'
+      ];
+      const now = Date.now();
+      const matureCount = FLASHCARDS.filter(c => (appState.srsState[c.id]?.interval || 0) >= 7).length;
+      const dueTotal = getDueSrsCount();
+      const card = srsQueue[0];
+
+      let cardArea = '';
+      if (!card) {
+        cardArea = `
+          <div class="bg-white rounded-3xl p-10 text-center border border-slate-200/80 shadow-sm space-y-4 max-w-xl mx-auto">
+            <div class="text-4xl">&#127881;</div>
+            <h2 class="font-serif font-bold text-2xl text-navy">Toutes les cartes dues sont révisées !</h2>
+            <p class="text-sm text-slate-500">
+              L'algorithme SM-2 a programmé vos prochaines révisions selon votre courbe de mémorisation. Revenez demain ou entraînez-vous en avance.
+            </p>
+            <button onclick="srsStudyAhead=true; initSrsQueue(); renderApp();"
+              class="px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-slate-800 transition">
+              Réviser tout le paquet en avance
+            </button>
+          </div>
+        `;
+      } else {
+        const st = appState.srsState[card.id];
+        const statusLabel = !st ? 'Nouvelle'
+          : st.interval >= 7 ? `Acquise (${st.interval}j)`
+          : `En cours (${st.interval}j)`;
+
+        cardArea = `
+          <div class="max-w-xl mx-auto space-y-5">
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+              <span>${srsStudyAhead ? 'Mode révision anticipée' : 'Cartes dues restantes'} : <strong class="text-navy">${srsQueue.length}</strong></span>
+              <span>Facteur de facilité : <strong>${(st?.ease || 2.5).toFixed(2)}</strong></span>
+            </div>
+
+            <div class="perspective-1000">
+              <div class="flip-card-inner ${srsFlipped ? 'flipped' : ''}" onclick="srsFlipped=!srsFlipped; renderApp();">
+                <!-- Front -->
+                <div class="flip-card-front bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-400">${card.deck}</span>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-french">${statusLabel}</span>
+                  </div>
+                  <div class="text-center my-6">
+                    <div class="font-serif font-bold text-2xl sm:text-3xl text-navy mb-4">${card.front}</div>
+                    <div onclick="event.stopPropagation()">${audioButtonsHTML(card.ttsText || card.front)}</div>
+                  </div>
+                  <div class="text-center text-xs text-slate-400 font-medium">Cliquez sur la carte pour révéler la réponse</div>
+                </div>
+
+                <!-- Back -->
+                <div class="flip-card-back bg-navy text-white rounded-3xl p-8 shadow-md flex flex-col justify-between cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-blue-300">${card.front}</span>
+                    <span class="text-xs text-slate-400">${statusLabel}</span>
+                  </div>
+                  <div class="text-center my-4 space-y-3">
+                    <div class="text-lg sm:text-xl font-semibold text-white">${card.back}</div>
+                    <div class="p-3.5 rounded-xl bg-white/10 text-sm text-blue-100 italic">« ${card.example} »</div>
+                    <div onclick="event.stopPropagation()">${audioButtonsHTML(card.example)}</div>
+                  </div>
+                  <div class="text-center text-xs text-slate-400">Évaluez votre rappel ci-dessous (SM-2)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button onclick="rateSrsCard(0)" class="py-3 px-3 rounded-xl bg-red-50 text-terracotta border border-red-200 font-semibold text-xs hover:bg-red-100 transition flex flex-col items-center">
+                <span class="text-sm">À revoir</span>
+                <span class="opacity-75 mt-0.5">${previewIntervalLabel(st, 0)}</span>
+              </button>
+              <button onclick="rateSrsCard(1)" class="py-3 px-3 rounded-xl bg-amber-50 text-amberwarm border border-amber-200 font-semibold text-xs hover:bg-amber-100 transition flex flex-col items-center">
+                <span class="text-sm">Difficile</span>
+                <span class="opacity-75 mt-0.5">${previewIntervalLabel(st, 1)}</span>
+              </button>
+              <button onclick="rateSrsCard(2)" class="py-3 px-3 rounded-xl bg-blue-50 text-french border border-blue-200 font-semibold text-xs hover:bg-blue-100 transition flex flex-col items-center">
+                <span class="text-sm">Bien</span>
+                <span class="opacity-75 mt-0.5">${previewIntervalLabel(st, 2)}</span>
+              </button>
+              <button onclick="rateSrsCard(3)" class="py-3 px-3 rounded-xl bg-emerald/10 text-emerald border border-emerald/30 font-semibold text-xs hover:bg-emerald/20 transition flex flex-col items-center">
+                <span class="text-sm">Facile</span>
+                <span class="opacity-75 mt-0.5">${previewIntervalLabel(st, 3)}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 class="font-serif font-bold text-3xl text-navy">Cartes SM-2</h1>
+              <p class="text-sm text-slate-500 mt-1">Vraie répétition espacée SM-2 avec intervalles adaptatifs et audio nettoyé.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-navy">
+                Dues : <span class="text-french font-bold">${dueTotal}</span> &bull; Acquises (&ge;7j) : <span class="text-emerald font-bold">${matureCount}/${FLASHCARDS.length}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${decks.map(d => `
+              <button onclick="srsDeckFilter='${d.replace(/'/g, "\\'")}'; srsStudyAhead=false; initSrsQueue(); renderApp();"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${srsDeckFilter === d ? 'bg-navy text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                ${d}
+              </button>
+            `).join('')}
+          </div>
+
+          ${cardArea}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 18. TAB 5: CARNET D'ERREURS (Unified MCQ + Text/Dictation Mistake Tracker)
+    // =========================================================================
+    function addMistake(item) {
+      if (!appState.mistakes.some(m => m.id === item.id)) {
+        appState.mistakes.unshift({
+          id: item.id,
+          type: item.type || 'mcq',
+          question: item.question,
+          options: item.options || null,
+          correctIndex: item.correctIndex ?? null,
+          expectedText: item.expectedText || null,
+          audioText: item.audioText || null,
+          explanation: item.explanation,
+          level: item.level || 'B1',
+          topic: item.topic || 'Grammaire'
+        });
+      }
+    }
+
+    function attemptMistakeRetryMCQ(mistakeId, chosenIdx) {
+      const m = appState.mistakes.find(x => x.id === mistakeId);
+      if (!m) return;
+      if (chosenIdx === m.correctIndex) {
+        appState.mistakes = appState.mistakes.filter(x => x.id !== mistakeId);
+        retryingMistakeId = null;
+        retryFeedback = null;
+        saveState();
+        renderNav();
+        showToast('Bravo ! Erreur corrigée et retirée du carnet.');
+      } else {
+        retryFeedback = { id: mistakeId, msg: 'Pas encore ! Relisez la règle et réessayez.' };
+      }
+      renderApp();
+    }
+
+    function attemptMistakeRetryText(mistakeId) {
+      const m = appState.mistakes.find(x => x.id === mistakeId);
+      if (!m) return;
+      const userNorm = normalizeFrench(retryTextInput);
+      const expNorm = normalizeFrench(m.expectedText);
+      if (userNorm === expNorm) {
+        appState.mistakes = appState.mistakes.filter(x => x.id !== mistakeId);
+        retryingMistakeId = null;
+        retryFeedback = null;
+        retryTextInput = '';
+        saveState();
+        renderNav();
+        showToast('Bravo ! Production validée et retirée du carnet.');
+      } else if (stripAccents(userNorm) === stripAccents(expNorm)) {
+        retryFeedback = { id: mistakeId, msg: 'Presque ! Vérifiez les accents.' };
+      } else {
+        retryFeedback = { id: mistakeId, msg: 'Pas encore ! Vérifiez la règle et réessayez.' };
+      }
+      renderApp();
+    }
+
+    function renderMistakes() {
+      if (appState.mistakes.length === 0) {
+        return `
+          <div class="space-y-6">
+            <div>
+              <h1 class="font-serif font-bold text-3xl text-navy">Carnet d'erreurs</h1>
+              <p class="text-sm text-slate-500 mt-1">Toutes vos erreurs (diagnostic, quiz, dictée, constructeur et lecture) sont centralisées ici.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-10 text-center border border-slate-200/80 shadow-sm space-y-3">
+              <div class="text-4xl">&#127881;</div>
+              <h2 class="font-serif font-bold text-xl text-navy">Votre carnet est vide !</h2>
+              <p class="text-sm text-slate-500 max-w-md mx-auto">
+                Aucune erreur en attente. Faites le diagnostic, un quiz mélangé ou une séance de dictée pour repérer les points à renforcer.
+              </p>
+              <button onclick="switchTab('exercises')" class="mt-2 px-5 py-2.5 rounded-xl bg-french text-white text-sm font-semibold hover:bg-blue-700 transition">
+                Aller aux exercices
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="font-serif font-bold text-3xl text-navy">Carnet d'erreurs (${appState.mistakes.length})</h1>
+            <p class="text-sm text-slate-500 mt-1">Relisez l'explication puis cliquez sur « Réessayer » pour valider votre maîtrise et vider le carnet.</p>
+          </div>
+          <div class="space-y-4">
+            ${appState.mistakes.map(m => {
+              const isRetrying = retryingMistakeId === m.id;
+              return `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-terracotta">${m.level}</span>
+                      <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${m.topic}</span>
+                      <span class="text-[11px] font-medium text-slate-400">${m.type === 'text' ? 'Production écrite' : 'QCM'}</span>
+                    </div>
+                    ${!isRetrying ? `
+                      <button onclick="retryingMistakeId='${m.id}'; retryFeedback=null; retryTextInput=''; renderApp();"
+                        class="px-3.5 py-1.5 rounded-xl bg-navy text-white text-xs font-semibold hover:bg-slate-800 transition">
+                        Réessayer
+                      </button>
+                    ` : ''}
+                  </div>
+                  <div class="flex items-start justify-between gap-3">
+                    <p class="text-base font-medium text-navy">${m.question}</p>
+                    ${m.audioText ? audioButtonsHTML(m.audioText) : ''}
+                  </div>
+
+                  ${isRetrying ? (
+                    m.type === 'text' ? `
+                      <div class="space-y-3 pt-2">
+                        <input id="mistake-text-input" type="text" value="${escapeHTML(retryTextInput)}"
+                          oninput="retryTextInput=this.value"
+                          onkeydown="if(event.key==='Enter') attemptMistakeRetryText('${m.id}')"
+                          placeholder="Tapez la réponse exacte..."
+                          class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-french focus:outline-none text-sm text-navy" />
+                        ${accentKeyboardHTML('mistake-text-input')}
+                        <div class="flex items-center justify-between">
+                          ${retryFeedback && retryFeedback.id === m.id ? `<p class="text-xs font-semibold text-terracotta">${retryFeedback.msg}</p>` : '<span></span>'}
+                          <button onclick="attemptMistakeRetryText('${m.id}')" class="px-4 py-2 rounded-xl bg-french text-white text-xs font-semibold hover:bg-blue-700 transition">
+                            Valider
+                          </button>
+                        </div>
+                      </div>
+                    ` : `
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                        ${m.options.map((opt, idx) => `
+                          <button onclick="attemptMistakeRetryMCQ('${m.id}', ${idx})"
+                            class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-french hover:bg-blue-50/40 text-sm font-medium text-navy transition">
+                            ${opt}
+                          </button>
+                        `).join('')}
+                      </div>
+                      ${retryFeedback && retryFeedback.id === m.id ? `<p class="text-xs font-semibold text-terracotta">${retryFeedback.msg}</p>` : ''}
+                    `
+                  ) : `
+                    <div class="p-3.5 rounded-xl bg-paper border border-slate-200/70 text-sm text-slate-700">
+                      <strong class="text-emerald">Réponse attendue : ${m.type === 'text' ? escapeHTML(m.expectedText) : escapeHTML(m.options[m.correctIndex])}</strong><br/>
+                      <span class="text-xs text-slate-600">${m.explanation}</span>
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 19. MAIN RENDER LOOP
+    // =========================================================================
+    function renderApp() {
+      const container = document.getElementById('app-content');
+      if (currentTab === 'dashboard') container.innerHTML = renderDashboard();
+      else if (currentTab === 'courses') container.innerHTML = renderCourses();
+      else if (currentTab === 'exercises') container.innerHTML = renderExercises();
+      else if (currentTab === 'srs') container.innerHTML = renderSRS();
+      else if (currentTab === 'mistakes') container.innerHTML = renderMistakes();
+      updateGlobalProgressUI();
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initQuizPool();
+      initClozePool();
+      initSrsQueue();
+      renderNav();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
