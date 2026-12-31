@@ -257,6 +257,13 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        /* 手機窄芒防重疊修正 */
+    .brand { overflow: hidden; }
+    @media (max-width: 480px) {
+      .brand-title { display: none; }
+      .header-inner { padding: 0 10px; gap: 6px; }
+      .controls { gap: 4px; }
+    }
   </style>
 </head>
 <body class="stage-romaji_ruby">
