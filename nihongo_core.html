@@ -884,8 +884,7 @@
       } catch (e) {}
       return getDefaultState();
     }
-    let state = loadState();
-    function saveState(skipCloud = false) {
+       function saveState(skipCloud = false) {
       if (!skipCloud) state.updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (!skipCloud && typeof window.scheduleCloudSync === 'function') {
