@@ -72,7 +72,7 @@
       padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
       transition: background 0.22s, color 0.22s;
     }
-    @media (min-width: 768px) { body { padding-bottom: 3rem; } }
+    @media (min-width: 860px) { body { padding-bottom: 3rem; } }
 
     .font-jp { font-family: var(--font-jp); }
     .hidden { display: none !important; }
@@ -93,6 +93,7 @@
     /* Header */
     .header {
       position: sticky; top: 0; z-index: 30;
+      background: var(--bg);
       background: color-mix(in srgb, var(--bg) 92%, transparent);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -116,7 +117,8 @@
     .desktop-nav {
       display: none; background: var(--soft); padding: 4px; border-radius: 13px; gap: 3px;
     }
-    @media (min-width: 768px) { .desktop-nav { display: flex; } }
+    .desktop-nav .dnav-btn { white-space: nowrap; }
+    @media (min-width: 860px) { .desktop-nav { display: flex; } }
     .controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     .main { max-width: 1120px; margin: 0 auto; padding: 18px 14px 24px; }
@@ -225,12 +227,13 @@
     /* Mobile Bottom Nav */
     .mobile-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--bg);
       background: color-mix(in srgb, var(--bg) 95%, transparent);
       backdrop-filter: blur(12px); border-top: 1px solid var(--border);
       padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
       display: grid; grid-template-columns: repeat(5, 1fr);
     }
-    @media (min-width: 768px) { .mobile-nav { display: none; } }
+    @media (min-width: 860px) { .mobile-nav { display: none; } }
     .mnav-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 2px; padding: 6px 2px; font-size: 10px; font-weight: 600; color: var(--muted);
@@ -250,7 +253,7 @@
       overflow-y: auto; padding: 20px; box-shadow: 0 18px 50px rgba(0,0,0,0.35);
     }
     .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%) translateY(-10px);
       z-index: 80; opacity: 0; pointer-events: none; transition: all 0.25s;
       background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 999px;
       font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
@@ -885,7 +888,10 @@
       } catch (e) {}
       return getDefaultState();
     }
-       function saveState(skipCloud = false) {
+
+    let state = loadState();
+
+    function saveState(skipCloud = false) {
       if (!skipCloud) state.updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (!skipCloud && typeof window.scheduleCloudSync === 'function') {
@@ -904,20 +910,6 @@
       },
       showToast: (msg, icon) => showToast(msg, icon)
     };
-    
-    function getAllVocab() {
-      return [...CORE_VOCAB, ...(Array.isArray(state.customVocab) ? state.customVocab : [])];
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return { ...getDefaultState(), ...JSON.parse(raw) };
-      } catch (e) {}
-      return getDefaultState();
-    }
-    let state = loadState();
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
 
     function touchStreak() {
       const today = new Date().toISOString().slice(0, 10);
@@ -2148,7 +2140,6 @@
         setupBox.classList.remove('hidden');
       }
     }
-    renderAll()
   </script>
 </body>
 </html>

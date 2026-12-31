@@ -1,0 +1,8 @@
+{
+  "name": "湯旅日語 (YuTabi Japanese) Pro",
+  "short_name": "湯旅日語",
+  "start_url": "./yutabi_japanese_pro.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#C84B31"
+}

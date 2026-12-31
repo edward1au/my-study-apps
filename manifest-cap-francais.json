@@ -1,0 +1,8 @@
+{
+  "name": "Cap Français v2 — Parcours A2 à C1",
+  "short_name": "Cap Français",
+  "start_url": "./cap_francais.html",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#1E293B"
+}
