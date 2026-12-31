@@ -1,0 +1,8 @@
+{
+  "name": "日語築基 (Nihongo Core)",
+  "short_name": "日語築基",
+  "start_url": "./nihongo_core.html",
+  "display": "standalone",
+  "background_color": "#F9F7F2",
+  "theme_color": "#1E3A5F"
+}
