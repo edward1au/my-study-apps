@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>日語築基 (Nihongo Core) v2.1｜零基礎系統 N5 學習 App</title>
+
+  <!-- ==================== 1. FULL PWA META TAGS (iOS & Android) ==================== -->
+  <meta name="theme-color" content="#1E3A5F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="日語築基">
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- Inline SVG Data-URI Favicon & Apple Touch Icon (Indigo #1E3A5F + White 築) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231E3A5F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='serif' font-weight='700' font-size='104'%3E%E7%AF%89%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231E3A5F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='serif' font-weight='700' font-size='104'%3E%E7%AF%89%3C/text%3E%3C/svg%3E">
+  <!-- 部署到 GitHub Pages 時，可喺同一個資料夾放入 manifest.json 以支援 Android 原生安裝提示 -->
+  <link rel="manifest" href="manifest.json">
+  <style>
+    /* =========================================================================
+       DESIGN SYSTEM: MODERN JAPANESE STUDY ROOM (INDIGO + WASHI + MATCHA)
+       Zero External CDN / Offline Ready / Mobile-First
+       ========================================================================= */
+    :root {
+      --bg: #F9F7F2;
+      --card: #FFFFFF;
+      --soft: #F0ECE3;
+      --text: #1B2430;
+      --muted: #5F6B7A;
+      --indigo: #1E3A5F;
+      --indigo-soft: #E6EEF6;
+      --matcha: #4A7C59;
+      --matcha-soft: #E6F0E9;
+      --terra: #C85A32;
+      --terra-soft: #F9EAE4;
+      --amber-bg: #FEF6E4;
+      --amber-text: #8A5300;
+      --border: rgba(30, 58, 95, 0.14);
+      --shadow: 0 2px 10px rgba(27, 36, 48, 0.05);
+      --radius-lg: 20px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Hiragino Sans", "Segoe UI", sans-serif;
+      --font-jp: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Hiragino Kaku Gothic ProN", serif;
+    }
+
+    html.dark {
+      --bg: #12161C;
+      --card: #1B212B;
+      --soft: #252D3A;
+      --text: #F2F4F7;
+      --muted: #9AA6B8;
+      --indigo: #5B8FD9;
+      --indigo-soft: rgba(91, 143, 217, 0.18);
+      --matcha: #68B07D;
+      --matcha-soft: rgba(104, 176, 125, 0.18);
+      --terra: #E2754D;
+      --terra-soft: rgba(226, 117, 77, 0.18);
+      --amber-bg: rgba(217, 155, 40, 0.16);
+      --amber-text: #F6D08A;
+      --border: rgba(255, 255, 255, 0.11);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+      transition: background 0.22s, color 0.22s;
+    }
+    @media (min-width: 768px) { body { padding-bottom: 3rem; } }
+
+    .font-jp { font-family: var(--font-jp); }
+    .hidden { display: none !important; }
+
+    /* 3-Stage <ruby> & Romaji Global Rules */
+    ruby { ruby-align: center; }
+    rt {
+      font-family: var(--font-sans);
+      font-size: 0.56em;
+      font-weight: 600;
+      color: var(--indigo);
+      user-select: none;
+    }
+    body.stage-ruby_only .romaji-line { display: none !important; }
+    body.stage-plain .romaji-line { display: none !important; }
+    body.stage-plain rt { display: none !important; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0 12px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--indigo); color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-family: var(--font-jp); font-weight: 700; font-size: 16px;
+    }
+    .brand-title { font-family: var(--font-jp); font-weight: 700; font-size: 16px; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--muted); display: none; }
+    @media (min-width: 1040px) { .brand-sub { display: block; } }
+
+    .desktop-nav {
+      display: none; background: var(--soft); padding: 4px; border-radius: 13px; gap: 3px;
+    }
+    @media (min-width: 768px) { .desktop-nav { display: flex; } }
+    .controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .main { max-width: 1120px; margin: 0 auto; padding: 18px 14px 24px; }
+    @media (min-width: 768px) { .main { padding: 24px 20px; } }
+
+    /* Buttons */
+    button {
+      font-family: inherit; cursor: pointer; border: none; background: none; color: inherit;
+      transition: transform 0.12s, opacity 0.15s, background 0.15s, border-color 0.15s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 8px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-xs { padding: 5px 8px; font-size: 11px; border-radius: 8px; }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-terra { background: var(--terra); color: #fff; }
+    .btn-matcha { background: var(--matcha); color: #fff; }
+    .btn-dark { background: var(--text); color: var(--bg); }
+    .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-pill { border-radius: 999px; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow);
+    }
+    @media (min-width: 640px) { .card { padding: 22px; } }
+    .soft-box {
+      background: var(--soft); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 13px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .scroll-x { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .scroll-x::-webkit-scrollbar { display: none; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--indigo-soft); color: var(--indigo);
+    }
+    .badge-matcha { background: var(--matcha-soft); color: var(--matcha); }
+    .badge-terra { background: var(--terra-soft); color: var(--terra); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+
+    .text-muted { color: var(--muted); }
+    .text-indigo { color: var(--indigo); }
+    .text-matcha { color: var(--matcha); }
+    .text-terra { color: var(--terra); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13.5px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 21px; }
+    .fw-bold { font-weight: 700; }
+
+    /* Progress Bar */
+    .progress-track { width: 100%; height: 9px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--matcha)); border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Quiz / Choice Buttons */
+    .opt-btn {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
+      background: var(--soft); border: 1.5px solid var(--border); font-size: 14px; font-weight: 600;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--indigo); }
+    .opt-btn.ok { background: var(--matcha-soft); border-color: var(--matcha); color: var(--matcha); }
+    .opt-btn.ng { background: var(--terra-soft); border-color: var(--terra); color: var(--terra); }
+
+    /* Kana Cell */
+    .kana-cell {
+      position: relative; background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 10px 4px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .kana-cell.mastered { background: var(--matcha-soft); border-color: var(--matcha); }
+    .kana-check {
+      position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 999px;
+      font-size: 10px; display: flex; align-items: center; justify-content: center;
+      background: var(--soft); color: var(--muted); border: 1px solid var(--border);
+    }
+    .kana-cell.mastered .kana-check { background: var(--matcha); color: #fff; border-color: var(--matcha); }
+
+    /* Inputs */
+    input[type="text"], textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      background: var(--soft); color: var(--text); border: 1px solid var(--border);
+      font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--indigo); }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: color-mix(in srgb, var(--bg) 95%, transparent);
+      backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: repeat(5, 1fr);
+    }
+    @media (min-width: 768px) { .mobile-nav { display: none; } }
+    .mnav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 6px 2px; font-size: 10px; font-weight: 600; color: var(--muted);
+    }
+    .mnav-btn.active { color: var(--indigo); font-weight: 700; }
+    .mnav-icon { font-size: 18px; line-height: 1.1; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(12, 16, 22, 0.65); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; width: 100%; max-width: 540px; max-height: 92vh;
+      overflow-y: auto; padding: 20px; box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+    }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      z-index: 80; opacity: 0; pointer-events: none; transition: all 0.25s;
+      background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body class="stage-romaji_ruby">
+
+  <!-- Toast -->
+  <div id="toast" class="toast">✨ 已更新</div>
+
+  <!-- Top Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">築</div>
+        <div>
+          <div class="brand-title">日語築基 <span style="font-size:11px;color:var(--terra);font-family:var(--font-sans);">CORE v2.1</span></div>
+          <div class="brand-sub">零基礎系統 N5 文法・變形・助詞・生字</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav">
+        <button data-tab="dashboard" class="dnav-btn btn btn-sm">儀表板</button>
+        <button data-tab="kana" class="dnav-btn btn btn-sm">五十音</button>
+        <button data-tab="grammar" class="dnav-btn btn btn-sm">N5 文法</button>
+        <button data-tab="conjugation" class="dnav-btn btn btn-sm">變形與助詞</button>
+        <button data-tab="vocab" class="dnav-btn btn btn-sm">核心生字</button>
+      </nav>
+
+      <div class="controls">
+        <button id="btn-stage" class="btn btn-xs btn-primary" title="三段標音切換">拼音+標音</button>
+        <button id="btn-speed" class="btn btn-xs btn-soft" title="語速切換">1.0x</button>
+        <button id="btn-cloud" class="btn btn-xs btn-soft" title="Firebase 雲端同步">☁️ 雲端</button>
+        <button id="btn-backup" class="btn btn-xs btn-soft" title="JSON 備份／還原">💾</button>
+        <button id="btn-theme" class="btn btn-xs btn-soft" title="深淺色模式">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <section id="tab-dashboard" class="tab-panel stack"></section>
+    <section id="tab-kana" class="tab-panel stack hidden"></section>
+    <section id="tab-grammar" class="tab-panel stack hidden"></section>
+    <section id="tab-conjugation" class="tab-panel stack hidden"></section>
+    <section id="tab-vocab" class="tab-panel stack hidden"></section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav">
+    <button data-tab="dashboard" class="mnav-btn"><span class="mnav-icon">📊</span><span>儀表板</span></button>
+    <button data-tab="kana" class="mnav-btn"><span class="mnav-icon font-jp">あ</span><span>五十音</span></button>
+    <button data-tab="grammar" class="mnav-btn"><span class="mnav-icon">📘</span><span>N5文法</span></button>
+    <button data-tab="conjugation" class="mnav-btn"><span class="mnav-icon">⚡</span><span>變形助詞</span></button>
+    <button data-tab="vocab" class="mnav-btn"><span class="mnav-icon">🃏</span><span>生字</span></button>
+  </nav>
+
+  <!-- Custom Vocab CSV/JSON Importer Modal -->
+  <div id="import-vocab-modal" class="modal-backdrop hidden">
+    <div class="modal-box stack">
+      <div class="between">
+        <div>
+          <h3 class="text-lg fw-bold">📥 匯入自訂詞表 (CSV / JSON)</h3>
+          <p class="text-xs text-muted">自由擴充至完整 N5 800 字或 N4，自動併入詞庫與 SM-2 記憶卡。</p>
+        </div>
+        <button id="btn-iv-close" class="btn btn-soft btn-sm">✕</button>
+      </div>
+
+      <div class="soft-box stack-sm text-xs">
+        <div class="fw-bold">支援格式範例：</div>
+        <div class="text-muted"><strong>CSV（每行一字）：</strong><code>漢字,平假名,羅馬拼音,廣東話意思,例句(選填),例句假名(選填)</code></div>
+        <div class="text-muted">例：<code>図書館,としょかん,toshokan,圖書館,図書館で勉強します。,としょかんで べんきょうします。</code></div>
+        <div class="text-muted"><strong>JSON 陣列：</strong><code>[{"display":"図書館","ttsText":"としょかん","romaji":"toshokan","zh":"圖書館"}]</code></div>
+      </div>
+
+      <textarea id="iv-input" rows="5" placeholder="貼上 CSV 或 JSON 內容..."></textarea>
+      <div class="row">
+        <label class="btn btn-outline btn-sm" style="flex:1;cursor:pointer;">
+          📂 上載 .csv / .json
+          <input id="iv-file" type="file" accept=".csv,.json,.txt,application/json,text/csv" class="hidden">
+        </label>
+        <button id="btn-iv-submit" class="btn btn-matcha btn-sm" style="flex:1;">✅ 匯入詞表</button>
+      </div>
+      <p id="iv-err" class="text-xs text-terra fw-bold hidden"></p>
+
+      <div class="between soft-box" style="background:var(--terra-soft);border-color:rgba(200,90,50,0.28);">
+        <span id="iv-count-label" class="text-xs fw-bold text-terra">目前已匯入 0 個自訂生字</span>
+        <button id="btn-iv-clear" class="btn btn-terra btn-xs">清除全部自訂生字</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE CLOUD SYNC MODAL ==================== -->
+  <div id="cloud-modal" class="modal-backdrop hidden">
+    <div class="modal-box stack">
+      <div class="between">
+        <div>
+          <h3 class="text-lg fw-bold">☁️ Firebase 雲端自動同步</h3>
+          <p class="text-xs text-muted">跨手機、平板與電腦實時同步學習進度（自動保留最新版本）。</p>
+        </div>
+        <button id="btn-cloud-close" class="btn btn-soft btn-sm">✕</button>
+      </div>
+
+      <!-- Setup Notice (Shown when firebaseConfig is still placeholder or offline) -->
+      <div id="cloud-setup-box" class="soft-box stack-sm" style="background:var(--amber-bg);color:var(--amber-text);">
+        <div class="fw-bold text-sm">📍 目前模式：本地離線模式（localStorage）</div>
+        <p class="text-xs">App 現正 100% 正常運作並自動儲存在本機。如需開啟跨裝置雲端同步，請打開原始碼底部 <code>firebaseConfig</code> 位置：</p>
+        <ol class="text-xs" style="padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+          <li>前往 Firebase Console 建立專案並開啟 <strong>Google 登入</strong>。</li>
+          <li>喺 Authentication → Authorized domains 加入你嘅 <strong>GitHub Pages 網域</strong>。</li>
+          <li>建立 Firestore 資料庫並設定 <code>users/{userId}/{document=**}</code> 安全規則。</li>
+          <li>將 <code>firebaseConfig</code> 貼入原始碼並重新上載即可！</li>
+        </ol>
+      </div>
+
+      <!-- Signed Out Panel -->
+      <div id="cloud-signed-out" class="soft-box stack-sm hidden" style="text-align:center;padding:20px;">
+        <div class="text-sm fw-bold">登入 Google 帳號以啟用自動雲端同步</div>
+        <p class="text-xs text-muted">登入後會自動比對本機與雲端嘅 <code>updatedAt</code> 時間戳，保留最新進度。</p>
+        <div style="margin-top:6px;">
+          <button id="btn-google-signin" class="btn btn-primary">🔐 使用 Google 帳號登入</button>
+        </div>
+      </div>
+
+      <!-- Signed In Panel -->
+      <div id="cloud-signed-in" class="soft-box stack-sm hidden" style="background:var(--matcha-soft);border-color:rgba(74,124,89,0.28);">
+        <div class="between">
+          <div>
+            <div class="text-xs text-matcha fw-bold">✅ 已連線至 Firebase 雲端</div>
+            <div id="cloud-user-name" class="text-sm fw-bold" style="margin-top:2px;">-</div>
+            <div id="cloud-user-email" class="text-xs text-muted">-</div>
+          </div>
+          <button id="btn-google-signout" class="btn btn-soft btn-xs">登出</button>
+        </div>
+        <div class="text-xs text-muted" style="border-top:1px solid var(--border);padding-top:8px;">
+          上次同步時間：<strong id="cloud-last-sync">尚未同步</strong>
+        </div>
+        <div class="row" style="margin-top:4px;">
+          <button id="btn-cloud-sync-now" class="btn btn-matcha btn-sm" style="flex:1;">🔄 立即雙向同步</button>
+        </div>
+      </div>
+
+      <p id="cloud-err" class="text-xs text-terra fw-bold hidden"></p>
+    </div>
+  </div>
+
+  <!-- JSON Backup / Restore / Reset Modal -->
+  <div id="backup-modal" class="modal-backdrop hidden">
+    <div class="modal-box stack">
+      <div class="between">
+        <div>
+          <h3 class="text-lg fw-bold">💾 進度備份與還原 (JSON)</h3>
+          <p class="text-xs text-muted">獨立儲存於 <code>nihongo_core_v1_state</code>，與其他 App 互不干擾。</p>
+        </div>
+        <button id="btn-backup-close" class="btn btn-soft btn-sm">✕</button>
+      </div>
+
+      <div class="soft-box stack-sm">
+        <div class="text-xs fw-bold">1. 匯出目前進度</div>
+        <div class="row">
+          <button id="btn-json-copy" class="btn btn-primary btn-sm" style="flex:1;">📋 複製 JSON 備份碼</button>
+          <button id="btn-json-dl" class="btn btn-dark btn-sm" style="flex:1;">⬇️ 下載 .json 檔案</button>
+        </div>
+      </div>
+
+      <div class="soft-box stack-sm">
+        <div class="text-xs fw-bold text-matcha">2. 貼上或上載 JSON 還原</div>
+        <textarea id="json-input" rows="4" placeholder="貼上 JSON 備份碼..."></textarea>
+        <div class="row">
+          <label class="btn btn-outline btn-sm" style="flex:1;cursor:pointer;">
+            📂 上載 .json 檔案
+            <input id="json-file" type="file" accept=".json,application/json" class="hidden">
+          </label>
+          <button id="btn-json-import" class="btn btn-matcha btn-sm" style="flex:1;">🔄 驗證並還原</button>
+        </div>
+        <p id="json-err" class="text-xs text-terra fw-bold hidden"></p>
+      </div>
+
+      <div class="soft-box stack-sm" style="background:var(--terra-soft);border-color:rgba(200,90,50,0.3);">
+        <div class="between">
+          <span class="text-xs fw-bold text-terra">⚠️ 重設全部學習進度</span>
+          <button id="btn-reset-ask" class="btn btn-terra btn-xs">重設進度</button>
+        </div>
+        <div id="reset-confirm-box" class="hidden stack-sm">
+          <p class="text-xs text-terra">確定要清除所有五十音、文法、變形紀錄同 SM-2 記憶卡進度嗎？（建議先下載 JSON 備份）</p>
+          <div class="row">
+            <button id="btn-reset-yes" class="btn btn-terra btn-xs">確定清除</button>
+            <button id="btn-reset-no" class="btn btn-soft btn-xs">取消</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KANA LAB DATA (SEION 46, DAKUON 25, YOUON 33) - PURE KANA ttsText
+    // =========================================================================
+    const KANA_SEION = [
+      {h:'あ',k:'ア',r:'a',c:'啊'},{h:'い',k:'イ',r:'i',c:'衣'},{h:'う',k:'ウ',r:'u',c:'烏'},{h:'え',k:'エ',r:'e',c:'欸'},{h:'お',k:'オ',r:'o',c:'澳'},
+      {h:'か',k:'カ',r:'ka',c:'卡'},{h:'き',k:'キ',r:'ki',c:'奇'},{h:'く',k:'ク',r:'ku',c:'庫'},{h:'け',k:'ケ',r:'ke',c:'K'},{h:'こ',k:'コ',r:'ko',c:'科'},
+      {h:'さ',k:'サ',r:'sa',c:'沙'},{h:'し',k:'シ',r:'shi',c:'詩'},{h:'す',k:'ス',r:'su',c:'蘇'},{h:'せ',k:'セ',r:'se',c:'些'},{h:'そ',k:'ソ',r:'so',c:'疏'},
+      {h:'た',k:'タ',r:'ta',c:'他'},{h:'ち',k:'チ',r:'chi',c:'知'},{h:'つ',k:'ツ',r:'tsu',c:'次'},{h:'て',k:'テ',r:'te',c:'鐵'},{h:'と',k:'ト',r:'to',c:'托'},
+      {h:'な',k:'ナ',r:'na',c:'拿'},{h:'に',k:'ニ',r:'ni',c:'妮'},{h:'ぬ',k:'ヌ',r:'nu',c:'奴'},{h:'ね',k:'ネ',r:'ne',c:'呢'},{h:'の',k:'ノ',r:'no',c:'諾'},
+      {h:'は',k:'ハ',r:'ha',c:'哈'},{h:'ひ',k:'ヒ',r:'hi',c:'希'},{h:'ふ',k:'フ',r:'fu',c:'夫'},{h:'へ',k:'ヘ',r:'he',c:'嘿'},{h:'ほ',k:'ホ',r:'ho',c:'荷'},
+      {h:'ま',k:'マ',r:'ma',c:'媽'},{h:'み',k:'ミ',r:'mi',c:'味'},{h:'む',k:'ム',r:'mu',c:'木'},{h:'め',k:'メ',r:'me',c:'咩'},{h:'も',k:'モ',r:'mo',c:'模'},
+      {h:'や',k:'ヤ',r:'ya',c:'也'},null,{h:'ゆ',k:'ユ',r:'yu',c:'優'},null,{h:'よ',k:'ヨ',r:'yo',c:'喲'},
+      {h:'ら',k:'ラ',r:'ra',c:'啦'},{h:'り',k:'リ',r:'ri',c:'里'},{h:'る',k:'ル',r:'ru',c:'路'},{h:'れ',k:'レ',r:'re',c:'咧'},{h:'ろ',k:'ロ',r:'ro',c:'囉'},
+      {h:'わ',k:'ワ',r:'wa',c:'哇'},null,null,null,{h:'を',k:'ヲ',r:'o',c:'澳'},
+      {h:'ん',k:'ン',r:'n',c:'嗯'}
+    ];
+
+    const KANA_DAKUON = [
+      {h:'が',k:'ガ',r:'ga'},{h:'ぎ',k:'ギ',r:'gi'},{h:'ぐ',k:'グ',r:'gu'},{h:'げ',k:'ゲ',r:'ge'},{h:'ご',k:'ゴ',r:'go'},
+      {h:'ざ',k:'ザ',r:'za'},{h:'じ',k:'ジ',r:'ji'},{h:'ず',k:'ズ',r:'zu'},{h:'ぜ',k:'ゼ',r:'ze'},{h:'ぞ',k:'ゾ',r:'zo'},
+      {h:'だ',k:'ダ',r:'da'},{h:'ぢ',k:'ヂ',r:'ji'},{h:'づ',k:'ヅ',r:'zu'},{h:'で',k:'デ',r:'de'},{h:'ど',k:'ド',r:'do'},
+      {h:'ば',k:'バ',r:'ba'},{h:'び',k:'ビ',r:'bi'},{h:'ぶ',k:'ブ',r:'bu'},{h:'べ',k:'ベ',r:'be'},{h:'ぼ',k:'ボ',r:'bo'},
+      {h:'ぱ',k:'パ',r:'pa'},{h:'ぴ',k:'ピ',r:'pi'},{h:'ぷ',k:'プ',r:'pu'},{h:'ぺ',k:'ペ',r:'pe'},{h:'ぽ',k:'ポ',r:'po'}
+    ];
+
+    const KANA_YOUON = [
+      {h:'きゃ',k:'キャ',r:'kya'},{h:'きゅ',k:'キュ',r:'kyu'},{h:'きょ',k:'キョ',r:'kyo'},
+      {h:'しゃ',k:'シャ',r:'sha'},{h:'しゅ',k:'シュ',r:'shu'},{h:'しょ',k:'ショ',r:'sho'},
+      {h:'ちゃ',k:'チャ',r:'cha'},{h:'ちゅ',k:'チュ',r:'chu'},{h:'ちょ',k:'チョ',r:'cho'},
+      {h:'にゃ',k:'ニャ',r:'nya'},{h:'にゅ',k:'ニュ',r:'nyu'},{h:'にょ',k:'ニョ',r:'nyo'},
+      {h:'ひゃ',k:'ヒャ',r:'hya'},{h:'ひゅ',k:'ヒュ',r:'hyu'},{h:'ひょ',k:'ヒョ',r:'hyo'},
+      {h:'みゃ',k:'ミャ',r:'mya'},{h:'みゅ',k:'ミュ',r:'myu'},{h:'みょ',k:'ミョ',r:'myo'},
+      {h:'りゃ',k:'リャ',r:'rya'},{h:'りゅ',k:'リュ',r:'ryu'},{h:'りょ',k:'リョ',r:'ryo'},
+      {h:'ぎゃ',k:'ギャ',r:'gya'},{h:'ぎゅ',k:'ギュ',r:'gyu'},{h:'ぎょ',k:'ギョ',r:'gyo'},
+      {h:'じゃ',k:'ジャ',r:'ja'},{h:'じゅ',k:'ジュ',r:'ju'},{h:'じょ',k:'ジョ',r:'jo'},
+      {h:'びゃ',k:'ビャ',r:'bya'},{h:'びゅ',k:'ビュ',r:'byu'},{h:'びょ',k:'ビョ',r:'byo'},
+      {h:'ぴゃ',k:'ピャ',r:'pya'},{h:'ぴゅ',k:'ピュ',r:'pyu'},{h:'ぴょ',k:'ピョ',r:'pyo'}
+    ];
+
+    const ALL_KANA_VALID = [...KANA_SEION.filter(Boolean), ...KANA_DAKUON, ...KANA_YOUON];
+
+    // =========================================================================
+    // 2. SYSTEMATIC N5 GRAMMAR (5 UNITS, 20 LESSONS) - PURE KANA ttsText
+    // =========================================================================
+    const GRAMMAR_UNITS = [
+      { id:1, title:'單元一：基礎句型', sub:'L1–L4' },
+      { id:2, title:'單元二：形容詞與比較', sub:'L5–L8' },
+      { id:3, title:'單元三：動詞基礎與助詞', sub:'L9–L12' },
+      { id:4, title:'單元四：核心變形實戰', sub:'L13–L16' },
+      { id:5, title:'單元五：進階表達與連接', sub:'L17–L20' }
+    ];
+
+    const GRAMMAR_LESSONS = [
+      { id:1, unit:1, title:'L1 は / です / じゃありません / か', pattern:'N1 は N2 です ／ じゃありません ／ ～ですか',
+        explain:'日文最核心嘅名詞判斷句。「は」標示主題（讀作 wa）；肯定用「です」，否定用「じゃありません」，問句只需喺句尾加「か」。',
+        pitfall:'「は」做助詞一定讀 wa 唔係 ha；問句唔使調轉語序，直接加「か」就得。',
+        examples:[
+          { display:'<ruby>私<rt>わたし</rt></ruby>は<ruby>会社員<rt>かいしゃいん</rt></ruby>です。', ttsText:'わたしは かいしゃいんです。', romaji:'Watashi wa kaishain desu.', zh:'我係上班族。' },
+          { display:'<ruby>彼<rt>かれ</rt></ruby>は<ruby>学生<rt>がくせい</rt></ruby>じゃありません。', ttsText:'かれは がくせいじゃありません。', romaji:'Kare wa gakusei ja arimasen.', zh:'佢唔係學生。' },
+          { display:'<ruby>田中<rt>たなか</rt></ruby>さんは<ruby>先生<rt>せんせい</rt></ruby>ですか。', ttsText:'たなかさんは せんせいですか。', romaji:'Tanaka-san wa sensei desu ka.', zh:'田中先生係老師嗎？' }
+        ],
+        quiz:{ q:'「呢本唔係我嘅書」應該點講？', opts:['これは私の本じゃありません。','これは私の本です。','これは私の本ですか。'], ans:0, exp:'名詞禮貌否定用「じゃありません」。' }
+      },
+      { id:2, unit:1, title:'L2 指示代詞：これ・それ・あれ／この・その・あの', pattern:'これ（名詞）／ この + 名詞',
+        explain:'「これ・それ・あれ」單獨做名詞用；「この・その・あの」後面一定要跟名詞（例如：この本＝呢本書）。',
+        pitfall:'唔可以講「これ本」，一定要講「この本」！',
+        examples:[
+          { display:'それは<ruby>辞書<rt>じしょ</rt></ruby>です。', ttsText:'それは じしょです。', romaji:'Sore wa jisho desu.', zh:'（你身邊）嗰本係字典。' },
+          { display:'この<ruby>傘<rt>かさ</rt></ruby>は<ruby>私<rt>わたし</rt></ruby>のです。', ttsText:'この かさは わたしのです。', romaji:'Kono kasa wa watashi no desu.', zh:'呢把遮係我嘅。' }
+        ],
+        quiz:{ q:'想講「遠處嗰部車（車）」，應該用邊個？', opts:['あの車','あれ車','その車'], ans:0, exp:'修飾名詞「車」而且雙方都遠時用「あの」。' }
+      },
+      { id:3, unit:1, title:'L3 場所 ここ・そこ・あそこ 與時間價格', pattern:'場所 は ここです ／ 何時・いくらですか',
+        explain:'「ここ（呢度）・そこ（嗰度）・あそこ（遠處）」用來指地點；問幾點用「何時（なんじ）」，問價錢用「いくら」。',
+        pitfall:'4點讀 よじ、7點讀 しちじ、9點讀 くじ，屬必背不規則讀音。',
+        examples:[
+          { display:'<ruby>図書館<rt>としょかん</rt></ruby>はあそこです。', ttsText:'としょかんは あそこです。', romaji:'Toshokan wa asoko desu.', zh:'圖書館喺遠處嗰度。' },
+          { display:'<ruby>今<rt>いま</rt></ruby>、<ruby>何時<rt>なんじ</rt></ruby>ですか。', ttsText:'いま、なんじですか。', romaji:'Ima, nan-ji desu ka.', zh:'而家幾點呀？' },
+          { display:'このカバンはいくらですか。', ttsText:'この かばんは いくらですか。', romaji:'Kono kaban wa ikura desu ka.', zh:'呢個袋幾多錢？' }
+        ],
+        quiz:{ q:'想問「洗手間喺邊度？」，「邊度」係？', opts:['どこ','いつ','いくら'], ans:0, exp:'問地點用「どこ」（禮貌講法：どちら）。' }
+      },
+      { id:4, unit:1, title:'L4 存在句 あります・います 與方位詞', pattern:'場所 に 物 があります ／ 人 がいます',
+        explain:'無生命物件、建築物用「あります」；人或動物用「います」。配搭方位詞（上・下・中・前・後ろ）即可描述位置。',
+        pitfall:'「喺枱上面」係 机の上に，存在地點用助詞「に」唔係「で」。',
+        examples:[
+          { display:'<ruby>机<rt>つくえ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>に<ruby>本<rt>ほん</rt></ruby>があります。', ttsText:'つくえの うえに ほんが あります。', romaji:'Tsukue no ue ni hon ga arimasu.', zh:'張枱上面有書。' },
+          { display:'<ruby>公園<rt>こうえん</rt></ruby>に<ruby>犬<rt>いぬ</rt></ruby>がいます。', ttsText:'こうえんに いぬが います。', romaji:'Kōen ni inu ga imasu.', zh:'公園入面有隻狗。' }
+        ],
+        quiz:{ q:'「課室入面有老師（先生）」，動詞應該用？', opts:['います','あります','です'], ans:0, exp:'老師係有生命嘅人，存在動詞必須用「います」。' }
+      },
+      { id:5, unit:2, title:'L5 い形容詞變化（現在・否定・過去）', pattern:'〜いです ／ 〜くないです ／ 〜かったです',
+        explain:'以「い」結尾嘅形容詞（高い、寒い、新しい）。否定係去「い」加「くないです」，過去式係去「い」加「かったです」。',
+        pitfall:'「いい（好）」係大例外！否定係「よくないです」，過去式係「よかったです」。',
+        examples:[
+          { display:'<ruby>今日<rt>きょう</rt></ruby>は<ruby>寒<rt>さむ</rt></ruby>くないです。', ttsText:'きょうは さむくないです。', romaji:'Kyō wa samukunai desu.', zh:'今日唔凍。' },
+          { display:'<ruby>昨日<rt>きのう</rt></ruby>の<ruby>天気<rt>てんき</rt></ruby>はよかったです。', ttsText:'きのうの てんきは よかったです。', romaji:'Kinō no tenki wa yokatta desu.', zh:'尋日天氣好好。' }
+        ],
+        quiz:{ q:'「尋日份料理好好食（おいしい）」嘅正確過去式係？', opts:['おいしかったです','おいしいでした','おいしくないです'], ans:0, exp:'い形容詞過去式係去掉「い」加「かったです」。' }
+      },
+      { id:6, unit:2, title:'L6 な形容詞變化（靜か・便利・有名）', pattern:'な形 + です ／ じゃありません ／ な + 名詞',
+        explain:'な形容詞嘅肯定、否定、過去式變化完全同名詞一樣；但修飾名詞時，中間一定要加個「な」。',
+        pitfall:'「きれい（靚／乾淨）」同「有名（ゆうめい）」雖然有 い 音，但其實係 な形容詞！',
+        examples:[
+          { display:'この<ruby>町<rt>まち</rt></ruby>は<ruby>静<rt>しず</rt></ruby>かです。', ttsText:'この まちは しずかです。', romaji:'Kono machi wa shizuka desu.', zh:'呢個小鎮好安靜。' },
+          { display:'<ruby>京都<rt>きょうと</rt></ruby>は<ruby>有名<rt>ゆうめい</rt></ruby>な<ruby>町<rt>まち</rt></ruby>です。', ttsText:'きょうとは ゆうめいな まちです。', romaji:'Kyōto wa yūmei na machi desu.', zh:'京都係一個好有名嘅城市。' }
+        ],
+        quiz:{ q:'「乾淨嘅房間（きれい＋部屋）」正確寫法係？', opts:['きれいな部屋','きれい部屋','きれいの部屋'], ans:0, exp:'きれい 係 な形容詞，修飾名詞中間要加「な」。' }
+      },
+      { id:7, unit:2, title:'L7 喜好與能力（好き・上手・わかる）', pattern:'對象 が 好きです ／ 上手です ／ わかります',
+        explain:'表達鍾意（好き）、擅長（上手）、明白（わかります）時，對象後面用助詞「が」，唔係「を」！',
+        pitfall:'廣東話「我鍾意日本」易直譯用「を」，日文一定要講「日本が好きです」。',
+        examples:[
+          { display:'<ruby>私<rt>わたし</rt></ruby>は<ruby>音楽<rt>おんがく</rt></ruby>が<ruby>好<rt>す</rt></ruby>きです。', ttsText:'わたしは おんがくが すきです。', romaji:'Watashi wa ongaku ga suki desu.', zh:'我鍾意音樂。' },
+          { display:'<ruby>日本語<rt>にほんご</rt></ruby>が<ruby>少<rt>すこ</rt></ruby>しわかります。', ttsText:'にほんごが すこし わかります。', romaji:'Nihongo ga sukoshi wakarimasu.', zh:'我識少少日文。' }
+        ],
+        quiz:{ q:'「我明白英文（英語）」，「英語」後面應該配邊個助詞？', opts:['が','を','で'], ans:0, exp:'好き・上手・わかる 嘅對象一律用助詞「が」。' }
+      },
+      { id:8, unit:2, title:'L8 比較句（より・ほうが・一番）', pattern:'A より B のほうが〜 ／ ～で一番〜',
+        explain:'兩者比較用「A より B のほうが（比起 A，B 更……）」；三者以上最高級用「一番（いちばん）」。',
+        pitfall:'記住「のほうが」前面放勝出嗰一方！',
+        examples:[
+          { display:'バスより<ruby>電車<rt>でんしゃ</rt></ruby>のほうが<ruby>速<rt>はや</rt></ruby>いです。', ttsText:'ばすより でんしゃのほうが はやいです。', romaji:'Basu yori densha no hō ga hayai desu.', zh:'比起巴士，電車快啲。' },
+          { display:'<ruby>季節<rt>きせつ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>秋<rt>あき</rt></ruby>が<ruby>一番<rt>いちばん</rt></ruby><ruby>好<rt>す</rt></ruby>きです。', ttsText:'きせつの なかで あきが いちばん すきです。', romaji:'Kisetsu no naka de aki ga ichiban suki desu.', zh:'四季之中我最鍾意秋天。' }
+        ],
+        quiz:{ q:'「比起咖啡，我鍾意茶多啲」正確係？', opts:['コーヒーよりお茶のほうが好きです。','お茶よりコーヒーのほうが好きです。','コーヒーのほうがお茶より好きです。'], ans:0, exp:'「のほうが」前面放較鍾意嘅「お茶」。' }
+      },
+      { id:9, unit:3, title:'L9 動詞三分類與 ます形', pattern:'一類(五段) ／ 二類(一段) ／ 三類(する・くる) → 〜ます',
+        explain:'日文動詞分三類：一類（字尾 u 段音轉 i 段加 ます，如 書く→書きます）、二類（去 る 加 ます，如 食べる→食べます）、三類不規則（する→します、来る→きます）。',
+        pitfall:'「帰る（かえる）」「走る（はしる）」雖然 る 結尾，但屬一類五段動詞（帰ります）！',
+        examples:[
+          { display:'<ruby>毎日<rt>まいにち</rt></ruby><ruby>日本語<rt>にほんご</rt></ruby>を<ruby>勉強<rt>べんきょう</rt></ruby>します。', ttsText:'まいにち にほんごを べんきょうします。', romaji:'Mainichi Nihongo o benkyō shimasu.', zh:'每日都學日文。' },
+          { display:'<ruby>朝<rt>あさ</rt></ruby>パンを<ruby>食<rt>た</rt></ruby>べます。', ttsText:'あさ ぱんを たべます。', romaji:'Asa pan o tabemasu.', zh:'朝早食麵包。' }
+        ],
+        quiz:{ q:'一類動詞「飲む（のむ）」嘅 ます形係？', opts:['飲みます','飲めます','飲ます'], ans:0, exp:'五段動詞字尾 む 轉去同行 い段 みます。' }
+      },
+      { id:10, unit:3, title:'L10 核心助詞總整理（を・に・で・へ・と・から・まで）', pattern:'對象 を ／ 時間目的地 に ／ 場所工具 で ／ 伴隨 と',
+        explain:'一次分清 N5 最重要助詞：動作對象「を」、具體時間或目的地「に」、動作發生地點或工具「で」、同邊個一齊「と」、起點到終點「から〜まで」。',
+        pitfall:'喺餐廳食飯係「レストランで食べます」（動作地點用 で），唔係「に」！',
+        examples:[
+          { display:'<ruby>友達<rt>ともだち</rt></ruby>と<ruby>映画<rt>えいが</rt></ruby>を<ruby>見<rt>み</rt></ruby>ます。', ttsText:'ともだちと えいがを みます。', romaji:'Tomodachi to eiga o mimasu.', zh:'同朋友睇戲。' },
+          { display:'<ruby>九時<rt>くじ</rt></ruby>から<ruby>五時<rt>ごじ</rt></ruby>まで<ruby>働<rt>はたら</rt></ruby>きます。', ttsText:'くじから ごじまで はたらきます。', romaji:'Ku-ji kara go-ji made hatarakimasu.', zh:'由九點返工到五點。' }
+        ],
+        quiz:{ q:'「搭電車去學校」入面，「電車」後面應該配邊個助詞？', opts:['で','を','に'], ans:0, exp:'表示交通工具用助詞「で」。' }
+      },
+      { id:11, unit:3, title:'L11 動詞過去式：ました / ませんでした', pattern:'〜ました（做咗）／ 〜ませんでした（冇做）',
+        explain:'將 ます 換成 ました 就係過去肯定；換成 ませんでした 就係過去否定。',
+        pitfall:'過去否定係「〜ませんでした」，唔係「〜ませんした」！',
+        examples:[
+          { display:'<ruby>昨日<rt>きのう</rt></ruby>、<ruby>本<rt>ほん</rt></ruby>を<ruby>買<rt>か</rt></ruby>いました。', ttsText:'きのう、ほんを かいました。', romaji:'Kinō, hon o kaimashita.', zh:'尋日買咗書。' },
+          { display:'<ruby>今朝<rt>けさ</rt></ruby>、コーヒーを<ruby>飲<rt>の</rt></ruby>みませんでした。', ttsText:'けさ、こーひーを のみませんでした。', romaji:'Kesa, kōhī o nomimasen deshita.', zh:'今朝冇飲咖啡。' }
+        ],
+        quiz:{ q:'「尋日冇去（行きます）」正確寫法係？', opts:['行きませんでした','行きましたない','行きません'], ans:0, exp:'過去否定一律將 ます 變 ませんでした。' }
+      },
+      { id:12, unit:3, title:'L12 邀約與提議：〜ませんか / 〜ましょう', pattern:'動詞ます語幹 + ませんか（一齊…好嗎）／ ましょう（一齊…啦）',
+        explain:'禮貌約人用「〜ませんか」；積極提議或答應邀約用「〜ましょう」。',
+        pitfall:'「食べませんか」雖然有 ません，但係親切邀約「一齊食飯好唔好」，唔係問你「你唔食呀？」',
+        examples:[
+          { display:'<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>昼<rt>ひる</rt></ruby>ごはんを<ruby>食<rt>た</rt></ruby>べませんか。', ttsText:'いっしょに ひるごはんを たべませんか。', romaji:'Issho ni hirugohan o tabemasen ka.', zh:'一齊食午飯好唔好？' },
+          { display:'ええ、<ruby>食<rt>た</rt></ruby>べましょう。', ttsText:'ええ、たべましょう。', romaji:'Ee, tabemashō.', zh:'好呀，一齊食啦！' }
+        ],
+        quiz:{ q:'朋友約你「一緒に行きませんか」，想開心答應「好呀，去啦！」，應該答？', opts:['ええ、行きましょう。','いいえ、行きました。','ええ、行きません。'], ans:0, exp:'答應邀約用「〜ましょう」。' }
+      },
+      { id:13, unit:4, title:'L13 て形變形規則與動作串聯', pattern:'動作1（て形）、動作2。',
+        explain:'N5 最關鍵變形！一類有音便口訣（うつる→って、むぶぬ→んで、く→いて、ぐ→いで、す→して；例外 行く→行って）；二類去 る 加 て；三類 して・きて。',
+        pitfall:'「行く」係最大例外，唔係 いいて，而係「行って（いって）」！',
+        examples:[
+          { display:'<ruby>朝<rt>あさ</rt></ruby><ruby>起<rt>お</rt></ruby>きて、シャワーを<ruby>浴<rt>あ</rt></ruby>びます。', ttsText:'あさ おきて、しゃわーを あびます。', romaji:'Asa okite, shawā o abimasu.', zh:'朝早起身之後沖涼。' },
+          { display:'<ruby>図書館<rt>としょかん</rt></ruby>へ<ruby>行<rt>い</rt></ruby>って、<ruby>本<rt>ほん</rt></ruby>を<ruby>借<rt>か</rt></ruby>りました。', ttsText:'としょかんへ いって、ほんを かりました。', romaji:'Toshokan e itte, hon o karimashita.', zh:'去咗圖書館借書。' }
+        ],
+        quiz:{ q:'動詞「飲む（のむ）」嘅 て形係？', opts:['飲んで','飲って','飲いて'], ans:0, exp:'口訣「むぶぬ → んで」，所以 飲む → 飲んで。' }
+      },
+      { id:14, unit:4, title:'L14 請求 てください 與進行／狀態 ています', pattern:'動詞て形 + ください ／ 動詞て形 + います',
+        explain:'「〜てください」係禮貌請求（請做…）；「〜ています」表示正在進行（食緊飯）或持續狀態（住喺香港、結咗婚）。',
+        pitfall:'「我住喺香港」一定要講「香港に住んでいます」，唔係「住みます」。',
+        examples:[
+          { display:'もう<ruby>一度<rt>いちど</rt></ruby><ruby>言<rt>い</rt></ruby>ってください。', ttsText:'もういちど いってください。', romaji:'Mō ichido itte kudasai.', zh:'唔該再講一次。' },
+          { display:'<ruby>今<rt>いま</rt></ruby>、<ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>っています。', ttsText:'いま、あめが ふっています。', romaji:'Ima, ame ga futte imasu.', zh:'而家落緊雨。' }
+        ],
+        quiz:{ q:'「我而家睇緊書（読む）」，正確係？', opts:['今、本を読んでいます。','今、本を読みました。','今、本を読んでください。'], ans:0, exp:'正在進行嘅動作用「て形＋います」。' }
+      },
+      { id:15, unit:4, title:'L15 許可 てもいいです 與禁止 てはいけません', pattern:'〜てもいいですか（可以嗎）／ 〜てはいけません（唔准）',
+        explain:'問准許用「〜てもいいですか」；表達規則禁止用「〜てはいけません」。',
+        pitfall:'回應「〜てもいいですか」若要婉拒，通常唔直接講「いけません」，多數講「すみません、ちょっと…」。',
+        examples:[
+          { display:'ここに<ruby>座<rt>すわ</rt></ruby>ってもいいですか。', ttsText:'ここに すわっても いいですか。', romaji:'Koko ni suwatte mo ii desu ka.', zh:'請問可以坐呢度嗎？' },
+          { display:'ここで<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>撮<rt>と</rt></ruby>ってはいけません。', ttsText:'ここで しゃしんを とっては いけません。', romaji:'Koko de shashin o totte wa ikemasen.', zh:'呢度唔准影相。' }
+        ],
+        quiz:{ q:'想問「可以開冷氣嗎？」，句尾應該用？', opts:['〜てもいいですか','〜てはいけません','〜てください'], ans:0, exp:'請求許可一律用「〜てもいいですか」。' }
+      },
+      { id:16, unit:4, title:'L16 ない形 與 ないでください／なければなりません', pattern:'〜ないでください（請唔好）／ 〜なければなりません（必須）',
+        explain:'「ない形」係動詞普通否定。一類轉 あ段加 ない（留意 う→わ，如 買う→買わない）；二類去 る 加 ない；三類 しない・こない。',
+        pitfall:'「ある（有）」嘅 ない形直接係「ない」，唔係「あらない」！',
+        examples:[
+          { display:'<ruby>心配<rt>しんぱい</rt></ruby>しないでください。', ttsText:'しんぱい しないでください。', romaji:'Shinpai shinaide kudasai.', zh:'唔好擔心。' },
+          { display:'<ruby>薬<rt>くすり</rt></ruby>を<ruby>飲<rt>の</rt></ruby>まなければなりません。', ttsText:'くすりを のまなければ なりません。', romaji:'Kusuri o nomanakereba narimasen.', zh:'必須要食藥。' }
+        ],
+        quiz:{ q:'「買う（かう）」嘅 ない形係？', opts:['買わない','買あない','買ない'], ans:0, exp:'五段動詞以 う 結尾時，變 ない形要轉成「わ」：買わない。' }
+      },
+      { id:17, unit:5, title:'L17 辞書形 與 ことができます／前に', pattern:'動詞辞書形 + ことができます ／ 前に',
+        explain:'辞書形即動詞原形（食べる、書く、する）。加「ことができます」表示能力「識得／可以做」；加「前に」表示「做某件事之前」。',
+        pitfall:'「前に」前面無論成句係咪過去式，動詞都一律用「辞書形」！',
+        examples:[
+          { display:'<ruby>私<rt>わたし</rt></ruby>は<ruby>車<rt>くるま</rt></ruby>を<ruby>運転<rt>うんてん</rt></ruby>することができます。', ttsText:'わたしは くるまを うんてんする ことが できます。', romaji:'Watashi wa kuruma o unten suru koto ga dekimasu.', zh:'我識揸車。' },
+          { display:'<ruby>寝<rt>ね</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>に、<ruby>本<rt>ほん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>みます。', ttsText:'ねる まえに、ほんを よみます。', romaji:'Neru mae ni, hon o yomimasu.', zh:'瞓覺之前會睇書。' }
+        ],
+        quiz:{ q:'「食飯之前洗手」，「食（食べる）」要轉做咩形？', opts:['食べる（辞書形）','食べた（た形）','食べて（て形）'], ans:0, exp:'「〜前に」前面動詞一定用辞書形。' }
+      },
+      { id:18, unit:5, title:'L18 た形 與 たことがあります／たり〜たり', pattern:'動詞た形 + ことがあります（試過）／ 〜たり〜たりします（又…又…）',
+        explain:'た形變化同 て形完全一樣，只要將 て→た、で→だ！用來表達經驗（去過）或列舉幾個動作。',
+        pitfall:'「〜たり〜たり」最後記得加個「します」埋尾！',
+        examples:[
+          { display:'<ruby>日本<rt>にほん</rt></ruby>へ<ruby>行<rt>い</rt></ruby>ったことがあります。', ttsText:'にほんへ いったことが あります。', romaji:'Nihon e itta koto ga arimasu.', zh:'我去過日本。' },
+          { display:'<ruby>日曜日<rt>にちようび</rt></ruby>は<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>したり、<ruby>映画<rt>えいが</rt></ruby>を<ruby>見<rt>み</rt></ruby>たりします。', ttsText:'にちようびは かいものしたり、えいがを みたりします。', romaji:'Nichiyōbi wa kaimono shitari, eiga o mitari shimasu.', zh:'星期日會行街買嘢、睇下戲咁。' }
+        ],
+        quiz:{ q:'「讀（読む）」嘅 た形係？', opts:['読んだ','読った','読いた'], ans:0, exp:'読む → 読んで → 読んだ。' }
+      },
+      { id:19, unit:5, title:'L19 願望 たいです 與理由 から／ので', pattern:'動詞ます語幹 + たいです ／ 原因 + から・ので、結果',
+        explain:'表達自己想做某事用「〜たいです」。表達原因用「から（口語自然）」或「ので（語氣較柔和客氣）」。',
+        pitfall:'「から」同「ので」都係放喺原因句子後面，唔好放句首。',
+        examples:[
+          { display:'<ruby>日本<rt>にほん</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>きたいです。', ttsText:'にほんで はたらきたいです。', romaji:'Nihon de hatarakitai desu.', zh:'我想喺日本做嘢。' },
+          { display:'<ruby>時間<rt>じかん</rt></ruby>がありませんから、タクシーで<ruby>行<rt>い</rt></ruby>きます。', ttsText:'じかんが ありませんから、たくしーで いきます。', romaji:'Jikan ga arimasen kara, takushī de ikimasu.', zh:'因為唔夠時間，所以搭的士去。' }
+        ],
+        quiz:{ q:'「我想見（会います）朋友」，正確係？', opts:['友達に会いたいです。','友達に会いますたい。','友達に会ったです。'], ans:0, exp:'去 ます 加 たいです：会いたいです。' }
+      },
+      { id:20, unit:5, title:'L20 普通體入門 與 と思います／と言いました', pattern:'普通體 + と思います（我覺得）／ と言いました（佢講話）',
+        explain:'普通體即朋友之間用嘅常體（辞書形／ない形／た形／名詞＋だ）。喺「と思います（我覺得）」「と言いました（講話）」前面要用普通體。',
+        pitfall:'名詞同 な形容詞喺「と思います」前面要加「だ」（雨だと思います）。',
+        examples:[
+          { display:'<ruby>明日<rt>あした</rt></ruby>は<ruby>雨<rt>あめ</rt></ruby>だと<ruby>思<rt>おも</rt></ruby>います。', ttsText:'あしたは あめだと おもいます。', romaji:'Ashita wa ame da to omoimasu.', zh:'我覺得聽日會落雨。' },
+          { display:'<ruby>彼<rt>かれ</rt></ruby>は<ruby>来<rt>こ</rt></ruby>ないと<ruby>言<rt>い</rt></ruby>いました。', ttsText:'かれは こないと いいました。', romaji:'Kare wa konai to iimashita.', zh:'佢話佢唔會嚟。' }
+        ],
+        quiz:{ q:'「我覺得日文好有趣（おもしろい）」，應該點接「と思います」？', opts:['日本語はおもしろいと思います。','日本語はおもしろいだ思います。','日本語はおもしろいですと思います。'], ans:0, exp:'い形容詞普通體直接接「と思います」，唔使加 だ。' }
+      }
+    ];
+
+    // =========================================================================
+    // 3. CONJUGATION TRAINER BANK (31 ITEMS INCL. PSEUDO-ICHIDAN GODAN TRAPS)
+    // =========================================================================
+    const CONJ_BANK = [
+      // Godan (一類動詞)
+      { id:'c1', pos:'godan', posLabel:'一類動詞', form:'masu', formLabel:'ます形', baseDisplay:'<ruby>書<rt>か</rt></ruby>く', baseZh:'寫', ansKana:'かきます', ansDisplay:'<ruby>書<rt>か</rt></ruby>きます', romaji:'kakimasu', distractors:['かます','かけます','かきる'], rule:'一類動詞字尾「く」轉同行 い段「き」再加 ます。' },
+      { id:'c2', pos:'godan', posLabel:'一類動詞', form:'te', formLabel:'て形', baseDisplay:'<ruby>飲<rt>の</rt></ruby>む', baseZh:'飲', ansKana:'のんで', ansDisplay:'<ruby>飲<rt>の</rt></ruby>んで', romaji:'nonde', distractors:['のって','のいて','のみて'], rule:'五段音便口訣「む・ぶ・ぬ → んで」，所以 飲む → 飲んで。' },
+      { id:'c3', pos:'godan', posLabel:'一類動詞', form:'te', formLabel:'て形', baseDisplay:'<ruby>行<rt>い</rt></ruby>く', baseZh:'去', ansKana:'いって', ansDisplay:'<ruby>行<rt>い</rt></ruby>って', romaji:'itte', distractors:['いいて','いんで','いきて'], rule:'⚠️ 必背例外！「行く」唔係 いいて，而係促音便「行って（いって）」。' },
+      { id:'c4', pos:'godan', posLabel:'一類動詞', form:'nai', formLabel:'ない形', baseDisplay:'<ruby>買<rt>か</rt></ruby>う', baseZh:'買', ansKana:'かわない', ansDisplay:'<ruby>買<rt>か</rt></ruby>わない', romaji:'kawanai', distractors:['かあない','かない','かいない'], rule:'⚠️ 字尾「う」變 ない形時要轉做「わ」再加 ない：買わない。' },
+      { id:'c5', pos:'godan', posLabel:'一類動詞', form:'past', formLabel:'過去式', baseDisplay:'<ruby>読<rt>よ</rt></ruby>む', baseZh:'閱讀', ansKana:'よんだ', ansDisplay:'<ruby>読<rt>よ</rt></ruby>んだ', romaji:'yonda', distractors:['よった','よいた','よみた'], rule:'た形同 て形一樣規則：読む → 読んで → 読んだ。' },
+      { id:'c6', pos:'godan', posLabel:'一類動詞', form:'te', formLabel:'て形', baseDisplay:'<ruby>話<rt>はな</rt></ruby>す', baseZh:'講話', ansKana:'はなして', ansDisplay:'<ruby>話<rt>はな</rt></ruby>して', romaji:'hanashite', distractors:['はなって','はないて','はなすて'], rule:'字尾「す」變 て形直接轉「して」：話す → 話して。' },
+      { id:'c7', pos:'godan', posLabel:'一類動詞', form:'polite_neg', formLabel:'禮貌否定', baseDisplay:'<ruby>待<rt>ま</rt></ruby>つ', baseZh:'等', ansKana:'まちません', ansDisplay:'<ruby>待<rt>ま</rt></ruby>ちません', romaji:'machimasen', distractors:['まつません','またません','まってません'], rule:'待つ → 待ちます → 待ちません（つ 轉 ち）。' },
+      // Pseudo-Ichidan Godan Traps (偽一段陷阱)
+      { id:'c24', pos:'godan', posLabel:'一類動詞（偽一段）', form:'masu', formLabel:'ます形', baseDisplay:'<ruby>帰<rt>かえ</rt></ruby>る', baseZh:'返去', ansKana:'かえります', ansDisplay:'<ruby>帰<rt>かえ</rt></ruby>ります', romaji:'kaerimasu', distractors:['かえます','かえれます','かえるます'], rule:'⚠️ 偽一段陷阱！「帰る（かえる）」雖然係 eru 結尾，但其實係一類五段動詞，變 ます形係「帰ります」。' },
+      { id:'c25', pos:'godan', posLabel:'一類動詞（偽一段）', form:'te', formLabel:'て形', baseDisplay:'<ruby>帰<rt>かえ</rt></ruby>る', baseZh:'返去', ansKana:'かえって', ansDisplay:'<ruby>帰<rt>かえ</rt></ruby>って', romaji:'kaette', distractors:['かえて','かえんで','かえいて'], rule:'⚠️ 偽一段陷阱！「帰る」係五段動詞，口訣「う・つ・る → って」，所以係「帰って」。' },
+      { id:'c26', pos:'godan', posLabel:'一類動詞（偽一段）', form:'masu', formLabel:'ます形', baseDisplay:'<ruby>入<rt>はい</rt></ruby>る', baseZh:'進入', ansKana:'はいります', ansDisplay:'<ruby>入<rt>はい</rt></ruby>ります', romaji:'hairimasu', distractors:['はいます','はいれます','はいるます'], rule:'⚠️ 偽一段陷阱！「入る（はいる）」係一類五段動詞，唔係直接去 る，要變「入ります」。' },
+      { id:'c27', pos:'godan', posLabel:'一類動詞（偽一段）', form:'te', formLabel:'て形', baseDisplay:'<ruby>入<rt>はい</rt></ruby>る', baseZh:'進入', ansKana:'はいって', ansDisplay:'<ruby>入<rt>はい</rt></ruby>って', romaji:'haitte', distractors:['はいて','はいんで','はいいて'], rule:'⚠️ 偽一段陷阱！「入る」係五段動詞，て形係促音便「入って（はいって）」。' },
+      { id:'c28', pos:'godan', posLabel:'一類動詞（偽一段）', form:'masu', formLabel:'ます形', baseDisplay:'<ruby>走<rt>はし</rt></ruby>る', baseZh:'跑', ansKana:'はしります', ansDisplay:'<ruby>走<rt>はし</rt></ruby>ります', romaji:'hashirimasu', distractors:['はします','はしれます','はしるます'], rule:'⚠️ 偽一段陷阱！「走る（はしる）」雖然係 iru 結尾，但屬五段動詞：走ります。' },
+      { id:'c29', pos:'godan', posLabel:'一類動詞（偽一段）', form:'te', formLabel:'て形', baseDisplay:'<ruby>走<rt>はし</rt></ruby>る', baseZh:'跑', ansKana:'はしって', ansDisplay:'<ruby>走<rt>はし</rt></ruby>って', romaji:'hashitte', distractors:['はして','はしんで','はしいて'], rule:'⚠️ 偽一段陷阱！「走る」係五段動詞，て形係「走って（はしって）」。' },
+      { id:'c30', pos:'godan', posLabel:'一類動詞（偽一段）', form:'masu', formLabel:'ます形', baseDisplay:'<ruby>知<rt>し</rt></ruby>る', baseZh:'知道', ansKana:'しります', ansDisplay:'<ruby>知<rt>し</rt></ruby>ります', romaji:'shirimasu', distractors:['します','しれます','しるます'], rule:'⚠️ 偽一段陷阱！「知る（しる）」係五段動詞，ます形係「知ります」。' },
+      { id:'c31', pos:'godan', posLabel:'一類動詞（偽一段）', form:'te', formLabel:'て形', baseDisplay:'<ruby>知<rt>し</rt></ruby>る', baseZh:'知道', ansKana:'しって', ansDisplay:'<ruby>知<rt>し</rt></ruby>って', romaji:'shitte', distractors:['して','しんで','しいて'], rule:'⚠️ 偽一段陷阱！「知る」係五段動詞，て形係「知って」（知っています＝知道）。' },
+      // Ichidan (二類動詞)
+      { id:'c8', pos:'ichidan', posLabel:'二類動詞', form:'masu', formLabel:'ます形', baseDisplay:'<ruby>食<rt>た</rt></ruby>べる', baseZh:'食', ansKana:'たべます', ansDisplay:'<ruby>食<rt>た</rt></ruby>べます', romaji:'tabemasu', distractors:['たべります','たばます','たべるます'], rule:'二類（一段）動詞最簡單：直接去掉字尾「る」加 ます！' },
+      { id:'c9', pos:'ichidan', posLabel:'二類動詞', form:'te', formLabel:'て形', baseDisplay:'<ruby>見<rt>み</rt></ruby>る', baseZh:'睇', ansKana:'みて', ansDisplay:'<ruby>見<rt>み</rt></ruby>て', romaji:'mite', distractors:['みって','みんで','みるて'], rule:'二類動詞直接去「る」加 て：見る → 見て。' },
+      { id:'c10', pos:'ichidan', posLabel:'二類動詞', form:'nai', formLabel:'ない形', baseDisplay:'<ruby>起<rt>お</rt></ruby>きる', baseZh:'起身', ansKana:'おきない', ansDisplay:'<ruby>起<rt>お</rt></ruby>きない', romaji:'okinai', distractors:['おきらない','おきわない','おきれない'], rule:'二類動詞直接去「る」加 ない：起きる → 起きない。' },
+      { id:'c11', pos:'ichidan', posLabel:'二類動詞', form:'past', formLabel:'過去式', baseDisplay:'<ruby>寝<rt>ね</rt></ruby>る', baseZh:'瞓覺', ansKana:'ねた', ansDisplay:'<ruby>寝<rt>ね</rt></ruby>た', romaji:'neta', distractors:['ねった','ねいた','ねるた'], rule:'二類動詞直接去「る」加 た：寝る → 寝た。' },
+      { id:'c12', pos:'ichidan', posLabel:'二類動詞', form:'polite_neg', formLabel:'禮貌否定', baseDisplay:'<ruby>教<rt>おし</rt></ruby>える', baseZh:'教', ansKana:'おしえません', ansDisplay:'<ruby>教<rt>おし</rt></ruby>えません', romaji:'oshiemasen', distractors:['おしえりません','おしえないます','おしえるません'], rule:'二類動詞去「る」加 ません：教える → 教えません。' },
+      // Irregular (三類動詞)
+      { id:'c13', pos:'irregular', posLabel:'三類動詞', form:'te', formLabel:'て形', baseDisplay:'する', baseZh:'做', ansKana:'して', ansDisplay:'して', romaji:'shite', distractors:['すて','すって','しって'], rule:'三類不規則動詞：する → します／して／しない／した。' },
+      { id:'c14', pos:'irregular', posLabel:'三類動詞', form:'nai', formLabel:'ない形', baseDisplay:'<ruby>来<rt>く</rt></ruby>る', baseZh:'嚟', ansKana:'こない', ansDisplay:'<ruby>来<rt>こ</rt></ruby>ない', romaji:'konai', distractors:['きない','くない','くらない'], rule:'⚠️ 三類大陷阱！「来る（くる）」嘅 ない形讀「こない（来ない）」！' },
+      { id:'c15', pos:'irregular', posLabel:'三類動詞', form:'masu', formLabel:'ます形', baseDisplay:'<ruby>来<rt>く</rt></ruby>る', baseZh:'嚟', ansKana:'きます', ansDisplay:'<ruby>来<rt>き</rt></ruby>ます', romaji:'kimasu', distractors:['くます','こます','くります'], rule:'「来る（くる）」嘅 ます形係「きます（来ます）」。' },
+      { id:'c16', pos:'irregular', posLabel:'三類動詞', form:'past', formLabel:'過去式', baseDisplay:'<ruby>勉強<rt>べんきょう</rt></ruby>する', baseZh:'學習', ansKana:'べんきょうした', ansDisplay:'<ruby>勉強<rt>べんきょう</rt></ruby>した', romaji:'benkyō shita', distractors:['べんきょうすた','べんきょうすった','べんきょうきた'], rule:'「名詞＋する」跟 する 變化：勉強する → 勉強した。' },
+      // i-Adj (い形容詞)
+      { id:'c17', pos:'i_adj', posLabel:'い形容詞', form:'nai', formLabel:'ない形', baseDisplay:'<ruby>高<rt>たか</rt></ruby>い', baseZh:'貴／高', ansKana:'たかくない', ansDisplay:'<ruby>高<rt>たか</rt></ruby>くない', romaji:'takakunai', distractors:['たかいじゃない','たかない','たかじゃない'], rule:'い形容詞否定係去「い」加「くない」：高い → 高くない。' },
+      { id:'c18', pos:'i_adj', posLabel:'い形容詞', form:'nai', formLabel:'ない形', baseDisplay:'いい', baseZh:'好', ansKana:'よくない', ansDisplay:'よくない', romaji:'yokunai', distractors:['いくない','いいじゃない','いいくない'], rule:'⚠️ 必背例外！「いい」變化時一律用「よい」字幹：よくない／よかった。' },
+      { id:'c19', pos:'i_adj', posLabel:'い形容詞', form:'past', formLabel:'過去式', baseDisplay:'<ruby>寒<rt>さむ</rt></ruby>い', baseZh:'凍', ansKana:'さむかった', ansDisplay:'<ruby>寒<rt>さむ</rt></ruby>かった', romaji:'samukatta', distractors:['さむいだった','さむした','さむくった'], rule:'い形容詞過去式去「い」加「かった」：寒い → 寒かった。' },
+      { id:'c20', pos:'i_adj', posLabel:'い形容詞', form:'te', formLabel:'て形', baseDisplay:'<ruby>安<rt>やす</rt></ruby>い', baseZh:'平（便宜）', ansKana:'やすくて', ansDisplay:'<ruby>安<rt>やす</rt></ruby>くて', romaji:'yasukute', distractors:['やすいて','やすで','やすって'], rule:'い形容詞 て形係去「い」加「くて」：安い → 安くて。' },
+      // na-Adj (な形容詞)
+      { id:'c21', pos:'na_adj', posLabel:'な形容詞', form:'polite_neg', formLabel:'禮貌否定', baseDisplay:'<ruby>静<rt>しず</rt></ruby>か', baseZh:'安靜', ansKana:'しずかじゃありません', ansDisplay:'<ruby>静<rt>しず</rt></ruby>かじゃありません', romaji:'shizuka ja arimasen', distractors:['しずかくないです','しずかません','しずかじゃないました'], rule:'な形容詞禮貌否定同名詞一樣：加「じゃありません」。' },
+      { id:'c22', pos:'na_adj', posLabel:'な形容詞', form:'te', formLabel:'て形', baseDisplay:'きれい', baseZh:'靚／乾淨', ansKana:'きれいで', ansDisplay:'きれいで', romaji:'kirei de', distractors:['きれくて','きれいって','きれいして'], rule:'⚠️ きれい 係 な形容詞！て形直接加「で」：きれいで。' },
+      { id:'c23', pos:'na_adj', posLabel:'な形容詞', form:'past', formLabel:'過去式', baseDisplay:'<ruby>便利<rt>べんり</rt></ruby>', baseZh:'方便', ansKana:'べんりでした', ansDisplay:'<ruby>便利<rt>べんり</rt></ruby>でした', romaji:'benri deshita', distractors:['べんりかった','べんりました','べんりいでした'], rule:'な形容詞禮貌過去式加「でした」：便利でした。' }
+    ];
+
+    // =========================================================================
+    // 3B. PARTICLE DUEL LAB (16 HIGH-FREQUENCY N5 PARTICLE DUELS)
+    // =========================================================================
+    const PARTICLE_DUELS = [
+      { id:'p1', pair:'は vs が', zh:'我係香港人。（介紹主題）', before:'<ruby>私<rt>わたし</rt></ruby>', after:'<ruby>香港人<rt>ほんこんじん</rt></ruby>です。', opts:['は','が'], ans:'は', ttsFull:'わたしは ほんこんじんです。', romaji:'Watashi wa Honkon-jin desu.', exp:'自我介紹講出「主題（關於我…）」用「は」。' },
+      { id:'p2', pair:'は vs が', zh:'邊個係田中先生？（疑問詞做主語）', before:'だれ', after:'<ruby>田中<rt>たなか</rt></ruby>さんですか。', opts:['は','が'], ans:'が', ttsFull:'だれが たなかさんですか。', romaji:'Dare ga Tanaka-san desu ka.', exp:'疑問詞（だれ・何・どこ）做主語時，後面必定用「が」，唔可以用「は」！' },
+      { id:'p3', pair:'は vs が', zh:'我鍾意日本料理。', before:'<ruby>日本料理<rt>にほんりょうり</rt></ruby>', after:'<ruby>好<rt>す</rt></ruby>きです。', opts:['が','を'], ans:'が', ttsFull:'にほんりょうりが すきです。', romaji:'Nihon ryōri ga suki desu.', exp:'「好き・嫌い・上手・わかる」嘅對象一律配「が」，唔係「を」。' },
+      { id:'p4', pair:'に vs で', zh:'喺圖書館讀書。（動作發生地點）', before:'<ruby>図書館<rt>としょかん</rt></ruby>', after:'<ruby>勉強<rt>べんきょう</rt></ruby>します。', opts:['に','で'], ans:'で', ttsFull:'としょかんで べんきょうします。', romaji:'Toshokan de benkyō shimasu.', exp:'動作發生嘅地點（讀書、食飯、買嘢）一律用「で」！' },
+      { id:'p5', pair:'に vs で', zh:'張枱上面有書。（靜態存在地點）', before:'<ruby>机<rt>つくえ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>', after:'<ruby>本<rt>ほん</rt></ruby>があります。', opts:['に','で'], ans:'に', ttsFull:'つくえの うえに ほんが あります。', romaji:'Tsukue no ue ni hon ga arimasu.', exp:'「あります／います」表示靜態存在嘅位置，用「に」。' },
+      { id:'p6', pair:'に vs で', zh:'搭電車去公司。（交通工具）', before:'<ruby>電車<rt>でんしゃ</rt></ruby>', after:'<ruby>会社<rt>かいしゃ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。', opts:['に','で'], ans:'で', ttsFull:'でんしゃで かいしゃへ いきます。', romaji:'Densha de kaisha e ikimasu.', exp:'交通工具或方法手段（電車、箸、日本語）一律用「で」。' },
+      { id:'p7', pair:'に vs で', zh:'七點起身。（具體時間點）', before:'<ruby>七時<rt>しちじ</rt></ruby>', after:'<ruby>起<rt>お</rt></ruby>きます。', opts:['に','で'], ans:'に', ttsFull:'しちじに おきます。', romaji:'Shichi-ji ni okimasu.', exp:'具體時間點（幾點、星期幾、幾月幾號）後面加「に」。' },
+      { id:'p8', pair:'を vs が', zh:'朝早飲咖啡。（他動詞受詞）', before:'<ruby>朝<rt>あさ</rt></ruby>コーヒー', after:'<ruby>飲<rt>の</rt></ruby>みます。', opts:['を','が'], ans:'を', ttsFull:'あさ こーひーを のみます。', romaji:'Asa kōhī o nomimasu.', exp:'「飲む・食べる・見る・買う」等動作嘅直接對象用「を」。' },
+      { id:'p9', pair:'を vs が', zh:'我識少少日文。（能力／理解對象）', before:'<ruby>日本語<rt>にほんご</rt></ruby>', after:'<ruby>少<rt>すこ</rt></ruby>しわかります。', opts:['を','が'], ans:'が', ttsFull:'にほんごが すこし わかります。', romaji:'Nihongo ga sukoshi wakarimasu.', exp:'「わかります（明白）」同「できます（做到）」前面用「が」。' },
+      { id:'p10', pair:'へ vs に', zh:'聽日會返香港。（移動方向）', before:'<ruby>明日<rt>あした</rt></ruby><ruby>香港<rt>ほんこん</rt></ruby>', after:'<ruby>帰<rt>かえ</rt></ruby>ります。', opts:['へ','で'], ans:'へ', ttsFull:'あした ほんこんへ かえります。', romaji:'Ashita Honkon e kaerimasu.', exp:'「へ（讀 e）」強調移動方向（去、嚟、返），呢度「で」係錯嘅。' },
+      { id:'p11', pair:'へ vs に', zh:'喺車站見朋友。（見面對象）', before:'<ruby>駅<rt>えき</rt></ruby>で<ruby>友達<rt>ともだち</rt></ruby>', after:'<ruby>会<rt>あ</rt></ruby>います。', opts:['へ','に'], ans:'に', ttsFull:'えきで ともだちに あいます。', romaji:'Eki de tomodachi ni aimasu.', exp:'「会います（見面）」嘅對象固定用「に」（友達に会います），唔可以用「へ」。' },
+      { id:'p12', pair:'と vs や', zh:'買咗蘋果同橙（只買呢兩樣）。', before:'りんご', after:'みかんを<ruby>買<rt>か</rt></ruby>いました。', opts:['と','や'], ans:'と', ttsFull:'りんごと みかんを かいました。', romaji:'Ringo to mikan o kaimashita.', exp:'「と」表示全部列舉（只係呢兩樣）；如果係「等等」唔止兩樣先用「や」。' },
+      { id:'p13', pair:'と vs や', zh:'枱上面有書呀、筆呀等等（部分列舉）。', before:'<ruby>本<rt>ほん</rt></ruby>', after:'ペンなどがあります。', opts:['と','や'], ans:'や', ttsFull:'ほんや ぺんなどが あります。', romaji:'Hon ya pen nado ga arimasu.', exp:'見到後面有「など（等等）」，前面部分列舉一定要配「や」！' },
+      { id:'p14', pair:'から vs まで', zh:'由九點返工到五點。（起點）', before:'<ruby>九時<rt>くじ</rt></ruby>', after:'<ruby>五時<rt>ごじ</rt></ruby>まで<ruby>働<rt>はたら</rt></ruby>きます。', opts:['から','まで'], ans:'から', ttsFull:'くじから ごじまで はたらきます。', romaji:'Ku-ji kara go-ji made hatarakimasu.', exp:'「から」係起點（由…），「まで」係終點（到…）。' },
+      { id:'p15', pair:'から vs まで', zh:'行去車站要十分鐘。（終點）', before:'<ruby>駅<rt>えき</rt></ruby>', after:'<ruby>歩<rt>ある</rt></ruby>いて<ruby>十分<rt>じゅっぷん</rt></ruby>です。', opts:['から','まで'], ans:'まで', ttsFull:'えきまで あるいて じゅっぷんです。', romaji:'Eki made aruite juppun desu.', exp:'表示「去到車站為止」用終點助詞「まで」。' },
+      { id:'p16', pair:'に vs で', zh:'我住喺香港。（居住地點）', before:'<ruby>香港<rt>ほんこん</rt></ruby>', after:'<ruby>住<rt>す</rt></ruby>んでいます。', opts:['に','で'], ans:'に', ttsFull:'ほんこんに すんでいます。', romaji:'Honkon ni sunde imasu.', exp:'「住んでいます（居住）」屬長期存在狀態，地點固定用「に」！' }
+    ];
+
+    // =========================================================================
+    // 4. 60 HIGH-FREQUENCY N5 CORE VOCAB + CUSTOM VOCAB MERGE
+    // =========================================================================
+    const VOCAB_THEMES = [
+      { id:'all', label:'全部' },
+      { id:'time', label:'⏰ 時間與數字' },
+      { id:'people', label:'👤 人物與日常' },
+      { id:'food', label:'🍚 飲食與生活' },
+      { id:'place', label:'🚆 地點與交通' },
+      { id:'verb', label:'⚡ 高頻動詞' },
+      { id:'adj', label:'✨ 高頻形容詞' },
+      { id:'custom', label:'⭐ 自訂匯入' }
+    ];
+
+    const CORE_VOCAB = [
+      // 1. Time & Numbers (10)
+      {id:'v1',theme:'time',display:'<ruby>今日<rt>きょう</rt></ruby>',ttsText:'きょう',romaji:'kyō',zh:'今日',exDisplay:'<ruby>今日<rt>きょう</rt></ruby>はいい<ruby>天気<rt>てんき</rt></ruby>です。',exTts:'きょうは いい てんきです。'},
+      {id:'v2',theme:'time',display:'<ruby>明日<rt>あした</rt></ruby>',ttsText:'あした',romaji:'ashita',zh:'聽日',exDisplay:'<ruby>明日<rt>あした</rt></ruby>、<ruby>会<rt>あ</rt></ruby>いましょう。',exTts:'あした、あいましょう。'},
+      {id:'v3',theme:'time',display:'<ruby>昨日<rt>きのう</rt></ruby>',ttsText:'きのう',romaji:'kinō',zh:'尋日',exDisplay:'<ruby>昨日<rt>きのう</rt></ruby>、<ruby>映画<rt>えいが</rt></ruby>を<ruby>見<rt>み</rt></ruby>ました。',exTts:'きのう、えいがを みました。'},
+      {id:'v4',theme:'time',display:'<ruby>毎日<rt>まいにち</rt></ruby>',ttsText:'まいにち',romaji:'mainichi',zh:'每日',exDisplay:'<ruby>毎日<rt>まいにち</rt></ruby><ruby>勉強<rt>べんきょう</rt></ruby>します。',exTts:'まいにち べんきょうします。'},
+      {id:'v5',theme:'time',display:'<ruby>今<rt>いま</rt></ruby>',ttsText:'いま',romaji:'ima',zh:'而家',exDisplay:'<ruby>今<rt>いま</rt></ruby>、<ruby>何時<rt>なんじ</rt></ruby>ですか。',exTts:'いま、なんじですか。'},
+      {id:'v6',theme:'time',display:'<ruby>朝<rt>あさ</rt></ruby>',ttsText:'あさ',romaji:'asa',zh:'朝早',exDisplay:'<ruby>朝<rt>あさ</rt></ruby>コーヒーを<ruby>飲<rt>の</rt></ruby>みます。',exTts:'あさ こーひーを のみます。'},
+      {id:'v7',theme:'time',display:'<ruby>夜<rt>よる</rt></ruby>',ttsText:'よる',romaji:'yoru',zh:'夜晚',exDisplay:'<ruby>夜<rt>よる</rt></ruby><ruby>本<rt>ほん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>みます。',exTts:'よる ほんを よみます。'},
+      {id:'v8',theme:'time',display:'<ruby>時間<rt>じかん</rt></ruby>',ttsText:'じかん',romaji:'jikan',zh:'時間',exDisplay:'<ruby>時間<rt>じかん</rt></ruby>がありません。',exTts:'じかんが ありません。'},
+      {id:'v9',theme:'time',display:'<ruby>一人<rt>ひとり</rt></ruby>',ttsText:'ひとり',romaji:'hitori',zh:'一個人',exDisplay:'<ruby>一人<rt>ひとり</rt></ruby>で<ruby>行<rt>い</rt></ruby>きます。',exTts:'ひとりで いきます。'},
+      {id:'v10',theme:'time',display:'<ruby>二人<rt>ふたり</rt></ruby>',ttsText:'ふたり',romaji:'futari',zh:'兩個人',exDisplay:'<ruby>二人<rt>ふたり</rt></ruby>で<ruby>話<rt>はな</rt></ruby>しました。',exTts:'ふたりで はなしました。'},
+      // 2. People & Daily (10)
+      {id:'v11',theme:'people',display:'<ruby>私<rt>わたし</rt></ruby>',ttsText:'わたし',romaji:'watashi',zh:'我',exDisplay:'<ruby>私<rt>わたし</rt></ruby>は<ruby>香港人<rt>ほんこんじん</rt></ruby>です。',exTts:'わたしは ほんこんじんです。'},
+      {id:'v12',theme:'people',display:'<ruby>友達<rt>ともだち</rt></ruby>',ttsText:'ともだち',romaji:'tomodachi',zh:'朋友',exDisplay:'<ruby>友達<rt>ともだち</rt></ruby>と<ruby>食事<rt>しょくじ</rt></ruby>します。',exTts:'ともだちと しょくじします。'},
+      {id:'v13',theme:'people',display:'<ruby>家族<rt>かぞく</rt></ruby>',ttsText:'かぞく',romaji:'kazoku',zh:'家人',exDisplay:'<ruby>家族<rt>かぞく</rt></ruby>は<ruby>四人<rt>よにん</rt></ruby>です。',exTts:'かぞくは よにんです。'},
+      {id:'v14',theme:'people',display:'<ruby>先生<rt>せんせい</rt></ruby>',ttsText:'せんせい',romaji:'sensei',zh:'老師',exDisplay:'<ruby>先生<rt>せんせい</rt></ruby>に<ruby>聞<rt>き</rt></ruby>きます。',exTts:'せんせいに ききます。'},
+      {id:'v15',theme:'people',display:'<ruby>学生<rt>がくせい</rt></ruby>',ttsText:'がくせい',romaji:'gakusei',zh:'學生',exDisplay:'<ruby>彼<rt>かれ</rt></ruby>は<ruby>大学生<rt>だいがくせい</rt></ruby>です。',exTts:'かれは だいがくせいです。'},
+      {id:'v16',theme:'people',display:'<ruby>会社員<rt>かいしゃいん</rt></ruby>',ttsText:'かいしゃいん',romaji:'kaishain',zh:'上班族／職員',exDisplay:'<ruby>父<rt>ちち</rt></ruby>は<ruby>会社員<rt>かいしゃいん</rt></ruby>です。',exTts:'ちちは かいしゃいんです。'},
+      {id:'v17',theme:'people',display:'<ruby>名前<rt>なまえ</rt></ruby>',ttsText:'なまえ',romaji:'namae',zh:'名字',exDisplay:'お<ruby>名前<rt>なまえ</rt></ruby>は<ruby>何<rt>なん</rt></ruby>ですか。',exTts:'おなまえは なんですか。'},
+      {id:'v18',theme:'people',display:'<ruby>仕事<rt>しごと</rt></ruby>',ttsText:'しごと',romaji:'shigoto',zh:'工作',exDisplay:'<ruby>仕事<rt>しごと</rt></ruby>は<ruby>忙<rt>いそが</rt></ruby>しいです。',exTts:'しごとは いそがしいです。'},
+      {id:'v19',theme:'people',display:'<ruby>休<rt>やす</rt></ruby>み',ttsText:'やすみ',romaji:'yasumi',zh:'休息／假期',exDisplay:'<ruby>明日<rt>あした</rt></ruby>は<ruby>休<rt>やす</rt></ruby>みです。',exTts:'あしたは やすみです。'},
+      {id:'v20',theme:'people',display:'<ruby>日本語<rt>にほんご</rt></ruby>',ttsText:'にほんご',romaji:'nihongo',zh:'日語',exDisplay:'<ruby>日本語<rt>にほんご</rt></ruby>が<ruby>好<rt>す</rt></ruby>きです。',exTts:'にほんごが すきです。'},
+      // 3. Food & Life (10)
+      {id:'v21',theme:'food',display:'<ruby>水<rt>みず</rt></ruby>',ttsText:'みず',romaji:'mizu',zh:'水（凍水）',exDisplay:'お<ruby>水<rt>みず</rt></ruby>をください。',exTts:'おみずを ください。'},
+      {id:'v22',theme:'food',display:'お<ruby>茶<rt>ちゃ</rt></ruby>',ttsText:'おちゃ',romaji:'ocha',zh:'茶',exDisplay:'お<ruby>茶<rt>ちゃ</rt></ruby>を<ruby>飲<rt>の</rt></ruby>みます。',exTts:'おちゃを のみます。'},
+      {id:'v23',theme:'food',display:'ごはん',ttsText:'ごはん',romaji:'gohan',zh:'白飯／一餐飯',exDisplay:'<ruby>朝<rt>あさ</rt></ruby>ごはんを<ruby>食<rt>た</rt></ruby>べました。',exTts:'あさごはんを たべました。'},
+      {id:'v24',theme:'food',display:'<ruby>肉<rt>にく</rt></ruby>',ttsText:'にく',romaji:'niku',zh:'肉',exDisplay:'<ruby>肉<rt>にく</rt></ruby>と<ruby>野菜<rt>やさい</rt></ruby>を<ruby>買<rt>か</rt></ruby>います。',exTts:'にくと やさいを かいます。'},
+      {id:'v25',theme:'food',display:'<ruby>魚<rt>さかな</rt></ruby>',ttsText:'さかな',romaji:'sakana',zh:'魚',exDisplay:'<ruby>魚<rt>さかな</rt></ruby>が<ruby>好<rt>す</rt></ruby>きです。',exTts:'さかなが すきです。'},
+      {id:'v26',theme:'food',display:'<ruby>本<rt>ほん</rt></ruby>',ttsText:'ほん',romaji:'hon',zh:'書',exDisplay:'この<ruby>本<rt>ほん</rt></ruby>はおもしろいです。',exTts:'この ほんは おもしろいです。'},
+      {id:'v27',theme:'food',display:'お<ruby>金<rt>かね</rt></ruby>',ttsText:'おかね',romaji:'okane',zh:'錢',exDisplay:'お<ruby>金<rt>かね</rt></ruby>を<ruby>払<rt>はら</rt></ruby>います。',exTts:'おかねを はらいます。'},
+      {id:'v28',theme:'food',display:'<ruby>電話<rt>でんわ</rt></ruby>',ttsText:'でんわ',romaji:'denwa',zh:'電話',exDisplay:'<ruby>友達<rt>ともだち</rt></ruby>に<ruby>電話<rt>でんわ</rt></ruby>します。',exTts:'ともだちに でんわします。'},
+      {id:'v29',theme:'food',display:'<ruby>写真<rt>しゃしん</rt></ruby>',ttsText:'しゃしん',romaji:'shashin',zh:'相片',exDisplay:'<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>撮<rt>と</rt></ruby>ります。',exTts:'しゃしんを とります。'},
+      {id:'v30',theme:'food',display:'<ruby>天気<rt>てんき</rt></ruby>',ttsText:'てんき',romaji:'tenki',zh:'天氣',exDisplay:'<ruby>天気<rt>てんき</rt></ruby>がいいですね。',exTts:'てんきが いいですね。'},
+      // 4. Places & Transit (10)
+      {id:'v31',theme:'place',display:'<ruby>駅<rt>えき</rt></ruby>',ttsText:'えき',romaji:'eki',zh:'車站',exDisplay:'<ruby>駅<rt>えき</rt></ruby>はどこですか。',exTts:'えきは どこですか。'},
+      {id:'v32',theme:'place',display:'<ruby>電車<rt>でんしゃ</rt></ruby>',ttsText:'でんしゃ',romaji:'densha',zh:'電車',exDisplay:'<ruby>電車<rt>でんしゃ</rt></ruby>で<ruby>行<rt>い</rt></ruby>きます。',exTts:'でんしゃで いきます。'},
+      {id:'v33',theme:'place',display:'<ruby>学校<rt>がっこう</rt></ruby>',ttsText:'がっこう',romaji:'gakkō',zh:'學校',exDisplay:'<ruby>学校<rt>がっこう</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。',exTts:'がっこうへ いきます。'},
+      {id:'v34',theme:'place',display:'<ruby>会社<rt>かいしゃ</rt></ruby>',ttsText:'かいしゃ',romaji:'kaisha',zh:'公司',exDisplay:'<ruby>会社<rt>かいしゃ</rt></ruby>は<ruby>駅<rt>えき</rt></ruby>の<ruby>近<rt>ちか</rt></ruby>くです。',exTts:'かいしゃは えきの ちかくです。'},
+      {id:'v35',theme:'place',display:'<ruby>店<rt>みせ</rt></ruby>',ttsText:'みせ',romaji:'mise',zh:'店舖',exDisplay:'あの<ruby>店<rt>みせ</rt></ruby>は<ruby>安<rt>やす</rt></ruby>いです。',exTts:'あの みせは やすいです。'},
+      {id:'v36',theme:'place',display:'<ruby>家<rt>いえ</rt></ruby>',ttsText:'いえ',romaji:'ie',zh:'屋企／房子',exDisplay:'<ruby>家<rt>いえ</rt></ruby>へ<ruby>帰<rt>かえ</rt></ruby>ります。',exTts:'いえへ かえります。'},
+      {id:'v37',theme:'place',display:'<ruby>部屋<rt>へや</rt></ruby>',ttsText:'へや',romaji:'heya',zh:'房間',exDisplay:'<ruby>部屋<rt>へや</rt></ruby>は<ruby>広<rt>ひろ</rt></ruby>いです。',exTts:'へやは ひろいです。'},
+      {id:'v38',theme:'place',display:'<ruby>病院<rt>びょういん</rt></ruby>',ttsText:'びょういん',romaji:'byōin',zh:'醫院',exDisplay:'<ruby>病院<rt>びょういん</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きました。',exTts:'びょういんへ いきました。'},
+      {id:'v39',theme:'place',display:'<ruby>空港<rt>くうこう</rt></ruby>',ttsText:'くうこう',romaji:'kūkō',zh:'機場',exDisplay:'<ruby>空港<rt>くうこう</rt></ruby>までバスで<ruby>行<rt>い</rt></ruby>きます。',exTts:'くうこうまで ばすで いきます。'},
+      {id:'v40',theme:'place',display:'<ruby>切符<rt>きっぷ</rt></ruby>',ttsText:'きっぷ',romaji:'kippu',zh:'車飛／門票',exDisplay:'<ruby>切符<rt>きっぷ</rt></ruby>を<ruby>買<rt>か</rt></ruby>いました。',exTts:'きっぷを かいました。'},
+      // 5. Core Verbs (10)
+      {id:'v41',theme:'verb',display:'<ruby>行<rt>い</rt></ruby>く',ttsText:'いく',romaji:'iku',zh:'去（一類例外：行って）',exDisplay:'<ruby>東京<rt>とうきょう</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。',exTts:'とうきょうへ いきます。'},
+      {id:'v42',theme:'verb',display:'<ruby>来<rt>く</rt></ruby>る',ttsText:'くる',romaji:'kuru',zh:'嚟（三類：来ます／こない）',exDisplay:'<ruby>友達<rt>ともだち</rt></ruby>が<ruby>来<rt>き</rt></ruby>ます。',exTts:'ともだちが きます。'},
+      {id:'v43',theme:'verb',display:'<ruby>帰<rt>かえ</rt></ruby>る',ttsText:'かえる',romaji:'kaeru',zh:'返去（一類：帰ります）',exDisplay:'<ruby>六時<rt>ろくじ</rt></ruby>に<ruby>帰<rt>かえ</rt></ruby>ります。',exTts:'ろくじに かえります。'},
+      {id:'v44',theme:'verb',display:'<ruby>食<rt>た</rt></ruby>べる',ttsText:'たべる',romaji:'taberu',zh:'食（二類）',exDisplay:'ラーメンを<ruby>食<rt>た</rt></ruby>べます。',exTts:'らーめんを たべます。'},
+      {id:'v45',theme:'verb',display:'<ruby>飲<rt>の</rt></ruby>む',ttsText:'のむ',romaji:'nomu',zh:'飲（一類：飲んで）',exDisplay:'お<ruby>茶<rt>ちゃ</rt></ruby>を<ruby>飲<rt>の</rt></ruby>みたいです。',exTts:'おちゃを のみたいです。'},
+      {id:'v46',theme:'verb',display:'<ruby>見<rt>み</rt></ruby>る',ttsText:'みる',romaji:'miru',zh:'睇（二類）',exDisplay:'テレビを<ruby>見<rt>み</rt></ruby>ています。',exTts:'てれびを みています。'},
+      {id:'v47',theme:'verb',display:'<ruby>聞<rt>き</rt></ruby>く',ttsText:'きく',romaji:'kiku',zh:'聽／問（一類）',exDisplay:'<ruby>音楽<rt>おんがく</rt></ruby>を<ruby>聞<rt>き</rt></ruby>きます。',exTts:'おんがくを ききます。'},
+      {id:'v48',theme:'verb',display:'<ruby>読<rt>よ</rt></ruby>む',ttsText:'よむ',romaji:'yomu',zh:'閱讀（一類）',exDisplay:'<ruby>新聞<rt>しんぶん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>みます。',exTts:'しんぶんを よみます。'},
+      {id:'v49',theme:'verb',display:'<ruby>書<rt>か</rt></ruby>く',ttsText:'かく',romaji:'kaku',zh:'寫（一類）',exDisplay:'ここに<ruby>名前<rt>なまえ</rt></ruby>を<ruby>書<rt>か</rt></ruby>きます。',exTts:'ここに なまえを かきます。'},
+      {id:'v50',theme:'verb',display:'<ruby>買<rt>か</rt></ruby>う',ttsText:'かう',romaji:'kau',zh:'買（一類：買わない）',exDisplay:'お<ruby>土産<rt>みやげ</rt></ruby>を<ruby>買<rt>か</rt></ruby>います。',exTts:'おみやげを かいます。'},
+      // 6. Core Adjectives (10)
+      {id:'v51',theme:'adj',display:'<ruby>大<rt>おお</rt></ruby>きい',ttsText:'おおきい',romaji:'ōkii',zh:'大（い形）',exDisplay:'<ruby>大<rt>おお</rt></ruby>きい<ruby>公園<rt>こうえん</rt></ruby>があります。',exTts:'おおきい こうえんが あります。'},
+      {id:'v52',theme:'adj',display:'<ruby>小<rt>ちい</rt></ruby>さい',ttsText:'ちいさい',romaji:'chiisai',zh:'細（い形）',exDisplay:'<ruby>小<rt>ちい</rt></ruby>さいカバンです。',exTts:'ちいさい かばんです。'},
+      {id:'v53',theme:'adj',display:'<ruby>新<rt>あたら</rt></ruby>しい',ttsText:'あたらしい',romaji:'atarashii',zh:'新（い形）',exDisplay:'<ruby>新<rt>あたら</rt></ruby>しいスマホを<ruby>買<rt>か</rt></ruby>いました。',exTts:'あたらしい すまほを かいました。'},
+      {id:'v54',theme:'adj',display:'<ruby>古<rt>ふる</rt></ruby>い',ttsText:'ふるい',romaji:'furui',zh:'舊（い形）',exDisplay:'<ruby>古<rt>ふる</rt></ruby>いお<ruby>寺<rt>てら</rt></ruby>です。',exTts:'ふるい おてらです。'},
+      {id:'v55',theme:'adj',display:'<ruby>高<rt>たか</rt></ruby>い',ttsText:'たかい',romaji:'takai',zh:'貴／高（い形）',exDisplay:'ちょっと<ruby>高<rt>たか</rt></ruby>いです。',exTts:'ちょっと たかいです。'},
+      {id:'v56',theme:'adj',display:'<ruby>安<rt>やす</rt></ruby>い',ttsText:'やすい',romaji:'yasui',zh:'平／便宜（い形）',exDisplay:'<ruby>安<rt>やす</rt></ruby>くておいしいです。',exTts:'やすくて おいしいです。'},
+      {id:'v57',theme:'adj',display:'おいしい',ttsText:'おいしい',romaji:'oishii',zh:'好食（い形）',exDisplay:'このラーメンはおいしいです。',exTts:'この らーめんは おいしいです。'},
+      {id:'v58',theme:'adj',display:'<ruby>静<rt>しず</rt></ruby>か',ttsText:'しずか',romaji:'shizuka',zh:'安靜（な形）',exDisplay:'<ruby>静<rt>しず</rt></ruby>かな<ruby>部屋<rt>へや</rt></ruby>です。',exTts:'しずかな へやです。'},
+      {id:'v59',theme:'adj',display:'<ruby>便利<rt>べんり</rt></ruby>',ttsText:'べんり',romaji:'benri',zh:'方便（な形）',exDisplay:'ここはとても<ruby>便利<rt>べんり</rt></ruby>です。',exTts:'ここは とても べんりです。'},
+      {id:'v60',theme:'adj',display:'きれい',ttsText:'きれい',romaji:'kirei',zh:'靚／乾淨（な形）',exDisplay:'きれいな<ruby>花<rt>はな</rt></ruby>ですね。',exTts:'きれいな はなですね。'}
+    ];
+
+    // =========================================================================
+    // 5. STATE MANAGEMENT (LOCALSTORAGE: nihongo_core_v1_state)
+    // =========================================================================
+    const STORAGE_KEY = 'nihongo_core_v1_state';
+    function getDefaultState() {
+      return {
+        version: 2,
+        updatedAt: 0,
+        dark: false,
+        activeTab: 'dashboard',
+        readingStage: 'romaji_ruby',
+        slowAudio: false,
+        dailyTarget: 20,
+        streak: 1,
+        lastStudyDate: new Date().toISOString().slice(0, 10),
+        masteredKana: [],
+        kanaMode: 'hira',
+        kanaSub: 'seion',
+        completedLessons: [],
+        activeLessonId: 1,
+        activeUnitId: 1,
+        tab4Sub: 'conjugation',
+        conjStats: { total: 0, correct: 0, streak: 0, byPos: {} },
+        particleStats: { total: 0, correct: 0, streak: 0 },
+        vocabMode: 'browse',
+        vocabTheme: 'all',
+        customVocab: [],
+        // SM-2: { [id]: { easeFactor, interval, reps, nextReview } }
+        srs: {}
+      };
+    }
+
+    function getAllVocab() {
+      return [...CORE_VOCAB, ...(Array.isArray(state.customVocab) ? state.customVocab : [])];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {}
+      return getDefaultState();
+    }
+    let state = loadState();
+    function saveState(skipCloud = false) {
+      if (!skipCloud) state.updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (!skipCloud && typeof window.scheduleCloudSync === 'function') {
+        window.scheduleCloudSync();
+      }
+    }
+
+    // Bridge for Firebase ES Module to safely read/write state & refresh UI
+    window.NihongoCoreBridge = {
+      getState: () => state,
+      applyCloudState: (cloudData) => {
+        state = { ...getDefaultState(), ...cloudData };
+        saveState(true);
+        applyGlobalUI();
+        renderAll();
+      },
+      showToast: (msg, icon) => showToast(msg, icon)
+    };
+    }
+
+    function getAllVocab() {
+      return [...CORE_VOCAB, ...(Array.isArray(state.customVocab) ? state.customVocab : [])];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {}
+      return getDefaultState();
+    }
+    let state = loadState();
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function touchStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastStudyDate !== today) {
+        const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        state.streak = (state.lastStudyDate === yest) ? (state.streak || 0) + 1 : 1;
+        state.lastStudyDate = today;
+      } else if (!state.streak) state.streak = 1;
+      saveState();
+    }
+
+    // =========================================================================
+    // 6. PURE-KANA TTS ENGINE (iOS Safari / Chrome Voice Optimization)
+    // =========================================================================
+    let jaVoice = null;
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const jaList = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+      const prio = ['Kyoko', 'O-Ren', 'Hattori', 'Google 日本語', 'Nanami'];
+      jaVoice = null;
+      for (const p of prio) {
+        const f = jaList.find(v => v.name && v.name.includes(p));
+        if (f) { jaVoice = f; break; }
+      }
+      if (!jaVoice && jaList.length) jaVoice = jaList[0];
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakJapanese(ttsText, overrideRate = null) {
+      if (!ttsText) return;
+      if (!('speechSynthesis' in window)) { showToast('此瀏覽器暫不支援語音朗讀', '⚠️'); return; }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(ttsText);
+        u.lang = 'ja-JP';
+        u.rate = overrideRate !== null ? overrideRate : (state.slowAudio ? 0.75 : 1.0);
+        if (!jaVoice) loadVoices();
+        if (jaVoice) u.voice = jaVoice;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 7. GLOBAL UI, TOAST & NAVIGATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const t = document.getElementById('toast');
+      t.textContent = `${icon} ${msg}`;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    const STAGES = ['romaji_ruby', 'ruby_only', 'plain'];
+    const STAGE_LABELS = { romaji_ruby:'拼音+標音', ruby_only:'僅標音', plain:'原文' };
+    function applyGlobalUI() {
+      document.documentElement.classList.toggle('dark', !!state.dark);
+      document.body.className = 'stage-' + (state.readingStage || 'romaji_ruby');
+      const st = document.getElementById('btn-stage');
+      st.textContent = STAGE_LABELS[state.readingStage] || '拼音+標音';
+      st.className = `btn btn-xs ${state.readingStage === 'plain' ? 'btn-dark' : state.readingStage === 'ruby_only' ? 'btn-matcha' : 'btn-primary'}`;
+      const sp = document.getElementById('btn-speed');
+      sp.textContent = state.slowAudio ? '0.75x' : '1.0x';
+      sp.className = `btn btn-xs ${state.slowAudio ? 'btn-matcha' : 'btn-soft'}`;
+      document.getElementById('btn-theme').textContent = state.dark ? '☀️' : '🌙';
+    }
+
+    document.getElementById('btn-stage').addEventListener('click', () => {
+      state.readingStage = STAGES[(STAGES.indexOf(state.readingStage) + 1) % STAGES.length];
+      saveState(); applyGlobalUI(); showToast(`已切換「${STAGE_LABELS[state.readingStage]}」`, '🔤');
+    });
+    document.getElementById('btn-speed').addEventListener('click', () => {
+      state.slowAudio = !state.slowAudio; saveState(); applyGlobalUI();
+      showToast(state.slowAudio ? '已切換 0.75x 慢速發音' : '已切換 1.0x 原速發音', '🔊');
+    });
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      state.dark = !state.dark; saveState(); applyGlobalUI();
+    });
+
+    function switchTab(tabId) {
+      state.activeTab = tabId; saveState();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
+      document.querySelectorAll('.dnav-btn').forEach(b => {
+        const a = b.dataset.tab === tabId;
+        b.style.background = a ? 'var(--card)' : 'transparent';
+        b.style.color = a ? 'var(--indigo)' : 'var(--muted)';
+        b.style.boxShadow = a ? 'var(--shadow)' : 'none';
+      });
+      document.querySelectorAll('.mnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // =========================================================================
+    // 8. JSON BACKUP / RESTORE / RESET MODAL
+    // =========================================================================
+    document.getElementById('btn-backup').addEventListener('click', () => {
+      document.getElementById('json-err').classList.add('hidden');
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+      document.getElementById('backup-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-backup-close').addEventListener('click', () => document.getElementById('backup-modal').classList.add('hidden'));
+
+    document.getElementById('btn-json-copy').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = JSON.stringify(state, null, 2);
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('已複製 JSON 備份碼！', '📋'); }
+      catch (e) { showToast('請改用下載 .json 檔案', '⚠️'); }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('btn-json-dl').addEventListener('click', () => {
+      const d = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = `nihongo_core_backup_${d}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('已下載備份檔案', '⬇️');
+    });
+
+    function importJsonStr(raw) {
+      const err = document.getElementById('json-err');
+      err.classList.add('hidden');
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.completedLessons) || typeof parsed.srs !== 'object') throw new Error();
+        state = { ...getDefaultState(), ...parsed };
+        saveState(); applyGlobalUI(); renderAll();
+        document.getElementById('backup-modal').classList.add('hidden');
+        showToast('進度已成功還原！', '🎉');
+      } catch (e) {
+        err.textContent = '⚠️ JSON 格式無效或已損毀，原有進度未被覆蓋。';
+        err.classList.remove('hidden');
+      }
+    }
+    document.getElementById('btn-json-import').addEventListener('click', () => importJsonStr(document.getElementById('json-input').value.trim()));
+    document.getElementById('json-file').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => importJsonStr(r.result); r.readAsText(f);
+    });
+
+    document.getElementById('btn-reset-ask').addEventListener('click', () => document.getElementById('reset-confirm-box').classList.remove('hidden'));
+    document.getElementById('btn-reset-no').addEventListener('click', () => document.getElementById('reset-confirm-box').classList.add('hidden'));
+    document.getElementById('btn-reset-yes').addEventListener('click', () => {
+      state = getDefaultState(); saveState(); applyGlobalUI(); renderAll();
+      document.getElementById('backup-modal').classList.add('hidden');
+      showToast('已重設全部學習進度', '🔄');
+    });
+
+    // =========================================================================
+    // 9. SM-2 ALGORITHM HELPERS
+    // =========================================================================
+    function getSrsRec(id) {
+      return state.srs[id] || { easeFactor: 2.5, interval: 0, reps: 0, nextReview: 0 };
+    }
+    function previewSM2(rec, q) {
+      // q: 0=唔識(10m), 1=困難, 2=記得, 3=超熟
+      let { easeFactor, interval, reps } = rec;
+      const now = Date.now();
+      if (q === 0) {
+        return { easeFactor: Math.max(1.3, +(easeFactor - 0.2).toFixed(2)), interval: 0, reps: 0, nextReview: now + 10 * 60 * 1000, label: '10分鐘後' };
+      }
+      if (q === 1) {
+        const nextInt = reps === 0 ? 1 : Math.max(1, Math.round(interval * 1.2));
+        return { easeFactor: Math.max(1.3, +(easeFactor - 0.15).toFixed(2)), interval: nextInt, reps: reps + 1, nextReview: now + nextInt * 86400000, label: `${nextInt}日後` };
+      }
+      if (q === 2) {
+        const nextInt = reps === 0 ? 1 : reps === 1 ? 6 : Math.round(interval * easeFactor);
+        return { easeFactor, interval: nextInt, reps: reps + 1, nextReview: now + nextInt * 86400000, label: `${nextInt}日後` };
+      }
+      const nextEF = +(easeFactor + 0.15).toFixed(2);
+      const nextInt = reps === 0 ? 4 : Math.round((interval || 1) * nextEF * 1.3);
+      return { easeFactor: nextEF, interval: nextInt, reps: reps + 1, nextReview: now + nextInt * 86400000, label: `${nextInt}日後` };
+    }
+
+    function getVocabStats() {
+      const now = Date.now();
+      let due = 0, requeue = 0, mastered = 0, efSum = 0, efCnt = 0;
+      getAllVocab().forEach(v => {
+        const r = state.srs[v.id];
+        if (!r || r.nextReview <= now) due++;
+        else if (r.interval === 0 && r.nextReview > now) requeue++;
+        if (r && r.interval >= 6) mastered++;
+        if (r) { efSum += r.easeFactor; efCnt++; }
+      });
+      return { due, requeue, mastered, avgEF: efCnt ? (efSum / efCnt).toFixed(2) : '2.50' };
+    }
+
+    // =========================================================================
+    // 10. TAB 1: DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      const vs = getVocabStats();
+      const kanaPct = Math.round((state.masteredKana.length / ALL_KANA_VALID.length) * 100);
+      const gramPct = Math.round((state.completedLessons.length / GRAMMAR_LESSONS.length) * 100);
+      const conjAcc = state.conjStats.total ? Math.round((state.conjStats.correct / state.conjStats.total) * 100) : 0;
+
+      const tasks = {
+        10: ['五十音聽音辨字 1 組（3 分鐘）', '溫習 5 張 SM-2 核心生字卡（4 分鐘）', '練 5 題動詞／形容詞變形（3 分鐘）'],
+        20: ['完成 1 課系統 N5 文法連測驗（8 分鐘）', '練 10 題動詞／形容詞變形特訓（6 分鐘）', '清零今日 SM-2 待溫習生字卡（6 分鐘）'],
+        30: ['完成 1 課系統 N5 文法並跟讀全部例句（10 分鐘）', '挑戰「假名輸入」變形模式 10 題（10 分鐘）', '溫習 15 張 SM-2 生字卡＋五十音未掌握測驗（10 分鐘）']
+      };
+
+      const el = document.getElementById('tab-dashboard');
+      el.innerHTML = `
+        <div class="card stack">
+          <div class="between">
+            <div>
+              <span class="badge">JLPT N5 零基礎築基系統</span>
+              <h2 class="text-xl fw-bold" style="margin-top:6px;">由零開始，穩紮穩打日語文法、變形與生字</h2>
+            </div>
+            <div class="row" style="background:var(--soft);padding:4px;border-radius:11px;">
+              ${[10,20,30].map(m => `<button data-dt="${m}" class="dt-btn btn btn-xs ${state.dailyTarget===m?'btn-primary':''}">${m}分</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="soft-box" style="background:var(--terra-soft);"><div class="text-xs text-muted">連續學習</div><div class="text-xl fw-bold text-terra">${state.streak} 天 🔥</div></div>
+            <div class="soft-box" style="background:var(--indigo-soft);"><div class="text-xs text-muted">N5 文法完成</div><div class="text-xl fw-bold text-indigo">${state.completedLessons.length} / 20</div></div>
+            <div class="soft-box" style="background:var(--matcha-soft);"><div class="text-xs text-muted">SM-2 待溫習</div><div class="text-xl fw-bold text-matcha">${vs.due + vs.requeue} 張</div></div>
+            <div class="soft-box"><div class="text-xs text-muted">變形特訓正確率</div><div class="text-xl fw-bold">${conjAcc}%</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="soft-box stack-sm">
+              <div class="between text-xs fw-bold"><span>五十音已掌握 (${state.masteredKana.length}/${ALL_KANA_VALID.length})</span><span>${kanaPct}%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${kanaPct}%"></div></div>
+            </div>
+            <div class="soft-box stack-sm">
+              <div class="between text-xs fw-bold"><span>系統 N5 文法進度 (${state.completedLessons.length}/20)</span><span>${gramPct}%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${gramPct}%"></div></div>
+            </div>
+          </div>
+
+          <div class="soft-box" style="background:var(--matcha-soft);border-color:rgba(74,124,89,0.25);">
+            <div class="text-xs fw-bold text-matcha" style="margin-bottom:6px;">今日 ${state.dailyTarget} 分鐘推薦任務</div>
+            <ul style="list-style:none;" class="stack-sm text-sm">
+              ${(tasks[state.dailyTarget] || tasks[20]).map(t => `<li>✓ ${t}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="between">
+            <h3 class="fw-bold">🧭 務實學習路線圖（漢字背景達 N5 約需 250–450 小時）</h3>
+            <span class="badge badge-amber">4 階段穩步推進</span>
+          </div>
+          <div class="grid-2">
+            <div class="soft-box stack-sm"><div class="fw-bold text-sm text-indigo">階段 1：五十音過關（約 20–30 小時）</div><div class="text-xs text-muted">攻克平／片假名清音、濁音、拗音，配合聽音測驗戒除羅馬拼音依賴。</div></div>
+            <div class="soft-box stack-sm"><div class="fw-bold text-sm text-indigo">階段 2：核心句型與助詞（約 60–100 小時）</div><div class="text-xs text-muted">完成單元一至三（L1–L12），掌握名詞、い/な形容詞與動詞 ます形。</div></div>
+            <div class="soft-box stack-sm"><div class="fw-bold text-sm text-indigo">階段 3：動詞變形自動化（約 80–150 小時）</div><div class="text-xs text-muted">完成單元四至五（L13–L20），喺變形特訓將 て形・ない形・た形 練成反射動作。</div></div>
+            <div class="soft-box stack-sm"><div class="fw-bold text-sm text-indigo">階段 4：詞彙累積與聽讀輸出（約 90–170 小時）</div><div class="text-xs text-muted">每日清零 SM-2 生字卡並切換至「僅標音／原文」模式，向完整 N5 聽讀邁進。</div></div>
+          </div>
+        </div>`;
+
+      el.querySelectorAll('.dt-btn').forEach(b => b.addEventListener('click', () => { state.dailyTarget = Number(b.dataset.dt); saveState(); renderDashboard(); }));
+    }
+
+    // =========================================================================
+    // 11. TAB 2: KANA LAB
+    // =========================================================================
+    let kanaQuizScope = 'all', kanaTarget = null;
+    function renderKana() {
+      const isH = state.kanaMode === 'hira';
+      const el = document.getElementById('tab-kana');
+      const pct = Math.round((state.masteredKana.length / ALL_KANA_VALID.length) * 100);
+
+      el.innerHTML = `
+        <div class="card stack-sm">
+          <div class="between">
+            <div>
+              <h2 class="text-lg fw-bold">五十音過關閘口（點按發音・右上角標記已掌握）</h2>
+              <p class="text-xs text-muted">已掌握 ${state.masteredKana.length} / ${ALL_KANA_VALID.length} 字 (${pct}%)</p>
+            </div>
+            <div class="row">
+              <button id="km-hira" class="btn btn-xs ${isH?'btn-primary':'btn-soft'}">平假名</button>
+              <button id="km-kata" class="btn btn-xs ${!isH?'btn-primary':'btn-soft'}">片假名</button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="scroll-x">
+            ${[
+              {id:'seion',l:'清音 (46)'},{id:'dakuon',l:'濁音／半濁音 (25)'},
+              {id:'youon',l:'拗音 (33)'},{id:'rules',l:'促音與長音規則'},{id:'quiz',l:'🎧 聽音辨字測驗'}
+            ].map(s => `<button data-ksub="${s.id}" class="ksub-btn btn btn-xs btn-pill ${state.kanaSub===s.id?'btn-primary':'btn-soft'}" style="white-space:nowrap;">${s.l}</button>`).join('')}
+          </div>
+        </div>
+        <div id="kana-panel"></div>`;
+
+      document.getElementById('km-hira').addEventListener('click', () => { state.kanaMode = 'hira'; saveState(); renderKana(); });
+      document.getElementById('km-kata').addEventListener('click', () => { state.kanaMode = 'kata'; saveState(); renderKana(); });
+      el.querySelectorAll('.ksub-btn').forEach(b => b.addEventListener('click', () => { state.kanaSub = b.dataset.ksub; saveState(); renderKana(); }));
+
+      const panel = document.getElementById('kana-panel');
+      if (state.kanaSub === 'rules') {
+        panel.innerHTML = `
+          <div class="grid-2">
+            <div class="card stack-sm">
+              <span class="badge badge-terra">促音（小 っ／ッ）</span>
+              <h3 class="fw-bold">停頓一拍先讀下一個子音</h3>
+              <p class="text-sm text-muted">小寫「っ」唔發聲，而係佔一拍停頓，讀漏會變成完全唔同意思！</p>
+              <div class="soft-box between">
+                <div><div class="font-jp fw-bold">きって（郵票）vs きて（過嚟）</div><div class="text-xs text-muted">kitte vs kite</div></div>
+                <button class="btn btn-primary btn-xs" onclick="speakJapanese('きって、きて', 1.0)">🔊 對比</button>
+              </div>
+              <div class="soft-box between">
+                <div><div class="font-jp fw-bold">きっぷ（車飛）</div><div class="text-xs text-muted">kippu</div></div>
+                <button class="btn btn-primary btn-xs" onclick="speakJapanese('きっぷ', 1.0)">🔊 播放</button>
+              </div>
+            </div>
+            <div class="card stack-sm">
+              <span class="badge">長音規則（拉長一拍）</span>
+              <h3 class="fw-bold">平假名加母音，片假名用「ー」</h3>
+              <p class="text-sm text-muted">あ段加あ、い段加い、う段加う、え段多加い、お段多加う（例外：おおきい）。</p>
+              <div class="soft-box between">
+                <div><div class="font-jp fw-bold">おばあさん（婆婆）vs おばさん（阿姨）</div><div class="text-xs text-muted">obāsan vs obasan</div></div>
+                <button class="btn btn-primary btn-xs" onclick="speakJapanese('おばあさん、おばさん', 1.0)">🔊 對比</button>
+              </div>
+              <div class="soft-box between">
+                <div><div class="font-jp fw-bold">コーヒー（咖啡）</div><div class="text-xs text-muted">kōhī</div></div>
+                <button class="btn btn-primary btn-xs" onclick="speakJapanese('こーひー', 1.0)">🔊 播放</button>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.kanaSub === 'quiz') {
+        renderKanaQuiz(panel);
+        return;
+      }
+
+      const list = state.kanaSub === 'seion' ? KANA_SEION : state.kanaSub === 'dakuon' ? KANA_DAKUON : KANA_YOUON;
+      const cols = state.kanaSub === 'youon' ? 'grid-3' : 'grid-5';
+      panel.innerHTML = `<div class="${cols}">
+        ${list.map(k => {
+          if (!k) return '<div></div>';
+          const m = state.masteredKana.includes(k.h);
+          return `
+            <div class="kana-cell ${m?'mastered':''}" data-kh="${k.h}" style="cursor:pointer;">
+              <button data-km="${k.h}" class="kana-check" title="標記已掌握">${m?'✓':''}</button>
+              <div class="font-jp text-xl fw-bold">${isH ? k.h : k.k}</div>
+              <div class="text-xs fw-bold text-indigo">${k.r}</div>
+              ${k.c ? `<div style="font-size:10px;color:var(--muted);">${k.c}</div>` : ''}
+            </div>`;
+        }).join('')}
+      </div>`;
+
+      panel.querySelectorAll('.kana-cell').forEach(cell => cell.addEventListener('click', e => {
+        if (e.target.classList.contains('kana-check')) return;
+        speakJapanese(cell.dataset.kh);
+      }));
+      panel.querySelectorAll('.kana-check').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const h = btn.dataset.km;
+        if (state.masteredKana.includes(h)) state.masteredKana = state.masteredKana.filter(x => x !== h);
+        else { state.masteredKana.push(h); touchStreak(); }
+        saveState(); renderKana(); renderDashboard();
+      }));
+    }
+
+    function renderKanaQuiz(panel) {
+      const pool = kanaQuizScope === 'unmastered' ? ALL_KANA_VALID.filter(k => !state.masteredKana.includes(k.h)) : ALL_KANA_VALID;
+      if (!pool.length) {
+        panel.innerHTML = `<div class="card" style="text-align:center;padding:28px;"><div style="font-size:32px;">🎉</div><h3 class="fw-bold">全部五十音已經標記為已掌握！</h3><button id="kq-all-btn" class="btn btn-primary btn-sm" style="margin-top:10px;">改為測驗全部假名</button></div>`;
+        document.getElementById('kq-all-btn').addEventListener('click', () => { kanaQuizScope = 'all'; renderKanaQuiz(panel); });
+        return;
+      }
+      kanaTarget = pool[Math.floor(Math.random() * pool.length)];
+      const opts = [kanaTarget];
+      while (opts.length < 4) {
+        const p = ALL_KANA_VALID[Math.floor(Math.random() * ALL_KANA_VALID.length)];
+        // Bug Fix #3: Strictly filter out homophones (unique romaji `r` across all 4 options)
+        if (!opts.some(x => x.h === p.h || x.r === p.r)) opts.push(p);
+      }
+      opts.sort(() => Math.random() - 0.5);
+      const isH = state.kanaMode === 'hira';
+
+      panel.innerHTML = `
+        <div class="card stack">
+          <div class="between">
+            <span class="fw-bold">🎧 聽音辨字小測驗</span>
+            <div class="row">
+              <button id="kqs-all" class="btn btn-xs ${kanaQuizScope==='all'?'btn-primary':'btn-soft'}">全部</button>
+              <button id="kqs-un" class="btn btn-xs ${kanaQuizScope==='unmastered'?'btn-primary':'btn-soft'}">只測未掌握</button>
+            </div>
+          </div>
+          <div class="soft-box text-xs" style="background:var(--amber-bg);color:var(--amber-text);">💡 建議使用 <strong>1.0x 原速</strong> 進行聽音辨字，避免減速扭曲發音特徵。</div>
+          <div style="text-align:center;"><button id="kq-play" class="btn btn-primary">🔊 播放題目語音 (1.0x)</button></div>
+          <div class="grid-4">${opts.map((o, i) => `<button data-kqi="${i}" class="kq-opt opt-btn font-jp text-xl" style="text-align:center;">${isH?o.h:o.k}</button>`).join('')}</div>
+          <div id="kq-fb" class="text-sm text-muted"></div>
+        </div>`;
+      document.getElementById('kqs-all').addEventListener('click', () => { kanaQuizScope = 'all'; renderKanaQuiz(panel); });
+      document.getElementById('kqs-un').addEventListener('click', () => { kanaQuizScope = 'unmastered'; renderKanaQuiz(panel); });
+      document.getElementById('kq-play').addEventListener('click', () => speakJapanese(kanaTarget.h, 1.0));
+      panel.querySelectorAll('.kq-opt').forEach((b, i) => b.addEventListener('click', () => {
+        const fb = document.getElementById('kq-fb');
+        if (opts[i].h === kanaTarget.h) {
+          b.classList.add('ok'); fb.innerHTML = `<span class="text-matcha fw-bold">✅ 答啱！係 ${opts[i].r}</span>`;
+          touchStreak(); setTimeout(() => renderKanaQuiz(panel), 850);
+        } else {
+          b.classList.add('ng'); fb.innerHTML = `<span class="text-terra fw-bold">❌ 嗰個係 ${opts[i].r}，再聽一次！</span>`;
+          speakJapanese(kanaTarget.h, 1.0);
+        }
+      }));
+    }
+
+    // =========================================================================
+    // 12. TAB 3: SYSTEMATIC N5 GRAMMAR (20 LESSONS)
+    // =========================================================================
+    function renderGrammar() {
+      const lesson = GRAMMAR_LESSONS.find(l => l.id === state.activeLessonId) || GRAMMAR_LESSONS[0];
+      const unitLessons = GRAMMAR_LESSONS.filter(l => l.unit === state.activeUnitId);
+      const isDone = state.completedLessons.includes(lesson.id);
+      const el = document.getElementById('tab-grammar');
+      // Bug Fix #2: Dynamically shuffle quiz options so correct answer is not always index 0
+      const shuffledQuizOpts = lesson.quiz.opts
+        .map((text, origIdx) => ({ text, isCorrect: origIdx === lesson.quiz.ans }))
+        .sort(() => Math.random() - 0.5);
+
+      el.innerHTML = `
+        <div class="card stack-sm">
+          <div class="between">
+            <div>
+              <span class="badge">系統 JLPT N5 基礎文法（20 課）</span>
+              <h2 class="text-lg fw-bold" style="margin-top:4px;">按標準教材邏輯由淺入深</h2>
+            </div>
+            <span class="badge badge-matcha">已完成 ${state.completedLessons.length} / 20</span>
+          </div>
+          <div class="scroll-x">
+            ${GRAMMAR_UNITS.map(u => `<button data-gu="${u.id}" class="gu-btn btn btn-xs ${u.id===state.activeUnitId?'btn-dark':'btn-soft'}" style="white-space:nowrap;">${u.title}</button>`).join('')}
+          </div>
+          <div class="scroll-x">
+            ${unitLessons.map(l => {
+              const a = l.id === lesson.id, ok = state.completedLessons.includes(l.id);
+              return `<button data-gl="${l.id}" class="gl-btn btn btn-xs btn-pill ${a?'btn-primary':ok?'btn-matcha':'btn-soft'}">L${l.id}${ok?' ✓':''}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div class="between" style="border-bottom:1px solid var(--border);padding-bottom:12px;">
+            <div>
+              <div class="text-xs fw-bold text-indigo">LESSON ${lesson.id} / 20</div>
+              <h3 class="text-lg fw-bold">${lesson.title}</h3>
+            </div>
+            <span class="badge font-jp" style="font-size:13px;padding:6px 12px;">${lesson.pattern}</span>
+          </div>
+
+          <p class="text-sm">${lesson.explain}</p>
+          <div class="soft-box text-xs" style="background:var(--amber-bg);color:var(--amber-text);">
+            ⚠️ <strong>廣東話母語者避坑位：</strong>${lesson.pitfall}
+          </div>
+
+          <div class="stack-sm">
+            <div class="text-xs fw-bold text-muted">日常實戰例句</div>
+            ${lesson.examples.map((ex, i) => `
+              <div class="soft-box stack-sm">
+                <div class="between">
+                  <div>
+                    <div class="font-jp text-lg fw-bold">${ex.display}</div>
+                    <div class="romaji-line text-xs text-indigo">${ex.romaji}</div>
+                  </div>
+                  <button data-ge="${i}" class="ge-play btn btn-primary btn-xs">🔊 播放</button>
+                </div>
+                <div class="text-sm fw-bold">${ex.zh}</div>
+              </div>`).join('')}
+          </div>
+
+          <div class="soft-box stack-sm">
+            <div class="text-sm fw-bold">🧩 即場互動測驗</div>
+            <div class="text-sm">${lesson.quiz.q}</div>
+            <div class="grid-3">${shuffledQuizOpts.map((o, i) => `<button data-gqi="${i}" class="gq-opt opt-btn">${o.text}</button>`).join('')}</div>
+            <div id="gq-fb" class="text-xs"></div>
+          </div>
+
+          <div class="between" style="border-top:1px solid var(--border);padding-top:12px;">
+            <button id="g-toggle-done" class="btn btn-sm ${isDone?'btn-matcha':'btn-soft'}">${isDone?'✓ 已標記完成':'☐ 標記本課完成'}</button>
+            <div class="row">
+              <button id="g-prev" class="btn btn-soft btn-sm" ${lesson.id<=1?'disabled':''}>← 上一課</button>
+              <button id="g-next" class="btn btn-primary btn-sm" ${lesson.id>=20?'disabled':''}>下一課 →</button>
+            </div>
+          </div>
+        </div>`;
+
+      el.querySelectorAll('.gu-btn').forEach(b => b.addEventListener('click', () => {
+        state.activeUnitId = Number(b.dataset.gu);
+        state.activeLessonId = GRAMMAR_LESSONS.find(l => l.unit === state.activeUnitId).id;
+        saveState(); renderGrammar();
+      }));
+      el.querySelectorAll('.gl-btn').forEach(b => b.addEventListener('click', () => { state.activeLessonId = Number(b.dataset.gl); saveState(); renderGrammar(); }));
+      el.querySelectorAll('.ge-play').forEach(b => b.addEventListener('click', () => speakJapanese(lesson.examples[Number(b.dataset.ge)].ttsText)));
+      el.querySelectorAll('.gq-opt').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.gqi), all = el.querySelectorAll('.gq-opt');
+        all.forEach(x => x.disabled = true);
+        const fb = document.getElementById('gq-fb');
+        const chosen = shuffledQuizOpts[idx];
+        const correctIdx = shuffledQuizOpts.findIndex(o => o.isCorrect);
+        if (chosen.isCorrect) { b.classList.add('ok'); fb.innerHTML = `<span class="text-matcha fw-bold">✅ 答啱！</span> ${lesson.quiz.exp}`; touchStreak(); }
+        else { b.classList.add('ng'); all[correctIdx].classList.add('ok'); fb.innerHTML = `<span class="text-terra fw-bold">❌ 唔緊要：</span> ${lesson.quiz.exp}`; }
+      }));
+      document.getElementById('g-toggle-done').addEventListener('click', () => {
+        if (state.completedLessons.includes(lesson.id)) state.completedLessons = state.completedLessons.filter(x => x !== lesson.id);
+        else { state.completedLessons.push(lesson.id); touchStreak(); showToast(`已完成 L${lesson.id}！`, '📘'); }
+        saveState(); renderGrammar(); renderDashboard();
+      });
+      document.getElementById('g-prev').addEventListener('click', () => {
+        if (lesson.id > 1) { const p = GRAMMAR_LESSONS.find(x => x.id === lesson.id - 1); state.activeLessonId = p.id; state.activeUnitId = p.unit; saveState(); renderGrammar(); }
+      });
+      document.getElementById('g-next').addEventListener('click', () => {
+        if (lesson.id < 20) { const n = GRAMMAR_LESSONS.find(x => x.id === lesson.id + 1); state.activeLessonId = n.id; state.activeUnitId = n.unit; saveState(); renderGrammar(); }
+      });
+    }
+
+    // =========================================================================
+    // 13. TAB 4: CONJUGATION TRAINER (ZERO-IME) + PARTICLE DUEL LAB
+    // =========================================================================
+    const ROMAJI_TABLE = {
+      // 3-char & yoon
+      kya:'きゃ',kyu:'きゅ',kyo:'きょ',sha:'しゃ',shi:'し',shu:'しゅ',sho:'しょ',
+      cha:'ちゃ',chi:'ち',chu:'ちゅ',cho:'ちょ',tsu:'つ',nya:'にゃ',nyu:'にゅ',nyo:'にょ',
+      hya:'ひゃ',hyu:'ひゅ',hyo:'ひょ',mya:'みゃ',myu:'みゅ',myo:'みょ',rya:'りゃ',ryu:'りゅ',ryo:'りょ',
+      gya:'ぎゃ',gyu:'ぎゅ',gyo:'ぎょ',jya:'じゃ',jyu:'じゅ',jyo:'じょ',ja:'じゃ',ju:'じゅ',jo:'じょ',
+      bya:'びゃ',byu:'びゅ',byo:'びょ',pya:'ぴゃ',pyu:'ぴゅ',pyo:'ぴょ',
+      // 2-char
+      ka:'か',ki:'き',ku:'く',ke:'け',ko:'こ',sa:'さ',si:'し',su:'す',se:'せ',so:'そ',
+      ta:'た',ti:'ち',tu:'つ',te:'て',to:'と',na:'な',ni:'に',nu:'ぬ',ne:'ね',no:'の',
+      ha:'は',hi:'ひ',fu:'ふ',hu:'ふ',he:'へ',ho:'ほ',ma:'ま',mi:'み',mu:'む',me:'め',mo:'も',
+      ya:'や',yu:'ゆ',yo:'よ',ra:'ら',ri:'り',ru:'る',re:'れ',ro:'ろ',wa:'わ',wo:'を',
+      ga:'が',gi:'ぎ',gu:'ぐ',ge:'げ',go:'ご',za:'ざ',ji:'じ',zi:'じ',zu:'ず',ze:'ぜ',zo:'ぞ',
+      da:'だ',di:'ぢ',du:'づ',de:'で',do:'ど',ba:'ば',bi:'び',bu:'ぶ',be:'べ',bo:'ぼ',
+      pa:'ぱ',pi:'ぴ',pu:'ぷ',pe:'ぺ',po:'ぽ',nn:'ん',"n'":'ん',
+      // 1-char vowels
+      a:'あ',i:'い',u:'う',e:'え',o:'お','-':'ー'
+    };
+
+    function romajiToHiragana(raw) {
+      const s = raw.toLowerCase();
+      let out = '', i = 0;
+      const isVowel = c => 'aiueo'.includes(c);
+      while (i < s.length) {
+        const ch = s[i], next = s[i + 1] || '';
+        // Double consonant (sokuon) e.g. tt -> っt, kk -> っk, pp -> っp
+        if (ch >= 'a' && ch <= 'z' && ch === next && ch !== 'n' && !isVowel(ch)) {
+          out += 'っ'; i++; continue;
+        }
+        // 'n' before consonant (not vowel and not 'y' and not 'n')
+        if (ch === 'n' && next && next >= 'a' && next <= 'z' && !isVowel(next) && next !== 'y' && next !== 'n') {
+          out += 'ん'; i++; continue;
+        }
+        const sub3 = s.slice(i, i + 3);
+        if (ROMAJI_TABLE[sub3]) { out += ROMAJI_TABLE[sub3]; i += 3; continue; }
+        const sub2 = s.slice(i, i + 2);
+        if (ROMAJI_TABLE[sub2]) { out += ROMAJI_TABLE[sub2]; i += 2; continue; }
+        if (ROMAJI_TABLE[ch]) { out += ROMAJI_TABLE[ch]; i++; continue; }
+        out += raw[i]; i++;
+      }
+      return out;
+    }
+
+    function stripRubyToKanji(html) {
+      return (html || '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/[\s\u3000]/g, '');
+    }
+
+    let conjPos = 'all', conjForm = 'all', conjMode = 'mc', conjCur = null, conjAnswered = false;
+    let pCur = null, pAnswered = false;
+
+    function pickConjItem() {
+      const pool = CONJ_BANK.filter(c => (conjPos === 'all' || c.pos === conjPos) && (conjForm === 'all' || c.form === conjForm));
+      if (!pool.length) { conjCur = null; conjAnswered = false; return; }
+      // Bug Fix #5: Avoid consecutive duplicate item when pool has > 1 item
+      const candidates = (pool.length > 1 && conjCur) ? pool.filter(c => c.id !== conjCur.id) : pool;
+      conjCur = candidates[Math.floor(Math.random() * candidates.length)];
+      conjAnswered = false;
+    }
+    pickConjItem();
+
+    function pickParticleItem() {
+      const candidates = (PARTICLE_DUELS.length > 1 && pCur) ? PARTICLE_DUELS.filter(p => p.id !== pCur.id) : PARTICLE_DUELS;
+      pCur = candidates[Math.floor(Math.random() * candidates.length)];
+      pAnswered = false;
+    }
+    pickParticleItem();
+
+    function recordConjResult(ok, pos) {
+      state.conjStats.total++;
+      if (ok) { state.conjStats.correct++; state.conjStats.streak++; touchStreak(); }
+      else state.conjStats.streak = 0;
+      if (!state.conjStats.byPos[pos]) state.conjStats.byPos[pos] = { t: 0, c: 0 };
+      state.conjStats.byPos[pos].t++;
+      if (ok) state.conjStats.byPos[pos].c++;
+      saveState();
+      renderDashboard();
+    }
+
+    function renderConjugation() {
+      const el = document.getElementById('tab-conjugation');
+      const sub = state.tab4Sub || 'conjugation';
+      el.innerHTML = `
+        <div class="card row" style="padding:12px 16px;">
+          <button id="t4-conj" class="btn btn-sm btn-pill ${sub==='conjugation'?'btn-primary':'btn-soft'}">⚡ 動詞與形容詞變形 (${CONJ_BANK.length})</button>
+          <button id="t4-part" class="btn btn-sm btn-pill ${sub==='particle'?'btn-primary':'btn-soft'}">🎯 助詞對決室 (${PARTICLE_DUELS.length})</button>
+        </div>
+        <div id="t4-body" class="stack"></div>`;
+      document.getElementById('t4-conj').addEventListener('click', () => { state.tab4Sub = 'conjugation'; saveState(); renderConjugation(); });
+      document.getElementById('t4-part').addEventListener('click', () => { state.tab4Sub = 'particle'; saveState(); renderConjugation(); });
+
+      const body = document.getElementById('t4-body');
+      if (sub === 'particle') { renderParticleDuel(body); return; }
+
+      const acc = state.conjStats.total ? Math.round((state.conjStats.correct / state.conjStats.total) * 100) : 0;
+      body.innerHTML = `
+        <div class="card stack-sm">
+          <div class="between">
+            <div>
+              <span class="badge badge-terra">動詞與形容詞變形特訓引擎（含偽一段陷阱）</span>
+              <h2 class="text-lg fw-bold" style="margin-top:4px;">將變形練成反射動作</h2>
+            </div>
+            <div class="row">
+              <span class="badge badge-matcha">連勝 ${state.conjStats.streak} 🔥</span>
+              <span class="badge">正確率 ${acc}% (${state.conjStats.correct}/${state.conjStats.total})</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="text-xs fw-bold text-muted">篩選詞性</label>
+              <select id="cj-pos" style="margin-top:4px;">
+                <option value="all" ${conjPos==='all'?'selected':''}>全部詞性</option>
+                <option value="godan" ${conjPos==='godan'?'selected':''}>一類動詞（五段・含偽一段）</option>
+                <option value="ichidan" ${conjPos==='ichidan'?'selected':''}>二類動詞（一段）</option>
+                <option value="irregular" ${conjPos==='irregular'?'selected':''}>三類動詞（する・くる）</option>
+                <option value="i_adj" ${conjPos==='i_adj'?'selected':''}>い形容詞</option>
+                <option value="na_adj" ${conjPos==='na_adj'?'selected':''}>な形容詞</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs fw-bold text-muted">篩選目標形態</label>
+              <select id="cj-form" style="margin-top:4px;">
+                <option value="all" ${conjForm==='all'?'selected':''}>全部形態</option>
+                <option value="masu" ${conjForm==='masu'?'selected':''}>ます形</option>
+                <option value="te" ${conjForm==='te'?'selected':''}>て形</option>
+                <option value="nai" ${conjForm==='nai'?'selected':''}>ない形</option>
+                <option value="past" ${conjForm==='past'?'selected':''}>過去式（た形／でした）</option>
+                <option value="polite_neg" ${conjForm==='polite_neg'?'selected':''}>禮貌否定</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <button id="cjm-mc" class="btn btn-xs ${conjMode==='mc'?'btn-primary':'btn-soft'}">四選一模式</button>
+            <button id="cjm-in" class="btn btn-xs ${conjMode==='input'?'btn-primary':'btn-soft'}">⌨️ 零輸入法假名挑戰 (Romaji 自動轉平假名)</button>
+          </div>
+        </div>
+        <div id="cj-card"></div>`;
+
+      document.getElementById('cj-pos').addEventListener('change', e => { conjPos = e.target.value; pickConjItem(); renderConjugation(); });
+      document.getElementById('cj-form').addEventListener('change', e => { conjForm = e.target.value; pickConjItem(); renderConjugation(); });
+      document.getElementById('cjm-mc').addEventListener('click', () => { conjMode = 'mc'; renderConjugation(); });
+      document.getElementById('cjm-in').addEventListener('click', () => { conjMode = 'input'; renderConjugation(); });
+
+      const box = document.getElementById('cj-card');
+      if (!conjCur) {
+        box.innerHTML = `<div class="card text-sm text-muted" style="text-align:center;">此篩選組合暫無題目，請切換「全部詞性」或「全部形態」。</div>`;
+        return;
+      }
+
+      const opts = [conjCur.ansKana, ...conjCur.distractors].sort(() => Math.random() - 0.5);
+      box.innerHTML = `
+        <div class="card stack">
+          <div class="soft-box" style="text-align:center;padding:22px;">
+            <div class="row" style="justify-content:center;margin-bottom:8px;">
+              <span class="badge">${conjCur.posLabel}</span>
+              <span class="badge badge-terra">目標：${conjCur.formLabel}</span>
+            </div>
+            <div class="font-jp fw-bold" style="font-size:32px;">${conjCur.baseDisplay}</div>
+            <div class="text-sm text-muted">（${conjCur.baseZh}）</div>
+          </div>
+
+          ${conjMode === 'mc' ? `
+            <div class="grid-2">${opts.map(o => `<button data-co="${o}" class="cj-opt opt-btn font-jp text-lg" style="text-align:center;">${o}</button>`).join('')}</div>
+          ` : `
+            <div class="stack-sm">
+              <div class="text-xs text-muted">💡 直接打羅馬字會自動轉成平假名（例：<code>itte</code> → いって、<code>nonde</code> → のんで），亦接受直接輸入漢字答案！</div>
+              <div class="row">
+                <input id="cj-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="直接打羅馬字或平假名／漢字…" style="flex:1;">
+                <button id="cj-submit" class="btn btn-primary">提交</button>
+              </div>
+            </div>
+          `}
+
+          <div id="cj-fb" class="hidden soft-box stack-sm"></div>
+          <div style="text-align:right;"><button id="cj-next" class="btn btn-dark btn-sm">下一題 →</button></div>
+        </div>`;
+
+      const showFb = (ok) => {
+        if (conjAnswered) return;
+        conjAnswered = true;
+        recordConjResult(ok, conjCur.pos);
+        const fb = document.getElementById('cj-fb');
+        fb.classList.remove('hidden');
+        fb.style.background = ok ? 'var(--matcha-soft)' : 'var(--terra-soft)';
+        fb.innerHTML = `
+          <div class="between">
+            <span class="fw-bold ${ok?'text-matcha':'text-terra'}">${ok ? '✅ 變形正確！' : `❌ 正解係「${conjCur.ansKana}」`}</span>
+            <button id="cj-play" class="btn btn-primary btn-xs">🔊 聽發音</button>
+          </div>
+          <div class="font-jp fw-bold text-lg">${conjCur.ansDisplay} <span class="romaji-line text-xs text-indigo">(${conjCur.romaji})</span></div>
+          <div class="text-xs">💡 <strong>口訣解析：</strong>${conjCur.rule}</div>`;
+        document.getElementById('cj-play').addEventListener('click', () => speakJapanese(conjCur.ansKana));
+        speakJapanese(conjCur.ansKana);
+      };
+
+      if (conjMode === 'mc') {
+        box.querySelectorAll('.cj-opt').forEach(b => b.addEventListener('click', () => {
+          if (conjAnswered) return;
+          const ok = b.dataset.co === conjCur.ansKana;
+          box.querySelectorAll('.cj-opt').forEach(x => {
+            x.disabled = true;
+            if (x.dataset.co === conjCur.ansKana) x.classList.add('ok');
+          });
+          if (!ok) b.classList.add('ng');
+          showFb(ok);
+        }));
+      } else {
+        const inp = document.getElementById('cj-input');
+        inp.addEventListener('input', () => {
+          const converted = romajiToHiragana(inp.value);
+          if (converted !== inp.value) inp.value = converted;
+        });
+        const sub = () => {
+          const raw = (inp.value || '').replace(/[\s\u3000]/g, '');
+          if (!raw) return;
+          const finalHira = romajiToHiragana(raw).replace(/n$/, 'ん');
+          const ansKanji = stripRubyToKanji(conjCur.ansDisplay);
+          const ok = finalHira === conjCur.ansKana || raw === conjCur.ansKana || raw === ansKanji;
+          showFb(ok);
+        };
+        document.getElementById('cj-submit').addEventListener('click', sub);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') sub(); });
+      }
+      document.getElementById('cj-next').addEventListener('click', () => { pickConjItem(); renderConjugation(); });
+    }
+
+    function renderParticleDuel(body) {
+      const ps = state.particleStats || { total: 0, correct: 0, streak: 0 };
+      const acc = ps.total ? Math.round((ps.correct / ps.total) * 100) : 0;
+      const item = pCur;
+      body.innerHTML = `
+        <div class="card stack">
+          <div class="between">
+            <div>
+              <span class="badge">🎯 助詞對決室・${item.pair}</span>
+              <h2 class="text-lg fw-bold" style="margin-top:4px;">揀選最準確嘅日語助詞</h2>
+            </div>
+            <div class="row">
+              <span class="badge badge-matcha">連勝 ${ps.streak} 🔥</span>
+              <span class="badge">正確率 ${acc}% (${ps.correct}/${ps.total})</span>
+            </div>
+          </div>
+
+          <div class="soft-box stack-sm" style="text-align:center;padding:24px 16px;">
+            <div class="text-sm fw-bold text-matcha">${item.zh}</div>
+            <div class="font-jp fw-bold" style="font-size:24px;line-height:1.7;">
+              ${item.before}<span id="pd-blank" style="display:inline-block;min-width:42px;margin:0 6px;padding:0 8px;border-bottom:2.5px solid var(--terra);color:var(--terra);">？</span>${item.after}
+            </div>
+            <div class="romaji-line text-xs text-muted">${item.romaji}</div>
+          </div>
+
+          <div class="grid-2">
+            ${item.opts.map(o => `<button data-po="${o}" class="pd-opt opt-btn font-jp text-xl" style="text-align:center;">${o}</button>`).join('')}
+          </div>
+
+          <div id="pd-fb" class="hidden soft-box stack-sm"></div>
+          <div style="text-align:right;"><button id="pd-next" class="btn btn-dark btn-sm">下一題 →</button></div>
+        </div>`;
+
+      body.querySelectorAll('.pd-opt').forEach(b => b.addEventListener('click', () => {
+        if (pAnswered) return;
+        pAnswered = true;
+        const ok = b.dataset.po === item.ans;
+        state.particleStats.total++;
+        if (ok) { state.particleStats.correct++; state.particleStats.streak++; touchStreak(); }
+        else state.particleStats.streak = 0;
+        saveState();
+
+        document.getElementById('pd-blank').textContent = item.ans;
+        body.querySelectorAll('.pd-opt').forEach(x => {
+          x.disabled = true;
+          if (x.dataset.po === item.ans) x.classList.add('ok');
+        });
+        if (!ok) b.classList.add('ng');
+
+        const fb = document.getElementById('pd-fb');
+        fb.classList.remove('hidden');
+        fb.style.background = ok ? 'var(--matcha-soft)' : 'var(--terra-soft)';
+        fb.innerHTML = `
+          <div class="between">
+            <span class="fw-bold ${ok?'text-matcha':'text-terra'}">${ok ? '✅ 助詞準確！' : `❌ 正解係「${item.ans}」`}</span>
+            <button id="pd-play" class="btn btn-primary btn-xs">🔊 聽完整句子</button>
+          </div>
+          <div class="text-xs">💡 <strong>廣東話直覺拆解：</strong>${item.exp}</div>`;
+        document.getElementById('pd-play').addEventListener('click', () => speakJapanese(item.ttsFull));
+        speakJapanese(item.ttsFull);
+      }));
+      document.getElementById('pd-next').addEventListener('click', () => { pickParticleItem(); renderConjugation(); });
+    }
+
+    // =========================================================================
+    // 14. TAB 5: CORE VOCAB + CUSTOM CSV/JSON IMPORTER + SM-2 SRS (COOLDOWN)
+    // =========================================================================
+    let srsFlipped = false, srsFree = false, srsFreeIdx = 0, srsEarlyReview = false;
+
+    function openImportVocabModal() {
+      document.getElementById('iv-err').classList.add('hidden');
+      document.getElementById('iv-count-label').textContent = `目前已匯入 ${(state.customVocab || []).length} 個自訂生字`;
+      document.getElementById('import-vocab-modal').classList.remove('hidden');
+    }
+    document.getElementById('btn-iv-close').addEventListener('click', () => document.getElementById('import-vocab-modal').classList.add('hidden'));
+
+    function parseAndImportVocab(raw) {
+      const err = document.getElementById('iv-err');
+      err.classList.add('hidden');
+      const text = (raw || '').trim();
+      if (!text) { err.textContent = '⚠️ 請先貼上 CSV 或 JSON 內容。'; err.classList.remove('hidden'); return; }
+      let items = [];
+      try {
+        if (text.startsWith('[')) {
+          const arr = JSON.parse(text);
+          if (!Array.isArray(arr)) throw new Error();
+          items = arr.map((o, idx) => ({
+            id: 'cv_' + Date.now() + '_' + idx,
+            theme: 'custom',
+            display: o.display || o.kanji || o.kana || '',
+            ttsText: o.ttsText || o.kana || '',
+            romaji: o.romaji || '',
+            zh: o.zh || o.meaning || '',
+            exDisplay: o.exDisplay || o.example || '（自訂匯入生字）',
+            exTts: o.exTts || o.ttsText || o.kana || ''
+          })).filter(x => x.display && x.ttsText && x.zh);
+        } else {
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          lines.forEach((line, idx) => {
+            const cols = line.split(',').map(c => c.trim());
+            if (cols.length < 4 || cols[0].toLowerCase() === 'kanji') return;
+            const [kanji, kana, romaji, zh, exDisplay, exTts] = cols;
+            items.push({
+              id: 'cv_' + Date.now() + '_' + idx,
+              theme: 'custom',
+              display: kanji === kana ? kana : `<ruby>${kanji}<rt>${kana}</rt></ruby>`,
+              ttsText: kana,
+              romaji: romaji || '',
+              zh: zh,
+              exDisplay: exDisplay || '（自訂匯入生字）',
+              exTts: exTts || kana
+            });
+          });
+        }
+        if (!items.length) throw new Error();
+        state.customVocab = [...(state.customVocab || []), ...items];
+        saveState();
+        document.getElementById('iv-input').value = '';
+        document.getElementById('import-vocab-modal').classList.add('hidden');
+        renderVocab(); renderDashboard();
+        showToast(`成功匯入 ${items.length} 個自訂生字！`, '📥');
+      } catch (e) {
+        err.textContent = '⚠️ 格式無法解析，請確認 CSV（至少 4 欄：漢字,假名,拼音,意思）或 JSON 陣列格式正確。';
+        err.classList.remove('hidden');
+      }
+    }
+    document.getElementById('btn-iv-submit').addEventListener('click', () => parseAndImportVocab(document.getElementById('iv-input').value));
+    document.getElementById('iv-file').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => parseAndImportVocab(r.result); r.readAsText(f);
+    });
+    document.getElementById('btn-iv-clear').addEventListener('click', () => {
+      state.customVocab = []; saveState();
+      document.getElementById('iv-count-label').textContent = '目前已匯入 0 個自訂生字';
+      renderVocab(); renderDashboard(); showToast('已清除全部自訂生字', '🗑️');
+    });
+
+    function renderVocab() {
+      const allV = getAllVocab();
+      const el = document.getElementById('tab-vocab');
+      el.innerHTML = `
+        <div class="card between" style="padding:12px 16px;">
+          <div class="row">
+            <button id="vm-browse" class="btn btn-sm btn-pill ${state.vocabMode==='browse'?'btn-primary':'btn-soft'}">📚 主題詞庫 (${allV.length})</button>
+            <button id="vm-srs" class="btn btn-sm btn-pill ${state.vocabMode==='srs'?'btn-primary':'btn-soft'}">🃏 SM-2 記憶卡</button>
+          </div>
+          <button id="vm-import" class="btn btn-xs btn-matcha">📥 匯入自訂詞表 (CSV/JSON)</button>
+        </div>
+        <div id="vocab-body" class="stack"></div>`;
+      document.getElementById('vm-browse').addEventListener('click', () => { state.vocabMode = 'browse'; saveState(); renderVocab(); });
+      document.getElementById('vm-srs').addEventListener('click', () => { state.vocabMode = 'srs'; srsFlipped = false; srsEarlyReview = false; saveState(); renderVocab(); });
+      document.getElementById('vm-import').addEventListener('click', openImportVocabModal);
+
+      const body = document.getElementById('vocab-body');
+      if (state.vocabMode === 'browse') renderVocabBrowse(body);
+      else renderVocabSRS(body);
+    }
+
+    function renderVocabBrowse(body) {
+      const allV = getAllVocab();
+      body.innerHTML = `
+        <div class="card stack-sm">
+          <input id="v-search" type="text" placeholder="搜尋中文、假名或羅馬拼音…">
+          <div class="scroll-x">${VOCAB_THEMES.map(t => `<button data-vt="${t.id}" class="vt-btn btn btn-xs btn-pill ${state.vocabTheme===t.id?'btn-primary':'btn-soft'}" style="white-space:nowrap;">${t.label}</button>`).join('')}</div>
+        </div>
+        <div id="v-list" class="grid-2"></div>`;
+      body.querySelectorAll('.vt-btn').forEach(b => b.addEventListener('click', () => { state.vocabTheme = b.dataset.vt; saveState(); renderVocabBrowse(body); }));
+
+      const draw = () => {
+        const q = (document.getElementById('v-search').value || '').toLowerCase();
+        const list = allV.filter(v => (state.vocabTheme === 'all' || v.theme === state.vocabTheme) && (!q || v.zh.includes(q) || v.ttsText.includes(q) || v.romaji.toLowerCase().includes(q)));
+        const wrap = document.getElementById('v-list');
+        wrap.innerHTML = list.map(v => `
+          <div class="card stack-sm" style="padding:15px;">
+            <div class="between">
+              <div>
+                <div class="font-jp text-lg fw-bold">${v.display}</div>
+                <div class="romaji-line text-xs text-indigo">${v.romaji}</div>
+              </div>
+              <button data-vp="${v.id}" class="vp-play btn btn-primary btn-xs">🔊 單字</button>
+            </div>
+            <div class="text-sm fw-bold text-matcha">${v.zh}</div>
+            <div class="soft-box between" style="padding:9px 11px;">
+              <div class="font-jp text-xs">${v.exDisplay}</div>
+              <button data-ve="${v.id}" class="ve-play btn btn-soft btn-xs">🔊 例句</button>
+            </div>
+          </div>`).join('') || '<div class="card text-sm text-muted">搵唔到相符生字（如選「自訂匯入」，可按右上角匯入 CSV/JSON）。</div>';
+        wrap.querySelectorAll('.vp-play').forEach(b => b.addEventListener('click', () => speakJapanese(allV.find(x => x.id === b.dataset.vp).ttsText)));
+        wrap.querySelectorAll('.ve-play').forEach(b => b.addEventListener('click', () => speakJapanese(allV.find(x => x.id === b.dataset.ve).exTts)));
+      };
+      document.getElementById('v-search').addEventListener('input', draw);
+      draw();
+    }
+
+    function renderVocabSRS(body) {
+      const allV = getAllVocab();
+      const vs = getVocabStats();
+      const now = Date.now();
+      const due = allV.filter(v => !state.srs[v.id] || state.srs[v.id].nextReview <= now);
+      const requeue = allV.filter(v => state.srs[v.id] && state.srs[v.id].interval === 0 && state.srs[v.id].nextReview > now);
+
+      const bar = `
+        <div class="grid-4">
+          <div class="soft-box"><div class="text-xs text-muted">今日待溫習</div><div class="text-lg fw-bold text-indigo">${vs.due}</div></div>
+          <div class="soft-box"><div class="text-xs text-muted">同日重測冷卻中</div><div class="text-lg fw-bold" style="color:var(--amber-text);">${vs.requeue}</div></div>
+          <div class="soft-box"><div class="text-xs text-muted">已掌握 (≥6日)</div><div class="text-lg fw-bold text-matcha">${vs.mastered}</div></div>
+          <div class="soft-box"><div class="text-xs text-muted">平均難度系數</div><div class="text-lg fw-bold">${vs.avgEF}</div></div>
+        </div>`;
+
+      // Bug Fix #4: Show 10-minute cooldown prompt instead of immediate forced re-loop
+      if (!srsFree && due.length === 0 && requeue.length > 0 && !srsEarlyReview) {
+        const earliest = Math.min(...requeue.map(v => state.srs[v.id].nextReview));
+        const minsLeft = Math.max(1, Math.ceil((earliest - now) / 60000));
+        body.innerHTML = `${bar}
+          <div class="card stack-sm" style="text-align:center;padding:30px;">
+            <div style="font-size:34px;">⏳</div>
+            <h3 class="text-lg fw-bold">今日到期卡片已清零！</h3>
+            <p class="text-sm text-muted">尚有 <strong class="text-terra">${requeue.length} 張</strong>「唔識」卡片正處於 10 分鐘記憶冷卻期（最快約 <strong>${minsLeft} 分鐘後</strong> 重測）。</p>
+            <div class="row" style="justify-content:center;margin-top:8px;">
+              <button id="srs-early" class="btn btn-terra btn-sm">⚡ 提早立即重測</button>
+              <button id="srs-go-free" class="btn btn-primary btn-sm">自由溫習全部詞庫 (${allV.length})</button>
+            </div>
+          </div>`;
+        document.getElementById('srs-early').addEventListener('click', () => { srsEarlyReview = true; srsFlipped = false; renderVocabSRS(body); });
+        document.getElementById('srs-go-free').addEventListener('click', () => { srsFree = true; srsFlipped = false; renderVocabSRS(body); });
+        return;
+      }
+
+      const card = srsFree ? allV[srsFreeIdx % allV.length] : (due[0] || (srsEarlyReview ? requeue[0] : null));
+
+      if (!card) {
+        body.innerHTML = `${bar}<div class="card" style="text-align:center;padding:30px;"><div style="font-size:34px;">🎉</div><h3 class="text-lg fw-bold">今日待溫習 SM-2 生字卡已全部清零！</h3><button id="srs-go-free" class="btn btn-primary btn-sm" style="margin-top:12px;">自由溫習全部詞庫 (${allV.length})</button></div>`;
+        document.getElementById('srs-go-free').addEventListener('click', () => { srsFree = true; srsFlipped = false; renderVocabSRS(body); });
+        return;
+      }
+
+      const rec = getSrsRec(card.id);
+      const p0 = previewSM2(rec, 0), p1 = previewSM2(rec, 1), p2 = previewSM2(rec, 2), p3 = previewSM2(rec, 3);
+
+      body.innerHTML = `
+        ${bar}
+        <div class="card stack">
+          <div class="between text-xs">
+            <span class="fw-bold text-indigo">${srsFree ? '自由溫習模式' : (due.length ? '到期溫習' : '同日 10 分鐘重測')}</span>
+            <span class="text-muted">EF: ${rec.easeFactor} · 間隔: ${rec.interval}日</span>
+          </div>
+          <div id="srs-card-box" class="soft-box stack-sm" style="min-height:220px;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:24px;">
+            <div class="font-jp fw-bold" style="font-size:34px;">${card.display}</div>
+            <div class="romaji-line text-xs text-indigo">${card.romaji}</div>
+            <button id="srs-play-w" class="btn btn-primary btn-xs">🔊 聽發音</button>
+            ${srsFlipped ? `
+              <div style="border-top:1px solid var(--border);width:100%;padding-top:12px;margin-top:8px;" class="stack-sm">
+                <div class="text-xl fw-bold text-matcha">${card.zh}</div>
+                <div class="row" style="justify-content:center;">
+                  <span class="font-jp text-sm">${card.exDisplay}</span>
+                  <button id="srs-play-e" class="btn btn-soft btn-xs">🔊 例句</button>
+                </div>
+              </div>` : `<div class="text-xs text-muted" style="margin-top:10px;">點按卡片反面睇廣東話意思與例句</div>`}
+          </div>
+          ${srsFlipped ? `
+            <div class="grid-4">
+              <button data-q="0" class="srs-rate btn btn-sm" style="background:var(--terra-soft);color:var(--terra);flex-direction:column;gap:2px;"><span>唔識</span><span style="font-size:10px;">${p0.label}</span></button>
+              <button data-q="1" class="srs-rate btn btn-sm" style="background:var(--amber-bg);color:var(--amber-text);flex-direction:column;gap:2px;"><span>困難</span><span style="font-size:10px;">${p1.label}</span></button>
+              <button data-q="2" class="srs-rate btn btn-sm" style="background:var(--matcha-soft);color:var(--matcha);flex-direction:column;gap:2px;"><span>記得</span><span style="font-size:10px;">${p2.label}</span></button>
+              <button data-q="3" class="srs-rate btn btn-sm btn-soft" style="flex-direction:column;gap:2px;"><span>超熟</span><span style="font-size:10px;">${p3.label}</span></button>
+            </div>` : ''}
+        </div>`;
+
+      document.getElementById('srs-play-w').addEventListener('click', e => { e.stopPropagation(); speakJapanese(card.ttsText); });
+      const pe = document.getElementById('srs-play-e');
+      if (pe) pe.addEventListener('click', e => { e.stopPropagation(); speakJapanese(card.exTts); });
+      document.getElementById('srs-card-box').addEventListener('click', () => { srsFlipped = !srsFlipped; renderVocabSRS(body); });
+      body.querySelectorAll('.srs-rate').forEach(b => b.addEventListener('click', () => {
+        const q = Number(b.dataset.q);
+        const nxt = previewSM2(rec, q);
+        state.srs[card.id] = { easeFactor: nxt.easeFactor, interval: nxt.interval, reps: nxt.reps, nextReview: nxt.nextReview };
+        saveState(); touchStreak(); srsFlipped = false;
+        if (q === 0) { srsEarlyReview = false; showToast('已排入 10 分鐘後同日重測！', '⏳'); }
+        if (srsFree) srsFreeIdx++;
+        renderVocabSRS(body); renderDashboard();
+      }));
+    }
+
+    // =========================================================================
+    // 15. INIT
+    // =========================================================================
+    function renderAll() {
+      renderDashboard();
+      renderKana();
+      renderGrammar();
+      renderConjugation();
+      renderVocab();
+      switchTab(state.activeTab || 'dashboard');
+    }
+    applyGlobalUI();
+    renderAll();
+  </script>
+
+  <!-- =========================================================================
+       16. FIREBASE GOOGLE SIGN-IN + FIRESTORE CLOUD AUTO-SYNC MODULE (v11)
+       ========================================================================= -->
+  <script type="module">
+    /*
+     * =========================================================================
+     * ☁️ Firebase 雲端同步設定步驟（免費 Spark 方案，約 10 分鐘完成）：
+     *
+     * 步驟 1：前往 https://console.firebase.google.com/ 建立新專案，
+     *        左側進入 Build → Authentication → Get started，開啟「Google」登入。
+     * 步驟 2：喺 Authentication → Settings → Authorized domains 按 Add domain，
+     *        加入你嘅 GitHub Pages 網域（例如：你的用戶名.github.io）。
+     * 步驟 3：左側進入 Build → Firestore Database → Create database（建議選 asia-east2 香港），
+     *        喺 Rules 分頁貼上以下安全規則並 Publish（確保只有你自己能讀寫進度）：
+     *          rules_version = '2';
+     *          service cloud.firestore {
+     *            match /databases/{database}/documents {
+     *              match /users/{userId}/{document=**} {
+     *                allow read, write: if request.auth != null && request.auth.uid == userId;
+     *              }
+     *            }
+     *          }
+     * 步驟 4：喺 Project Settings → Your apps 註冊 Web App (</>)，
+     *        複製 firebaseConfig 並取代下方嘅佔位內容即可！
+     * =========================================================================
+     */
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const btnCloud = document.getElementById('btn-cloud');
+    const modal = document.getElementById('cloud-modal');
+    const setupBox = document.getElementById('cloud-setup-box');
+    const signedOutBox = document.getElementById('cloud-signed-out');
+    const signedInBox = document.getElementById('cloud-signed-in');
+    const errEl = document.getElementById('cloud-err');
+    const userNameEl = document.getElementById('cloud-user-name');
+    const userEmailEl = document.getElementById('cloud-user-email');
+    const lastSyncEl = document.getElementById('cloud-last-sync');
+
+    btnCloud.addEventListener('click', () => {
+      errEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+    });
+    document.getElementById('btn-cloud-close').addEventListener('click', () => modal.classList.add('hidden'));
+
+    const isPlaceholder = !firebaseConfig.apiKey || firebaseConfig.apiKey === 'YOUR_API_KEY';
+    let currentUser = null;
+    let db = null;
+    let auth = null;
+    let syncTimer = null;
+    let docFn = null, getDocFn = null, setDocFn = null;
+
+    function setCloudBtnState(mode) {
+      if (mode === 'syncing') {
+        btnCloud.textContent = '🔄 同步中...';
+        btnCloud.className = 'btn btn-xs btn-primary';
+      } else if (mode === 'synced') {
+        btnCloud.textContent = '☁️ 已同步';
+        btnCloud.className = 'btn btn-xs btn-matcha';
+      } else {
+        btnCloud.textContent = '☁️ 雲端';
+        btnCloud.className = 'btn btn-xs btn-soft';
+      }
+    }
+
+    function showCloudError(msg) {
+      errEl.textContent = `⚠️ ${msg}`;
+      errEl.classList.remove('hidden');
+    }
+
+    async function performTwoWaySync(manual = false) {
+      if (!currentUser || !db || !docFn) return;
+      setCloudBtnState('syncing');
+      errEl.classList.add('hidden');
+      try {
+        const ref = docFn(db, 'users', currentUser.uid, 'apps', 'nihongo_core');
+        const snap = await getDocFn(ref);
+        const localState = window.NihongoCoreBridge.getState();
+        const localTime = Number(localState.updatedAt || 0);
+
+        if (snap.exists()) {
+          const cloudState = snap.data();
+          const cloudTime = Number(cloudState.updatedAt || 0);
+          if (cloudTime > localTime) {
+            window.NihongoCoreBridge.applyCloudState(cloudState);
+            if (manual) window.NihongoCoreBridge.showToast('已從雲端下載最新進度！', '☁️');
+          } else {
+            await setDocFn(ref, { ...localState, updatedAt: localTime || Date.now() }, { merge: true });
+            if (manual) window.NihongoCoreBridge.showToast('已將本機進度上傳至雲端！', '☁️');
+          }
+        } else {
+          await setDocFn(ref, { ...localState, updatedAt: localTime || Date.now() }, { merge: true });
+          if (manual) window.NihongoCoreBridge.showToast('已建立雲端備份！', '☁️');
+        }
+        lastSyncEl.textContent = new Date().toLocaleTimeString('zh-HK', { hour12: false });
+        setCloudBtnState('synced');
+      } catch (e) {
+        setCloudBtnState('idle');
+        showCloudError('雲端同步失敗（請檢查網絡或 Firestore 安全規則）。');
+      }
+    }
+
+    // 1.5s debounced auto-upload triggered by saveState()
+    window.scheduleCloudSync = () => {
+      if (!currentUser || !db || !docFn) return;
+      setCloudBtnState('syncing');
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try {
+          const ref = docFn(db, 'users', currentUser.uid, 'apps', 'nihongo_core');
+          const localState = window.NihongoCoreBridge.getState();
+          await setDocFn(ref, localState, { merge: true });
+          lastSyncEl.textContent = new Date().toLocaleTimeString('zh-HK', { hour12: false });
+          setCloudBtnState('synced');
+        } catch (e) {
+          setCloudBtnState('idle');
+        }
+      }, 1500);
+    };
+
+    if (!isPlaceholder) {
+      try {
+        const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js')
+        ]);
+
+        const app = initializeApp(firebaseConfig);
+        auth = authMod.getAuth(app);
+        db = fsMod.getFirestore(app);
+        docFn = fsMod.doc;
+        getDocFn = fsMod.getDoc;
+        setDocFn = fsMod.setDoc;
+
+        const provider = new authMod.GoogleAuthProvider();
+        setupBox.classList.add('hidden');
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          currentUser = user;
+          if (user) {
+            signedOutBox.classList.add('hidden');
+            signedInBox.classList.remove('hidden');
+            userNameEl.textContent = user.displayName || 'Google 用戶';
+            userEmailEl.textContent = user.email || '';
+            await performTwoWaySync(false);
+          } else {
+            signedInBox.classList.add('hidden');
+            signedOutBox.classList.remove('hidden');
+            setCloudBtnState('idle');
+          }
+        });
+
+        document.getElementById('btn-google-signin').addEventListener('click', async () => {
+          errEl.classList.add('hidden');
+          try {
+            await authMod.signInWithPopup(auth, provider);
+            window.NihongoCoreBridge.showToast('Google 登入成功！', '🔐');
+          } catch (e) {
+            showCloudError('Google 登入失敗或已取消（請確認網域已加入 Authorized domains）。');
+          }
+        });
+
+        document.getElementById('btn-google-signout').addEventListener('click', async () => {
+          try {
+            await authMod.signOut(auth);
+            window.NihongoCoreBridge.showToast('已登出雲端帳號', '👋');
+          } catch (e) {}
+        });
+
+        document.getElementById('btn-cloud-sync-now').addEventListener('click', () => performTwoWaySync(true));
+      } catch (e) {
+        // Offline or CDN blocked: gracefully remain in localStorage mode
+        setupBox.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
